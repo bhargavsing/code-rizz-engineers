@@ -2,12 +2,15 @@ import { motion } from 'framer-motion';
 import { Code2, Terminal, Award, UserCheck } from 'lucide-react';
 import frontpic from './images/frontpic.png';
 const techBadges = [
-  { name: 'JavaScript', icon: Code2 },
-  { name: 'Python', icon: Terminal },
+  { name: 'Java', icon: Code2 },
+  { name: 'SpringBoot', icon: Terminal },
   { name: 'React', icon: Award },
+  { name: 'DSA', icon: Code2 },
+  { name: 'SystemDesign', icon: Award },
 ];
 
 function FloatingCards() {
+
   return (
     <div className="glass-card relative overflow-hidden rounded-[40px] border p-6"
       style={{
@@ -46,13 +49,13 @@ function FloatingCards() {
             <p className="mt-2 text-3xl font-semibold" style={{ color: 'var(--text-main)' }}>82%</p>
           </div> */}
           <img src={frontpic} alt="" />
-          <div className="h-16 w-16 rounded-3xl p-4"
+          {/* <div className="h-16 w-16 rounded-3xl p-4"
             style={{
               backgroundColor: 'var(--secondary-bg)',
               color: 'var(--accent-color)',
             }}>
             <UserCheck size={24} />
-          </div>
+          </div> */}
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full"
           style={{ backgroundColor: 'var(--border-color)' }}>
@@ -72,7 +75,7 @@ function FloatingCards() {
           </div>
           
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-5 gap-3">
           {techBadges.map((badge) => {
             const Icon = badge.icon;
             return (
@@ -84,13 +87,13 @@ function FloatingCards() {
                 className="flex flex-col items-center justify-center gap-2 rounded-3xl px-3 py-4 text-center"
                 style={{ backgroundColor: 'var(--secondary-bg)' }}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-3xl"
+                {/* <div className="flex h-12 w-12 items-center justify-center rounded-3xl"
                   style={{
                     backgroundColor: 'rgba(0, 255, 157, 0.1)',
                     color: 'var(--accent-color)',
                   }}>
                   <Icon size={18} />
-                </div>
+                </div> */}
                 <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{badge.name}</span>
               </motion.div>
             );

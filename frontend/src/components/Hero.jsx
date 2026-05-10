@@ -55,7 +55,7 @@ function Hero() {
           transition={{ duration: 0.9, delay: 0.35 }}
           className="flex flex-col gap-4 sm:flex-row"
         >
-          <Button variant="ghost" href="https://www.youtube.com/@CodeRizz" target="_blank" rel="noopener noreferrer">
+          <Button variant="ghost" to="/welcome-video">
             Start Learning for Free
           </Button>
           <Button variant="primary" href="#explore">

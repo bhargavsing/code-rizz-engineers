@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import { ArrowLeft, Phone } from 'lucide-react';
 
 function Dashboard() {
   const [backendMessage, setBackendMessage] = useState('');
@@ -19,6 +20,21 @@ function Dashboard() {
     fetchBackendData();
   }, []);
 
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.defer = true;
+    script.id = 'razorpay-embed-btn-js';
+    script.src = 'https://cdn.razorpay.com/static/embed_btn/bundle.js';
+    document.body.appendChild(script);
+
+    return () => {
+      const existingScript = document.getElementById('razorpay-embed-btn-js');
+      if (existingScript) {
+        document.body.removeChild(existingScript);
+      }
+    };
+  }, []);
+
   return (
     <div 
       className="relative min-h-screen overflow-hidden px-6 py-32 sm:px-8 lg:px-12"
@@ -36,6 +52,20 @@ function Dashboard() {
           backgroundColor: 'var(--surface-color)',
         }}
       >
+        <div className="mb-4">
+          <button 
+            onClick={() => window.history.back()} 
+            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
+            style={{
+              backgroundColor: 'var(--secondary-bg)',
+              color: 'var(--text-main)',
+              border: '1px solid var(--border-color)',
+            }}
+          >
+            <ArrowLeft size={16} />
+            Back
+          </button>
+        </div>
         <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
           <div 
             className="mb-6 inline-flex items-center gap-3 rounded-full border px-4 py-2 text-sm"
@@ -92,6 +122,59 @@ function Dashboard() {
               >{item.note}</p>
             </motion.div>
           ))}
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="rounded-[24px] border p-6"
+            style={{
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--surface-color)',
+            }}
+          >
+            <p 
+              className="text-sm uppercase tracking-[0.26em]"
+              style={{ color: 'var(--accent-color)' }}
+            >Current Course</p>
+            <p 
+              className="mt-4 text-2xl font-semibold"
+              style={{ color: 'var(--text-main)' }}
+            >Spring Boot Course 0 to 100</p>
+            <p 
+              className="mt-2 text-sm"
+              style={{ color: 'var(--text-muted)' }}
+            >Your purchased premium course. Access all lessons and materials.</p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
+            className="rounded-[24px] border p-6"
+            style={{
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--surface-color)',
+            }}
+          >
+            <p 
+              className="text-sm uppercase tracking-[0.26em]"
+              style={{ color: 'var(--accent-color)' }}
+            >Book a Call</p>
+            <p 
+              className="mt-4 text-lg font-semibold"
+              style={{ color: 'var(--text-main)' }}
+            >Schedule a personalized mentoring session</p>
+            <p 
+              className="mt-2 text-sm"
+              style={{ color: 'var(--text-muted)' }}
+            >Get 1-on-1 guidance from our experts. ₹999 for 30 minutes.</p>
+            <div className="mt-4">
+              <div className="razorpay-embed-btn" data-url="https://pages.razorpay.com/plink_Sna7fAKs175FKu" data-text="Book a Call - ₹999" data-color="#528FF0" data-size="large"></div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </div>

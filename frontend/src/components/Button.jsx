@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
-function Button({ variant = 'ghost', children, href, target, rel }) {
+function Button({ variant = 'ghost', children, href, to, target, rel }) {
   const styles = {
     ghost: {
       background: 'var(--secondary-bg)',
@@ -14,18 +15,21 @@ function Button({ variant = 'ghost', children, href, target, rel }) {
     },
   };
 
+  const Component = to ? motion(Link) : motion.a;
+  const componentProps = to
+    ? { to }
+    : { href, target, rel };
+
   return (
-    <motion.a
+    <Component
       whileHover={{ y: -2 }}
       whileTap={{ scale: 0.98 }}
-      href={href}
-      target={target}
-      rel={rel}
       className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition duration-300"
       style={styles[variant]}
+      {...componentProps}
     >
       {children}
-    </motion.a>
+    </Component>
   );
 }
 

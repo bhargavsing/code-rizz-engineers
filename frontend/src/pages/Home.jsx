@@ -39,7 +39,7 @@ function Home() {
           style={{ color: 'var(--text-muted)' }}>
           <div className="h-[1px] w-full mb-4" 
             style={{ background: 'linear-gradient(to right, transparent, var(--accent-color) 50%, transparent)' }} />
-          <p className="text-center font-medium">Elevating Digital Architecture © 2024</p>
+          <p className="text-center font-medium">EdTech For A Change © 2025</p>
         </footer>
       </div>
     </div>
