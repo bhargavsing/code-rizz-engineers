@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Sun, Moon, ArrowRight, Menu, X } from 'lucide-react';
+import { Sun, Moon, ArrowRight, Menu, X, LogOut } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { name: 'Home', path: '/' },
@@ -10,6 +11,8 @@ const navItems = [
 ];
 
 function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
       const theme = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -70,6 +73,12 @@ function Navbar() {
     setMobileMenuOpen(false);
   };
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+    closeMobileMenu();
+  };
+
   return (
     <>
       <motion.header
@@ -127,16 +136,41 @@ function Navbar() {
           >
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <motion.a
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-            href="https://www.youtube.com/@CodeRizz"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden accent-button sm:inline-flex"
-          >
-            Get Started <ArrowRight size={16} />
-          </motion.a>
+          
+          {user ? (
+            <div className="flex items-center gap-4">
+              <span 
+                className="text-sm font-medium hidden sm:inline"
+                style={{ color: 'var(--text-main)' }}
+              >
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 rounded-full border transition hover:scale-105"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
+                  color: 'var(--accent-color)',
+                }}
+                aria-label="Logout"
+              >
+                <LogOut size={16} />
+                <span className="text-sm font-medium hidden sm:inline">Logout</span>
+              </button>
+            </div>
+          ) : (
+            <motion.a
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              href="/auth"
+              className="hidden accent-button sm:inline-flex"
+            >
+              Get Started <ArrowRight size={16} />
+            </motion.a>
+          )}
+          
           <button
             type="button"
             onClick={toggleMobileMenu}
@@ -179,17 +213,27 @@ function Navbar() {
               {item.name}
             </Link>
           ))}
-          <motion.a
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            href="https://www.youtube.com/@CodeRizz"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={closeMobileMenu}
-            className="inline-flex sm:hidden accent-button justify-center"
-          >
-            Get Started <ArrowRight size={16} />
-          </motion.a>
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="text-sm font-medium transition px-4 py-2 rounded-lg flex items-center gap-2"
+              style={{ 
+                color: 'var(--text-main)',
+                backgroundColor: 'var(--secondary-bg)',
+              }}
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={closeMobileMenu}
+              className="text-sm font-medium transition px-4 py-2 rounded-lg accent-button justify-center inline-flex"
+            >
+              Get Started <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
       </motion.nav>
     </>

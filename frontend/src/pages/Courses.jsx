@@ -89,7 +89,7 @@ function Courses() {
           {[
             { 
               name: 'Spring Boot Course 0 to 100', 
-              price: '₹999', 
+              price: '₹1999', 
               features: ['Starting from 21 May', 'Complete Spring Boot journey from basics to advanced'], 
               buttonText: 'Pay Now', 
               link: 'https://rzp.io/rzp/SpringBootCourse_0to100'
