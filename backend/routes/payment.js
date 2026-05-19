@@ -11,20 +11,26 @@ const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Razorpay instance
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || '',
-  key_secret: process.env.RAZORPAY_KEY_SECRET || '',
-});
+// Razorpay instance (only if keys are provided)
+let razorpay = null;
+if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+  razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+}
 
-// Nodemailer transporter
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+// Nodemailer transporter (only if credentials are provided)
+let transporter = null;
+if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+  transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+}
 
 // Webhook endpoint
 router.post('/webhook', (req, res) => {
@@ -54,6 +60,11 @@ router.post('/webhook', (req, res) => {
 
 // Function to send zip file
 const sendZipFile = async (email) => {
+  if (!transporter) {
+    console.log('Email transporter not configured');
+    return;
+  }
+
   const zipPath = path.join(__dirname, '../uploads/course.zip'); // Placeholder path
 
   if (!fs.existsSync(zipPath)) {

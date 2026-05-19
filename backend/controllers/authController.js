@@ -1,5 +1,6 @@
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 
 const sendTokenResponse = (user, statusCode, res) => {
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
@@ -25,6 +26,13 @@ const sendTokenResponse = (user, statusCode, res) => {
   });
 };
 
+// Helper to check if DB connection is ready
+const checkDatabaseConnection = () => {
+  const state = mongoose.connection.readyState;
+  // 0: disconnected, 1: connected, 2: connecting, 3: disconnecting
+  return state === 1;
+};
+
 export const register = async (req, res) => {
   try {
     const { name, email, password, passwordConfirm } = req.body;
@@ -35,6 +43,14 @@ export const register = async (req, res) => {
 
     if (password !== passwordConfirm) {
       return res.status(400).json({ success: false, message: 'Passwords do not match' });
+    }
+
+    // Check database connection
+    if (!checkDatabaseConnection()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database not connected. Please check your MongoDB connection and try again.',
+      });
     }
 
     const userExists = await User.findOne({ email });
@@ -60,6 +76,14 @@ export const login = async (req, res) => {
 
     if (!email || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
+    }
+
+    // Check database connection
+    if (!checkDatabaseConnection()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database not connected. Please check your MongoDB connection and try again.',
+      });
     }
 
     const user = await User.findOne({ email }).select('+password');
@@ -95,6 +119,14 @@ export const logout = async (req, res) => {
 
 export const getCurrentUser = async (req, res) => {
   try {
+    // Check database connection
+    if (!checkDatabaseConnection()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database not connected. Please check your MongoDB connection and try again.',
+      });
+    }
+
     const user = await User.findById(req.user.id);
 
     res.status(200).json({

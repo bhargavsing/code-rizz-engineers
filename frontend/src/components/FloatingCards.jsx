@@ -71,7 +71,7 @@ function FloatingCards() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>CodeRizz</p>
-            <p className="mt-2 text-lg font-semibold" style={{ color: 'var(--text-main)' }}>Learning is not about tutorials — it’s about thinking like an engineer.</p>
+            <p className="mt-2 text-lg font-semibold" style={{ color: 'var(--text-main)' }}>Coding is not about tutorials — it’s about thinking like an engineer.</p>
           </div>
           
         </div>
