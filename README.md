@@ -26,7 +26,7 @@ Premium MERN landing page built with React + Vite, Tailwind CSS, Framer Motion, 
    ```
 4. Start the backend server:
    ```bash
-   npm run server
+   npm run start
    ```
 
 ## Project structure
