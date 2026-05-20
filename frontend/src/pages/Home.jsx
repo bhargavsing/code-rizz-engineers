@@ -63,14 +63,15 @@ function Home() {
                   <button
                     onClick={() => setSelectedImage(src)}
                     key={`${src}-${index}`}
-                    className="flex-shrink-0 w-48 h-64 sm:w-56 sm:h-72 flex items-center justify-center bg-black/10 rounded-xl p-3 border border-white/5 transition-transform duration-300 hover:scale-105 hover:border-white/20 cursor-pointer z-20 outline-none focus:border-[var(--accent-color)]"
+                    className="flex-shrink-0 w-48 h-64 sm:w-56 sm:h-72 flex items-center justify-center rounded-xl p-3 border border-white/5 transition-transform duration-300 hover:scale-105 hover:border-white/20 cursor-pointer z-20 outline-none focus:border-[var(--accent-color)]"
                     title="Click to view full image"
                   >
                     <img
                       src={src}
                       alt={`Offer Letter ${index + 1}`}
                       className="max-w-full max-h-full object-contain rounded-lg shadow-md"
-                    />
+                    /> 
+                    
                   </button>
                 ))}
               </div>
@@ -83,7 +84,7 @@ function Home() {
           style={{ color: 'var(--text-muted)' }}>
           <div className="h-[1px] w-full mb-4" 
             style={{ background: 'linear-gradient(to right, transparent, var(--accent-color) 50%, transparent)' }} />
-          <p className="text-center font-medium">EdTech For A Change © 2025</p>
+          <p className="text-center font-medium">CodeRizzEngineers For A Change © 2025</p>
         </footer>
       </div>
 
