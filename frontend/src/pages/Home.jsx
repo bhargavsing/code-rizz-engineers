@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 
 function Home() {
   // Exact name and case match from your VS Code sidebar
+  // Change %20 to regular spaces to exactly match your filenames
   const offerLetters = [
-    '/dist/offerletters/Bluestock%20OFFER-LETTER.png',
-    '/dist/offerletters/TCS%20OFFER-LETTER.png',
-    '/dist/offerletters/zorvyn%20OFFER-LETTER.png'
+    '/offerletters/Bluestock OFFER-LETTER.png',
+    '/offerletters/TCS OFFER-LETTER.png',
+    '/offerletters/zorvyn OFFER-LETTER.png'
   ];
 
   // State to track which image is currently selected for the popup view
