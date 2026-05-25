@@ -15,6 +15,19 @@ function Auth() {
     password: '',
     passwordConfirm: '',
   });
+  const handleGoogleLogin = () => {
+    const url = window.location.hostname === 'localhost'
+      ? 'http://localhost:5000/auth/google'
+      : 'https://coderizzengineers12.onrender.com/auth/google';
+    window.location.href = url;
+  };
+
+  const handleGithubLogin = () => {
+    const url = window.location.hostname === 'localhost'
+      ? 'http://localhost:5000/auth/github'
+      : 'https://coderizzengineers12.onrender.com/auth/github';
+    window.location.href = url;
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -189,7 +202,43 @@ function Auth() {
             >
               {loading ? 'Loading...' : isLogin ? 'Sign In' : 'Create Account'}
             </button>
+
           </form>
+
+          {/* OAuth Buttons */}
+          <div className="mt-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <hr style={{ borderColor: 'var(--border-color)' }} className="flex-1" />
+              <span style={{ color: 'var(--text-muted)' }} className="text-sm">or continue with</span>
+              <hr style={{ borderColor: 'var(--border-color)' }} className="flex-1" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="w-full py-3 rounded-lg font-semibold border transition hover:opacity-80"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--secondary-bg)',
+                color: 'var(--text-main)',
+              }}
+            >
+              Continue with Google
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGithubLogin}
+              className="w-full py-3 rounded-lg font-semibold border transition hover:opacity-80"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--secondary-bg)',
+                color: 'var(--text-main)',
+              }}
+            >
+              Continue with GitHub
+            </button>
+          </div>
 
           <div className="mt-6 text-center">
             <p style={{ color: 'var(--text-muted)' }}>
