@@ -8,6 +8,8 @@ import WelcomeVideo from './pages/WelcomeVideo';
 import Auth from './pages/Auth';
 import LoadingScreen from './components/LoadingScreen';
 import { useState, useEffect } from 'react';
+import OAuthSuccess from './pages/OAuthSuccess';
+import Practice from './pages/Practice';
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -24,8 +26,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<Auth />} />
-        <Route path="/courses" element={<Courses />} />
         <Route path="/welcome-video" element={<WelcomeVideo />} />
+
+        <Route path="/oauth-success" element={<OAuthSuccess />} />
         <Route
           path="/dashboard"
           element={
@@ -33,6 +36,18 @@ function App() {
               <Dashboard />
             </ProtectedRoute>
           }
+        />
+        <Route path="/courses" element={
+          <ProtectedRoute>
+            <Courses />
+          </ProtectedRoute>
+        }
+        />
+        <Route path="/practice" element={
+          <ProtectedRoute>
+            <Practice />
+          </ProtectedRoute>
+        }
         />
       </Routes>
     </AuthProvider>

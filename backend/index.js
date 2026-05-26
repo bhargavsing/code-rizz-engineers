@@ -4,10 +4,14 @@ import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import session from 'express-session';
+import passport from 'passport';
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import paymentRoutes from './routes/payment.js';
+import oauthRoutes from './routes/authOAuth.js';
+import './config/passport.js';
 
 dotenv.config();
 
@@ -27,14 +31,27 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 
+// Session middleware (required for passport)
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+}));
+
+// Passport middleware
+app.use(passport.initialize());
+app.use(passport.session());
+
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/auth', oauthRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });
 });
 
+if (process.env.NODE_ENV === 'production') {
 // Serve React frontend
 app.use(express.static(path.join(__dirname, '../frontend/dist')));
 
@@ -42,6 +59,7 @@ app.use(express.static(path.join(__dirname, '../frontend/dist')));
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
 });
+}
 
 // Start Server
 const startServer = async () => {
