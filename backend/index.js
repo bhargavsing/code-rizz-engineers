@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import session from 'express-session';
 import passport from 'passport';
+import fs from 'fs'; 
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -51,14 +52,30 @@ app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });
 });
 
+// Environment-Specific Routing Setup
 if (process.env.NODE_ENV === 'production') {
-// Serve React frontend
-app.use(express.static(path.join(__dirname, '../frontend/dist')));
+  const pathOne = path.resolve(__dirname, '../frontend/dist');
+  const pathTwo = path.resolve(__dirname, '../../frontend/dist');
+  
+  // Choose the path that contains index.html dynamically
+  const finalStaticPath = fs.existsSync(path.join(pathOne, 'index.html')) ? pathOne : pathTwo;
 
-// React routes
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
-});
+  console.log(`✨ Express serving production assets from: ${finalStaticPath}`);
+
+  // Serve static assets from the verified build directory
+  app.use(express.static(finalStaticPath));
+
+  // Fallback handler for client-side single page application routing
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(finalStaticPath, 'index.html'));
+  });
+} else {
+  // Development Mode Fallback
+  console.log('🛠️ Running server in DEVELOPMENT mode.');
+  
+  app.get('/', (req, res) => {
+    res.send('API running successfully in Development mode. Run Vite dev server for the frontend!');
+  });
 }
 
 // Start Server
@@ -69,7 +86,7 @@ const startServer = async () => {
     console.log('✅ Database connected successfully');
 
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`🚀 Server running on port ${PORT} in [${process.env.NODE_ENV || 'development'}] mode`);
     });
 
   } catch (error) {
