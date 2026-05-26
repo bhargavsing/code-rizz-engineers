@@ -10,21 +10,26 @@ passport.use(new GoogleStrategy({
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await User.findOne({ googleId: profile.id });
+    const googleAvatar = profile.photos && profile.photos[0] ? profile.photos[0].value : null;
 
     if (!user) {
       user = await User.findOne({ email: profile.emails[0].value });
       if (user) {
         user.googleId = profile.id;
-        user.avatar = profile.photos[0].value;
+        if (googleAvatar) user.avatar = googleAvatar;
         await user.save();
       } else {
         user = await User.create({
           googleId: profile.id,
           name: profile.displayName,
           email: profile.emails[0].value,
-          avatar: profile.photos[0].value
+          avatar: googleAvatar
         });
       }
+    } else if (googleAvatar && user.avatar !== googleAvatar) {
+      // Optional: Keeps image synchronized if user changes it on Google
+      user.avatar = googleAvatar;
+      await user.save();
     }
     done(null, user);
   } catch (err) {
@@ -40,22 +45,28 @@ passport.use(new GithubStrategy({
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await User.findOne({ githubId: profile.id });
+    // GitHub provides avatars in profile._json.avatar_url reliably
+    const githubAvatar = profile._json?.avatar_url || profile.photos?.[0]?.value || null;
 
     if (!user) {
       const email = profile.emails?.[0]?.value || `${profile.username}@github.com`;
       user = await User.findOne({ email });
       if (user) {
         user.githubId = profile.id;
-        user.avatar = profile.photos[0].value;
+        if (githubAvatar) user.avatar = githubAvatar;
         await user.save();
       } else {
         user = await User.create({
           githubId: profile.id,
           name: profile.displayName || profile.username,
           email,
-          avatar: profile.photos[0].value
+          avatar: githubAvatar
         });
       }
+    } else if (githubAvatar && user.avatar !== githubAvatar) {
+      // Keep avatar synchronized
+      user.avatar = githubAvatar;
+      await user.save();
     }
     done(null, user);
   } catch (err) {
