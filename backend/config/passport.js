@@ -10,27 +10,19 @@ passport.use(new GoogleStrategy({
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await User.findOne({ googleId: profile.id });
-<<<<<<< HEAD
     const googleAvatar = profile.photos && profile.photos[0] ? profile.photos[0].value : null;
-=======
->>>>>>> origin/varun-changes
 
     if (!user) {
       user = await User.findOne({ email: profile.emails[0].value });
       if (user) {
         user.googleId = profile.id;
-<<<<<<< HEAD
         if (googleAvatar) user.avatar = googleAvatar;
-=======
-        user.avatar = profile.photos[0].value;
->>>>>>> origin/varun-changes
         await user.save();
       } else {
         user = await User.create({
           googleId: profile.id,
           name: profile.displayName,
           email: profile.emails[0].value,
-<<<<<<< HEAD
           avatar: googleAvatar
         });
       }
@@ -38,11 +30,6 @@ passport.use(new GoogleStrategy({
       // Optional: Keeps image synchronized if user changes it on Google
       user.avatar = googleAvatar;
       await user.save();
-=======
-          avatar: profile.photos[0].value
-        });
-      }
->>>>>>> origin/varun-changes
     }
     done(null, user);
   } catch (err) {
@@ -58,29 +45,21 @@ passport.use(new GithubStrategy({
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await User.findOne({ githubId: profile.id });
-<<<<<<< HEAD
     // GitHub provides avatars in profile._json.avatar_url reliably
     const githubAvatar = profile._json?.avatar_url || profile.photos?.[0]?.value || null;
-=======
->>>>>>> origin/varun-changes
 
     if (!user) {
       const email = profile.emails?.[0]?.value || `${profile.username}@github.com`;
       user = await User.findOne({ email });
       if (user) {
         user.githubId = profile.id;
-<<<<<<< HEAD
         if (githubAvatar) user.avatar = githubAvatar;
-=======
-        user.avatar = profile.photos[0].value;
->>>>>>> origin/varun-changes
         await user.save();
       } else {
         user = await User.create({
           githubId: profile.id,
           name: profile.displayName || profile.username,
           email,
-<<<<<<< HEAD
           avatar: githubAvatar
         });
       }
@@ -88,11 +67,6 @@ passport.use(new GithubStrategy({
       // Keep avatar synchronized
       user.avatar = githubAvatar;
       await user.save();
-=======
-          avatar: profile.photos[0].value
-        });
-      }
->>>>>>> origin/varun-changes
     }
     done(null, user);
   } catch (err) {
