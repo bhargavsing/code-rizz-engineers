@@ -9,6 +9,10 @@ import codeforcesData from "../data/codeforces"
 // Helper to count total questions
 const getTotalQuestionsCount = (data) => data.reduce((acc, topic) => acc + topic.questions.length, 0);
 
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/'
+    : 'https://coderizzengineers12.onrender.com/api/';
+
 function Practice() {
   const [activePlatform, setActivePlatform] = useState('leetcode');
   const [expandedTopics, setExpandedTopics] = useState({});
@@ -34,7 +38,7 @@ function Practice() {
   useEffect(() => {
     const fetchUserProgress = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/progress', {
+        const response = await fetch(`${API_URL}progress`, {
           method: 'GET',
           credentials: 'include', // Automatically passes HTTP-only cookies if you use tokens in cookies
         });
@@ -100,7 +104,7 @@ function Practice() {
     setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
 
     try {
-      const response = await fetch('http://localhost:5000/api/progress/toggle', {
+      const response = await fetch(`${API_URL}progress/toggle`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
