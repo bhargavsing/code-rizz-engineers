@@ -3,8 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
- "scripts": {
-  "build": "cd frontend && npm install && npm run build",
+  "scripts": {
+  "build": "npm install && cd frontend && npm install && npm run build",
   "server": "node backend/index.js",
   "start": "npm run server"
 },
