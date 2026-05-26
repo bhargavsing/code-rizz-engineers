@@ -8,7 +8,7 @@ const navItems = [
   { name: 'Home', path: '/' },
   { name: 'Dashboard', path: '/dashboard' },
   { name: 'Courses', path: '/courses' },
-  {name: 'Practice', path:'/practice'}
+  { name: 'Practice', path: '/practice' }
 ];
 
 function Navbar() {
@@ -21,7 +21,6 @@ function Navbar() {
     }
     return true;
   });
-  const [backendStatus, setBackendStatus] = useState('🔄');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -42,25 +41,6 @@ function Navbar() {
     };
     sendThemeToBackend();
   }, [isDark]);
-  // useless for production as it send 30sec pings every time (waste traffic or server start which will cost in real time)
-  // useEffect(() => {
-  //   const checkBackend = async () => {
-  //     try {
-  //       const response = await fetch('http://localhost:5000/');
-  //       if (response.ok) {
-  //         setBackendStatus('🟢');
-  //       } else {
-  //         setBackendStatus('🔴');
-  //       }
-  //     } catch (error) {
-  //       setBackendStatus('🔴');
-  //     }
-  //   };
-
-  //   checkBackend();
-  //   const interval = setInterval(checkBackend, 30000);
-  //   return () => clearInterval(interval);
-  // }, []);
 
   const toggleTheme = () => {
     setIsDark(prev => !prev);
@@ -82,11 +62,11 @@ function Navbar() {
 
   // Avatar component reused in both desktop and mobile
   const UserAvatar = () => (
-    user.avatar
+    user?.avatar
       ? <img
         src={user.avatar}
         alt={user.name}
-        className="w-12 h-12 rounded-full object-cover border"
+        className="w-8 h-8 sm:w-12 sm:h-12 rounded-full object-cover border"
         style={{ borderColor: 'var(--accent-color)' }}
       />
       : <div
@@ -97,7 +77,7 @@ function Navbar() {
           color: 'white',
         }}
       >
-        {user.name?.charAt(0).toUpperCase()}
+        {user?.name?.charAt(0).toUpperCase()}
       </div>
   );
 
@@ -159,10 +139,7 @@ function Navbar() {
 
           {user ? (
             <div className="flex items-center gap-3">
-              {/* Avatar */}
               <UserAvatar />
-
-              {/* Name - hidden on small screens */}
               <span
                 className="text-sm font-medium hidden sm:inline"
                 style={{ color: 'var(--text-main)' }}
@@ -170,7 +147,6 @@ function Navbar() {
                 {user.name}
               </span>
 
-              {/* Logout button */}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -187,14 +163,12 @@ function Navbar() {
               </button>
             </div>
           ) : (
-            <motion.a
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              href="/auth"
-              className="hidden accent-button sm:inline-flex"
+            <Link
+              to="/auth"
+              className="hidden accent-button sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all"
             >
               Get Started <ArrowRight size={16} />
-            </motion.a>
+            </Link>
           )}
 
           <button
@@ -225,7 +199,6 @@ function Navbar() {
         }}
       >
         <div className="flex flex-col gap-4 px-6 py-6">
-          {/* Mobile user info with avatar */}
           {user && (
             <div className="flex items-center gap-3 px-4 py-2 rounded-lg"
               style={{ backgroundColor: 'var(--secondary-bg)' }}
@@ -255,7 +228,7 @@ function Navbar() {
           {user ? (
             <button
               onClick={handleLogout}
-              className="text-sm font-medium transition px-4 py-2 rounded-lg flex items-center gap-2"
+              className="text-sm font-medium transition px-4 py-2 rounded-lg flex items-center gap-2 w-full text-left"
               style={{
                 color: 'var(--text-main)',
                 backgroundColor: 'var(--secondary-bg)',
@@ -268,7 +241,7 @@ function Navbar() {
             <Link
               to="/auth"
               onClick={closeMobileMenu}
-              className="text-sm font-medium transition px-4 py-2 rounded-lg accent-button justify-center inline-flex"
+              className="text-sm font-medium transition px-4 py-2 rounded-lg accent-button justify-center inline-flex items-center gap-2"
             >
               Get Started <ArrowRight size={16} />
             </Link>

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Maximize2, Minimize2, ExternalLink, Code, Layers, CheckCircle, Shield, X, ArrowLeft } from 'lucide-react';
@@ -453,16 +452,3 @@ function Practice() {
 
 export default Practice;
 
-=======
-import React from 'react'
-
-function Practice() {
-    return (
-        <div>
-            <h1>hello</h1>
-        </div>
-    )
-}
-
-export default Practice
->>>>>>> origin/varun-changes
