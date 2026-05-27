@@ -15,6 +15,8 @@ import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
 import './config/passport.js';
 
+import githubRoutes from './routes/github.js';
+
 dotenv.config();
 
 const app = express();
@@ -48,6 +50,10 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // API Routes
+
+
+// Mount your new routes onto your base API path
+app.use('/api', githubRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/auth', oauthRoutes);

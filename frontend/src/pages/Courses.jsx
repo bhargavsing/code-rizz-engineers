@@ -1,6 +1,6 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { ArrowLeft, X, ShieldCheck, BookOpen, Layers, Clock, CheckCircle } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, BookOpen, Layers, Clock, CheckCircle } from 'lucide-react';
 // Change this on line 4 of Courses.jsx
 import CourseDetail from '../components/CourseDetail'; // Importing the detailed content page below
 import coursesData from '../data/courses'
@@ -43,39 +43,6 @@ function Courses() {
 
   return (
     <>
-      {/* Razorpay In-Page Payment Window Modal */}
-      <AnimatePresence>
-        {activePaymentUrl && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex flex-col p-4 md:p-8"
-          >
-            <div className="flex justify-between items-center mb-4 max-w-4xl w-full mx-auto">
-              <span className="text-xs font-bold tracking-widest uppercase opacity-75 flex items-center gap-2" style={{ color: 'var(--text-main)' }}>
-                <ShieldCheck size={16} className="text-[var(--accent-color,#10b981)]" /> Secure Checkout Window
-              </span>
-              <button
-                onClick={() => setActivePaymentUrl(null)}
-                className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold tracking-wider uppercase transition border border-white/10 text-white"
-              >
-                <X size={14} /> Close Window
-              </button>
-            </div>
-            <div className="flex-grow w-full max-w-4xl mx-auto rounded-3xl overflow-hidden border border-white/10 bg-[#0c0f1d] shadow-2xl relative">
-              <iframe
-                src={activePaymentUrl}
-                title="Razorpay Secure Payment Gateway"
-                className="w-full h-full border-0"
-                allow="payment"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div
         className="relative min-h-screen overflow-hidden px-6 pt-6 pb-32 sm:px-8 lg:px-12"
         style={{
@@ -176,7 +143,7 @@ function Courses() {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation(); // Prevents triggers to main parent components
-                      setActivePaymentUrl(plan.link);
+                      window.open(plan.link, '_blank', 'noopener,noreferrer');
                     }}
                     className="w-full py-4 rounded-2xl font-black uppercase tracking-widest text-xs border transition-all active:scale-95 text-white shadow-md"
                     style={{ backgroundColor: '#528FF0', borderColor: 'rgba(255,255,255,0.1)' }}

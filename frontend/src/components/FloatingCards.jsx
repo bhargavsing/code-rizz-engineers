@@ -3,10 +3,10 @@ import { Code2, Terminal, Award, UserCheck } from 'lucide-react';
 import frontpic from './images/frontpic.png';
 const techBadges = [
   { name: 'Java', icon: Code2 },
-  { name: 'SpringBoot', icon: Terminal },
+  { name: 'Spring', icon: Terminal },
   { name: 'React', icon: Award },
   { name: 'DSA', icon: Code2 },
-  { name: 'SystemDesign', icon: Award },
+  { name: 'Desgin', icon: Award },
 ];
 
 function FloatingCards() {

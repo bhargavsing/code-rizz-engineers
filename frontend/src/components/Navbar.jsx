@@ -60,17 +60,16 @@ function Navbar() {
     closeMobileMenu();
   };
 
-  // Avatar component reused in both desktop and mobile
   const UserAvatar = () => (
     user?.avatar
       ? <img
         src={user.avatar}
         alt={user.name}
-        className="w-8 h-8 sm:w-12 sm:h-12 rounded-full object-cover border"
+        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border"
         style={{ borderColor: 'var(--accent-color)' }}
       />
       : <div
-        className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border"
+        className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border flex-shrink-0"
         style={{
           backgroundColor: 'var(--accent-color)',
           borderColor: 'var(--accent-color)',
@@ -87,26 +86,28 @@ function Navbar() {
         initial={{ y: -32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="fixed inset-x-0 top-0 z-50 mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-5 sm:px-8 lg:px-12"
+        className="fixed inset-x-0 top-0 z-50 mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-8 lg:px-12"
         style={{
           backgroundColor: isDark ? 'rgba(5, 13, 10, 0.8)' : 'rgba(248, 250, 249, 0.8)',
         }}
       >
+        {/* Logo Container - Made flexible for mobile */}
         <div
-          className="glass-card px-4 py-3 rounded-full border"
+          className="glass-card px-3 py-2 sm:px-4 sm:py-3 rounded-full border min-w-0"
           style={{
             borderColor: 'var(--border-color)',
             backgroundColor: isDark ? 'rgba(11, 26, 20, 0.6)' : 'rgba(255, 255, 255, 0.9)',
           }}
         >
           <span
-            className="text-lg font-semibold tracking-[0.15em]"
+            className="text-sm sm:text-lg font-semibold tracking-[0.1em] sm:tracking-[0.15em] block truncate"
             style={{ color: 'var(--text-main)' }}
           >
             CoderizzEngineers
           </span>
         </div>
 
+        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
           {navItems.map(item => (
             <Link
@@ -122,11 +123,12 @@ function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        {/* Action Group Container - Constrained sizes on mobile */}
+        <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            className="grid h-12 w-12 place-items-center rounded-full border transition"
+            className="grid h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full border transition flex-shrink-0"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
@@ -134,11 +136,11 @@ function Navbar() {
             }}
             aria-label="Toggle theme"
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           {user ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <UserAvatar />
               <span
                 className="text-sm font-medium hidden sm:inline"
@@ -150,7 +152,7 @@ function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 rounded-full border transition hover:scale-105"
+                className="flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition hover:scale-105 flex-shrink-0"
                 style={{
                   borderColor: 'var(--border-color)',
                   backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
@@ -158,23 +160,24 @@ function Navbar() {
                 }}
                 aria-label="Logout"
               >
-                <LogOut size={16} />
+                <LogOut size={14} />
                 <span className="text-sm font-medium hidden sm:inline">Logout</span>
               </button>
             </div>
           ) : (
             <Link
               to="/auth"
-              className="hidden accent-button sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all"
+              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all accent-button"
             >
               Get Started <ArrowRight size={16} />
             </Link>
           )}
 
+          {/* Hamburger Menu Toggle Button */}
           <button
             type="button"
             onClick={toggleMobileMenu}
-            className="grid h-11 w-11 place-items-center rounded-full border md:hidden transition"
+            className="grid h-10 w-10 place-items-center rounded-full border md:hidden transition flex-shrink-0"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
@@ -192,7 +195,7 @@ function Navbar() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: mobileMenuOpen ? 1 : 0, y: mobileMenuOpen ? 0 : -10 }}
         transition={{ duration: 0.3 }}
-        className={`fixed inset-x-0 top-20 z-40 md:hidden ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        className={`fixed inset-x-0 top-[72px] z-40 md:hidden ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
         style={{
           backgroundColor: isDark ? 'rgba(5, 13, 10, 0.95)' : 'rgba(248, 250, 249, 0.95)',
           borderBottom: `1px solid var(--border-color)`,
