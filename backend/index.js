@@ -12,6 +12,7 @@ import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import paymentRoutes from './routes/payment.js';
 import oauthRoutes from './routes/authOAuth.js';
+import progressRoutes from './routes/progressRoutes.js';
 import './config/passport.js';
 
 dotenv.config();
@@ -50,6 +51,7 @@ app.use(passport.session());
 app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/auth', oauthRoutes);
+app.use('/api/progress', progressRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });

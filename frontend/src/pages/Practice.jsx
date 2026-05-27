@@ -1,109 +1,66 @@
-
 import React, { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Maximize2, Minimize2, ExternalLink, Code, Layers, CheckCircle, Shield, X, ArrowLeft } from 'lucide-react';
+import { ChevronDown, ChevronRight, Maximize2, Minimize2, ExternalLink, Code, Layers, CheckCircle, Shield, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+
 // Data Structures - Add or remove questions freely here; the top rings update dynamically!
-const leetcodeData = [
-  {
-    id: 'arrays-hashing',
-    title: 'Arrays & Hashing',
-    questions: [
-      { id: 'lc-1', name: 'Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
-      { id: 'lc-2', name: 'Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' },
-      { id: 'lc-3', name: 'Contains Duplicate', url: 'https://leetcode.com/problems/contains-duplicate/' },
-      { id: 'lc-4', name: 'Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' },
-      { id: 'lc-4b', name: 'Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' },
-      { id: 'lc-4c', name: 'Product of Array Except Self', url: 'https://leetcode.com/problems/product-of-array-except-self/' }
-    ]
-  },
-  {
-    id: 'binary-search',
-    title: 'Binary Search',
-    questions: [
-      { id: 'lc-5', name: 'Binary Search', url: 'https://leetcode.com/problems/binary-search/' },
-      { id: 'lc-6', name: 'Search a 2D Matrix', url: 'https://leetcode.com/problems/search-a-2d-matrix/' },
-      { id: 'lc-7', name: 'Find Minimum in Rotated Sorted Array', url: 'https://leetcode.com/problems/find-min-in-rotated-sorted-array/' },
-      { id: 'lc-7b', name: 'Search in Rotated Sorted Array', url: 'https://leetcode.com/problems/search-in-rotated-sorted-array/' }
-    ]
-  },
-  {
-    id: 'sliding-window',
-    title: 'Sliding Window & Two Pointers',
-    questions: [
-      { id: 'lc-8', name: 'Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' },
-      { id: 'lc-9', name: 'Two Sum II - Input Array Is Sorted', url: 'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/' },
-      { id: 'lc-10', name: 'Best Time to Buy and Sell Stock', url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
-      { id: 'lc-11', name: 'Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
-      { id: 'lc-11b', name: 'Minimum Window Substring', url: 'https://leetcode.com/problems/minimum-window-substring/' }
-    ]
-  },
-  {
-    id: 'graphs',
-    title: 'Graphs',
-    questions: [
-      { id: 'lc-12', name: 'Number of Islands', url: 'https://leetcode.com/problems/number-of-islands/' },
-      { id: 'lc-13', name: 'Clone Graph', url: 'https://leetcode.com/problems/clone-graph/' },
-      { id: 'lc-13b', name: 'Pacific Atlantic Water Flow', url: 'https://leetcode.com/problems/pacific-atlantic-water-flow/' }
-    ]
-  },
-  {
-    id: 'dp',
-    title: 'Dynamic Programming',
-    questions: [
-      { id: 'lc-14', name: 'Climbing Stairs', url: 'https://leetcode.com/problems/climbing-stairs/' },
-      { id: 'lc-15', name: 'Min Cost Climbing Stairs', url: 'https://leetcode.com/problems/min-cost-climbing-stairs/' },
-      { id: 'lc-15b', name: 'Coin Change', url: 'https://leetcode.com/problems/coin-change/' }
-    ]
-  }
-];
-
-const codeforcesData = [
-  {
-    id: 'div2-a',
-    title: 'Div. 2 A Problems',
-    questions: [
-      { id: 'cf-1', name: 'Watermelon', url: 'https://codeforces.com/problemset/problem/4/A' },
-      { id: 'cf-2', name: 'Way Too Long Words', url: 'https://codeforces.com/problemset/problem/71/A' },
-      { id: 'cf-2b', name: 'Team', url: 'https://codeforces.com/problemset/problem/231/A' }
-    ]
-  },
-  {
-    id: 'div2-b',
-    title: 'Div. 2 B Problems',
-    questions: [
-      { id: 'cf-3', name: 'Queue at the School', url: 'https://codeforces.com/problemset/problem/266/B' },
-      { id: 'cf-3b', name: 'Xenia and Ringroad', url: 'https://codeforces.com/problemset/problem/339/B' }
-    ]
-  }
-];
-
+import leetcodeData from "../data/leetcode"
+import codeforcesData from "../data/codeforces"
 // Helper to count total questions
 const getTotalQuestionsCount = (data) => data.reduce((acc, topic) => acc + topic.questions.length, 0);
+
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/'
+    : 'https://coderizzengineers12.onrender.com/api/';
 
 function Practice() {
   const [activePlatform, setActivePlatform] = useState('leetcode');
   const [expandedTopics, setExpandedTopics] = useState({});
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [showIntroAnimation, setShowIntroAnimation] = useState(true);
-  const [activeIframeUrl, setActiveIframeUrl] = useState(null);
-  
-  // Persistent check state
-  const [completedQuestions, setCompletedQuestions] = useState(() => {
-    const saved = localStorage.getItem('arena_completed_questions');
-    return saved ? JSON.parse(saved) : {};
-  });
+
+  // State populated from Database instead of localStorage
+  const [completedQuestions, setCompletedQuestions] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
 
   const totalLeetCode = getTotalQuestionsCount(leetcodeData);
   const totalCodeforces = getTotalQuestionsCount(codeforcesData);
 
-  const completedLeetCodeCount = leetcodeData.reduce((acc, topic) => 
+  const completedLeetCodeCount = leetcodeData.reduce((acc, topic) =>
     acc + topic.questions.filter(q => completedQuestions[q.id]).length, 0
   );
 
-  const completedCodeforcesCount = codeforcesData.reduce((acc, topic) => 
+  const completedCodeforcesCount = codeforcesData.reduce((acc, topic) =>
     acc + topic.questions.filter(q => completedQuestions[q.id]).length, 0
   );
+
+  // 1. Fetch completed user progress from DB when component mounts
+  useEffect(() => {
+    const fetchUserProgress = async () => {
+      try {
+        const response = await fetch(`${API_URL}progress`, {
+          method: 'GET',
+          credentials: 'include', // Automatically passes HTTP-only cookies if you use tokens in cookies
+        });
+        const result = await response.json();
+
+        if (result.success && result.data) {
+          // Transform array [{questionId: 'lc-1'}, {questionId: 'lc-2'}] into an object mapping: { 'lc-1': true, 'lc-2': true }
+          const mappedProgress = {};
+          result.data.forEach((record) => {
+            mappedProgress[record.questionId] = true;
+          });
+          setCompletedQuestions(mappedProgress);
+        }
+      } catch (error) {
+        console.error('Failed to fetch progress from database:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserProgress();
+  }, []);
 
   // Play entry audio and close introductory slash transition
   useEffect(() => {
@@ -117,11 +74,6 @@ function Practice() {
 
     return () => clearTimeout(timer);
   }, []);
-
-  // Synchronize localStorage mutations
-  useEffect(() => {
-    localStorage.setItem('arena_completed_questions', JSON.stringify(completedQuestions));
-  }, [completedQuestions]);
 
   useEffect(() => {
     const handleFullscreenChange = () => setIsFocusMode(!!document.fullscreenElement);
@@ -143,8 +95,36 @@ function Practice() {
     }
   };
 
-  const toggleQuestionCheck = (id) => {
+  // 2. Optimistic Toggle Handler communicating with backend
+  const toggleQuestionCheck = async (id) => {
+    // Determine platform dynamically based on ID prefix
+    const platform = id.startsWith('lc-') ? 'leetcode' : 'codeforces';
+
+    // OPTIMISTIC UPDATE: Change state immediately to keep interface snappy
     setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
+
+    try {
+      const response = await fetch(`${API_URL}progress/toggle`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ questionId: id, platform }),
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        // ROLLBACK: Revert the UI state if the backend network request fails
+        setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
+        alert('Could not save your progress. Please try again!');
+      }
+    } catch (error) {
+      console.error('Network error updating progress:', error);
+      // ROLLBACK: Revert UI state on network failure
+      setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
+    }
   };
 
   const toggleTopic = (id) => {
@@ -154,28 +134,34 @@ function Practice() {
   const handleBackNavigation = () => {
     const audio = new Audio('/sword.mp3');
     audio.volume = 0.3;
-    audio.play().catch(() => {});
+    audio.play().catch(() => { });
     window.history.back();
   };
 
-  // Circular SVG Ring Progress Element Component - Slightly scaled up sizes
+  // Open question in new tab
+  const openQuestion = (url) => {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  // Circular SVG Ring Progress Element Component
   const ProgressCircle = ({ completed, total, label, color }) => {
-    const radius = 38; 
+    const radius = 38;
     const circumference = 2 * Math.PI * radius;
     const strokeDashoffset = circumference - (total > 0 ? (completed / total) : 0) * circumference;
 
     return (
       <div className="flex items-center gap-5 bg-white/[0.02] border p-5 rounded-2xl" style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.1))' }}>
-        <div className="relative w-24 h-24 flex items-center justify-center"> 
+        <div className="relative w-24 h-24 flex items-center justify-center">
           <svg className="w-full h-full transform -rotate-90">
             <circle cx="48" cy="48" r={radius} stroke="rgba(255,255,255,0.05)" strokeWidth="7" fill="transparent" />
-            <motion.circle 
+            <motion.circle
               cx="48" cy="48" r={radius} stroke={color} strokeWidth="7" fill="transparent"
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               strokeLinecap="round"
+              transparent="true"
             />
           </svg>
           <span className="absolute text-sm font-extrabold tracking-tighter">
@@ -197,26 +183,25 @@ function Practice() {
       {/* Cinematic Sword Slash Opener */}
       <AnimatePresence>
         {showIntroAnimation && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             className="fixed inset-0 z-[999] flex items-center justify-center bg-[#050d0a] overflow-hidden pointer-events-none"
           >
-            {/* Visual slash representation lines crossing */}
-            <motion.div 
+            <motion.div
               initial={{ x: '-100%', y: '-100%' }}
               animate={{ x: '100%', y: '100%' }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
               className="absolute w-[200%] h-2 bg-gradient-to-r from-transparent via-white to-transparent transform rotate-45 opacity-80 shadow-[0_0_20px_#fff]"
             />
-            <motion.div 
+            <motion.div
               initial={{ x: '100%', y: '-100%' }}
               animate={{ x: '-100%', y: '100%' }}
               transition={{ duration: 0.6, ease: "easeInOut", delay: 0.15 }}
               className="absolute w-[200%] h-2 bg-gradient-to-r from-transparent via-[var(--accent-color,#10b981)] to-transparent transform -rotate-45 opacity-80 shadow-[0_0_20px_var(--accent-color)]"
             />
-            <motion.h1 
+            <motion.h1
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 0.9 }}
               transition={{ delay: 0.2, duration: 0.4 }}
@@ -228,50 +213,17 @@ function Practice() {
         )}
       </AnimatePresence>
 
-      {/* Embedded Platform Modal Frame */}
-      <AnimatePresence>
-        {activeIframeUrl && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[150] bg-black/80 backdrop-blur-md flex flex-col p-4 md:p-8"
-          >
-            <div className="flex justify-between items-center mb-4 max-w-7xl w-full mx-auto">
-              <span className="text-xs font-bold tracking-widest uppercase opacity-60 flex items-center gap-2">
-                <Code size={14} className="text-[var(--accent-color,#10b981)]" /> Embedded Problem Arena
-              </span>
-              <button 
-                onClick={() => setActiveIframeUrl(null)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-xs font-bold tracking-wider uppercase transition border border-white/10"
-              >
-                <X size={14} /> Close Frame
-              </button>
-            </div>
-            <div className="flex-grow w-full max-w-7xl mx-auto rounded-2xl overflow-hidden border border-white/10 bg-[#050d0a]">
-              <iframe 
-                src={activeIframeUrl} 
-                title="Embedded Problem Platform"
-                className="w-full h-full border-0"
-                sandbox="allow-scripts allow-same-origin allow-forms"
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div 
-        className={`min-h-screen w-full transition-all duration-300 ${
-          isFocusMode ? 'p-8 sm:p-16 z-[100] fixed inset-0 overflow-y-auto' : 'pt-6 pb-24 px-4 sm:px-8'
-        }`}
-        style={{ 
-          backgroundColor: 'var(--bg-color, #0b1a14)', 
-          color: 'var(--text-main, #f8faf9)' 
+      <div
+        className={`min-h-screen w-full transition-all duration-300 ${isFocusMode ? 'p-8 sm:p-16 z-[100] fixed inset-0 overflow-y-auto' : 'pt-6 pb-24 px-4 sm:px-8'
+          }`}
+        style={{
+          backgroundColor: 'var(--bg-color, #0b1a14)',
+          color: 'var(--text-main, #f8faf9)'
         }}
       >
         <div className="w-full max-w-7xl mx-auto flex flex-col gap-10">
-          
-          {/* Back Button Row - Fixed flush to the top edge */}
+
+          {/* Back Button Row */}
           {!isFocusMode && (
             <div className="flex justify-start">
               <button
@@ -286,7 +238,7 @@ function Practice() {
 
           {/* Top Interface Layout Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-            
+
             {/* Left Header Title Block */}
             <div className="md:col-span-1 flex flex-col gap-5">
               <div>
@@ -314,16 +266,14 @@ function Practice() {
             <div className="md:col-span-2 flex flex-wrap gap-5 items-center justify-start md:justify-end">
               <ProgressCircle completed={completedLeetCodeCount} total={totalLeetCode} label="LeetCode" color="#ffa116" />
               <ProgressCircle completed={completedCodeforcesCount} total={totalCodeforces} label="Codeforces" color="#3182ce" />
-              
+
               {/* Kung Fu Panda Animation Asset */}
               <div className="w-24 h-24 rounded-2xl overflow-hidden border bg-black/40 flex items-center justify-center flex-shrink-0" style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.1))' }}>
-                <img 
-                  src="/Animated/kungfupanda.png" 
-                  alt="Kung Fu Panda training motivation" 
+                <img
+                  src="/Animated/kungfupanda.png"
+                  alt="Kung Fu Panda training motivation"
                   className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                  }}
+                  onError={(e) => { e.target.style.display = 'none'; }}
                 />
               </div>
             </div>
@@ -355,94 +305,95 @@ function Practice() {
           </div>
 
           {/* Main Core Content: Accordion List */}
-          <div className="flex flex-col gap-5">
-            {currentData.map((topic) => {
-              const isOpen = !!expandedTopics[topic.id];
-              return (
-                <div 
-                  key={topic.id} 
-                  className="rounded-xl border overflow-hidden transition-all duration-200"
-                  style={{ 
-                    borderColor: 'var(--border-color, rgba(255,255,255,0.1))',
-                    backgroundColor: 'rgba(255, 255, 255, 0.01)'
-                  }}
-                >
-                  <button
-                    onClick={() => toggleTopic(topic.id)}
-                    className="w-full flex items-center justify-between p-6 text-left transition hover:bg-white/[0.01]"
+          {isLoading ? (
+            <div className="text-center py-10 uppercase text-xs font-bold tracking-widest opacity-50 animate-pulse">
+              Syncing Arena Progress...
+            </div>
+          ) : (
+            <div className="flex flex-col gap-5">
+              {currentData.map((topic) => {
+                const isOpen = !!expandedTopics[topic.id];
+                return (
+                  <div
+                    key={topic.id}
+                    className="rounded-xl border overflow-hidden transition-all duration-200"
+                    style={{
+                      borderColor: 'var(--border-color, rgba(255,255,255,0.1))',
+                      backgroundColor: 'rgba(255, 255, 255, 0.01)'
+                    }}
                   >
-                    <span className="font-extrabold text-lg sm:text-xl tracking-wide opacity-90">
-                      {topic.title}
-                    </span>
-                    <div className="p-1 opacity-70" style={{ color: 'var(--accent-color, #10b981)' }}>
-                      {isOpen ? <ChevronDown size={22} /> : <ChevronRight size={22} />}
-                    </div>
-                  </button>
-
-                  {/* Sub-texts / Sub-menu rows */}
-                  {isOpen && (
-                    <div 
-                      className="border-t px-5 bg-black/10 flex flex-col divide-y"
-                      style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.05))', divideColor: 'rgba(255,255,255,0.05)' }}
+                    <button
+                      onClick={() => toggleTopic(topic.id)}
+                      className="w-full flex items-center justify-between p-6 text-left transition hover:bg-white/[0.01]"
                     >
-                      {topic.questions.map((quest) => {
-                        const isChecked = !!completedQuestions[quest.id];
-                        return (
-                          <div 
-                            key={quest.id}
-                            className="flex items-center justify-between py-5 px-3 group transition-all"
-                          >
-                            <div className="flex items-center gap-5 flex-grow">
-                              {/* Custom Checkbox Handler */}
+                      <span className="font-extrabold text-lg sm:text-xl tracking-wide opacity-90">
+                        {topic.title}
+                      </span>
+                      <div className="p-1 opacity-70" style={{ color: 'var(--accent-color, #10b981)' }}>
+                        {isOpen ? <ChevronDown size={22} /> : <ChevronRight size={22} />}
+                      </div>
+                    </button>
+
+                    {/* Sub-texts / Sub-menu rows */}
+                    {isOpen && (
+                      <div
+                        className="border-t px-5 bg-black/10 flex flex-col divide-y"
+                        style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.05))', divideColor: 'rgba(255,255,255,0.05)' }}
+                      >
+                        {topic.questions.map((quest) => {
+                          const isChecked = !!completedQuestions[quest.id];
+                          return (
+                            <div
+                              key={quest.id}
+                              className="flex items-center justify-between py-5 px-3 group transition-all"
+                            >
+                              <div className="flex items-center gap-5 flex-grow">
+                                {/* Custom Checkbox Handler */}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleQuestionCheck(quest.id)}
+                                  className="focus:outline-none transition-all active:scale-90"
+                                  style={{
+                                    color: isChecked
+                                      ? 'var(--accent-color, #10b981)'
+                                      : 'var(--text-main, #ffffff)'
+                                  }}
+                                >
+                                  <CheckCircle size={22} fill={isChecked ? "rgba(16, 185, 129, 0.2)" : "transparent"} />
+                                </button>
+
+                                {/* Question Name — opens in new tab on click */}
+                                <button
+                                  type="button"
+                                  onClick={() => openQuestion(quest.url)}
+                                  className={`text-base font-semibold text-left transition-all group-hover:translate-x-0.5 ${isChecked ? 'line-through opacity-40' : 'opacity-80 group-hover:opacity-100'}`}
+                                  style={{ color: 'var(--text-main, #f8faf9)' }}
+                                >
+                                  <span className="group-hover:text-[var(--accent-color,#10b981)] transition-colors">
+                                    {quest.name}
+                                  </span>
+                                </button>
+                              </div>
+
+                              {/* External Link Icon — also opens in new tab */}
                               <button
                                 type="button"
-                                onClick={() => toggleQuestionCheck(quest.id)}
-                                className="focus:outline-none transition-all active:scale-90"
-                                style={{ 
-                                  color: isChecked 
-                                    ? 'var(--accent-color, #10b981)' 
-                                    : 'var(--text-main, #000000)'
-                                }}
+                                onClick={() => openQuestion(quest.url)}
+                                className="opacity-20 group-hover:opacity-100 p-2 hover:bg-white/5 rounded-md transition-all"
+                                style={{ color: 'var(--accent-color, #10b981)' }}
                               >
-                                <CheckCircle size={22} fill={isChecked ? "rgba(16, 185, 129, 0.2)" : "transparent"} />
-                              </button>
-                              
-                              {/* Question Inline Tab Handler */}
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (quest.url.includes('codeforces.com')) {
-                                    window.open(quest.url, '_blank', 'noopener,noreferrer');
-                                  } else {
-                                    setActiveIframeUrl(quest.url);
-                                  }
-                                }}
-                                className={`text-base font-semibold text-left transition-all group-hover:translate-x-0.5 ${isChecked ? 'line-through opacity-40' : 'opacity-80 group-hover:opacity-100'}`}
-                                style={{ color: 'var(--text-main, #f8faf9)' }}
-                              >
-                                <span className="group-hover:text-[var(--accent-color,#10b981)] transition-colors">
-                                  {quest.name}
-                                </span>
+                                <ExternalLink size={16} />
                               </button>
                             </div>
-
-                            <button 
-                              type="button"
-                              onClick={() => setActiveIframeUrl(quest.url)}
-                              className="opacity-20 group-hover:opacity-100 p-2 hover:bg-white/5 rounded-md transition-all"
-                              style={{ color: 'var(--accent-color, #10b981)' }}
-                            >
-                              <ExternalLink size={16} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
         </div>
       </div>
@@ -451,4 +402,3 @@ function Practice() {
 }
 
 export default Practice;
-
