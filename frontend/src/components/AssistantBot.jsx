@@ -31,7 +31,7 @@ export default function AssistantBot() {
 
     try {
       // Point this directly to your local or deployed backend server endpoint
-      const response = await fetch('http://localhost:5000/api/chat' ||'https://coderizzengineers12.onrender.com/api/chat' , {
+      const response = await fetch('https://coderizzengineers12.onrender.com/api/chat'|| 'http://localhost:5000/api/chat'  , {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
