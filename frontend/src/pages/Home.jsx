@@ -1,6 +1,6 @@
 import Hero from '../components/Hero';
 import { useState } from 'react';
-
+import About from '../components/About';
 const offerLetters = [
   '/offerletters/Bluestock OFFER-LETTER.png',
   '/offerletters/TCS OFFER-LETTER.png',
@@ -98,6 +98,9 @@ function Home() {
               </div>
             </div>
           </section>
+       
+          <About />
+        
         </main>
 
         {/* Footer */}
@@ -146,7 +149,11 @@ function Home() {
               alt="Expanded preview"
               className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-white/10"
             />
+
+            
           </div>
+
+          
         </div>
       )}
     </div>

@@ -58,7 +58,7 @@ function Hero() {
           <Button variant="ghost" to="/welcome-video">
             Start Learning for Free
           </Button>
-          <Button variant="primary" href="#explore">
+          <Button variant="primary" href="#explore" target='Courses.jsx'>
             Explore Plus
           </Button>
         </motion.div>
