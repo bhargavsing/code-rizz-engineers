@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import session from 'express-session';
 import passport from 'passport';
 import fs from 'fs'; 
-import { OpenAI } from 'openai'; // 🤖 1. Imported OpenAI SDK
+import { GoogleGenAI } from '@google/genai'; // 🤖 1. Imported official Google Gen AI SDK
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -23,9 +23,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Initialize OpenAI instance safely using variables from your existing .env file
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+// Initialize Gemini safely using variables from your .env file
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
 // Required for secure cookies & OAuth callback protocols behind Render's reverse proxy
@@ -35,7 +35,7 @@ app.enable('trust proxy');
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Middleware
+// Middleware (Ensuring body parsers are defined BEFORE the routes)
 app.use(cors({
   origin: true,
   credentials: true,
@@ -80,32 +80,44 @@ BEHAVIORAL DIRECTIVES:
 
 // API Routes
 
-// 🚀 3. MOUNT THE NEW INTERACTIVE AI WIDGET CHAT ROUTE
+// 🚀 3. MOUNTED INTERACTIVE AI WIDGET CHAT ROUTE USING GEMINI WITH 300 WORD CONSTRAINT
 app.post('/api/chat', async (req, res) => {
   try {
     const { message, chatHistory } = req.body;
 
-    // Map message roles cleanly to fit precisely what OpenAI expects
-    const historicalMessages = chatHistory.map(msg => ({
-      role: msg.role === 'user' ? 'user' : 'assistant',
-      content: msg.content
+    // Format the incoming React chat history to map to Gemini's expected structure
+    const contents = chatHistory.map(msg => ({
+      role: msg.role === 'user' ? 'user' : 'model', // ⚠️ Gemini expects 'model' instead of 'assistant'
+      parts: [{ text: msg.content }]
     }));
 
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini', // Exceptionally fast and budget friendly
-      messages: [
-        { role: 'system', content: SYSTEM_KNOWLEDGE_BASE },
-        ...historicalMessages,
-        { role: 'user', content: message }
-      ],
-      temperature: 0.3, // Keeps responses focused directly onto your injected context guidelines
+    // Append the newest user prompt onto the timeline payload array
+    contents.push({
+      role: 'user',
+      parts: [{ text: message }]
     });
 
-    const aiReply = completion.choices[0].message.content;
-    return res.status(200).json({ reply: aiReply });
+    // Request text completion using Gemini 2.5 Flash
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: contents,
+      config: {
+        // Appending explicit brevity directives dynamically to your primary instructions
+        systemInstruction: SYSTEM_KNOWLEDGE_BASE + `
+        \nSTRICT LENGTH CONSTRAINT:
+        - Provide highly precise, compact, and dense answers.
+        - Your total output MUST NOT exceed 300 words under any circumstance.
+        - Cut out unnecessary conversational filler. Get straight to the facts.`,
+        
+        temperature: 0.2, // Lowered to optimize precision and exactness
+        maxOutputTokens: 400 // Hard token ceiling setting limits output to roughly 280-300 words max
+      }
+    });
+
+    return res.status(200).json({ reply: response.text });
 
   } catch (error) {
-    console.error("OpenAI Endpoint Exception Trace:", error);
+    console.error("Gemini Endpoint Exception Trace:", error);
     return res.status(500).json({ reply: "My internal system hit a routing hiccup. Please try prompting me again!" });
   }
 });
