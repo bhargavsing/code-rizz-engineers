@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Courses from './pages/Courses';
+import CourseDetail from './components/CourseDetail';
 import WelcomeVideo from './pages/WelcomeVideo';
 import Auth from './pages/Auth';
 import LoadingScreen from './components/LoadingScreen';
@@ -27,28 +28,24 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<Auth />} />
         <Route path="/welcome-video" element={<WelcomeVideo />} />
-
         <Route path="/oauth-success" element={<OAuthSuccess />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+
+        <Route path="/dashboard" element={
+          <ProtectedRoute><Dashboard /></ProtectedRoute>
+        } />
+
         <Route path="/courses" element={
-          <ProtectedRoute>
-            <Courses />
-          </ProtectedRoute>
-        }
-        />
+          <ProtectedRoute><Courses /></ProtectedRoute>
+        } />
+
+        {/* ✅ Individual course route — e.g. /courses/spring-boot-0-to-100 */}
+        <Route path="/courses/:courseId" element={
+          <ProtectedRoute><CourseDetail /></ProtectedRoute>
+        } />
+
         <Route path="/practice" element={
-          <ProtectedRoute>
-            <Practice />
-          </ProtectedRoute>
-        }
-        />
+          <ProtectedRoute><Practice /></ProtectedRoute>
+        } />
       </Routes>
     </AuthProvider>
   );

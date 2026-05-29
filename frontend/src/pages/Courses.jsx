@@ -1,14 +1,12 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { ArrowLeft, ShieldCheck, BookOpen, Layers, Clock, CheckCircle } from 'lucide-react';
-// Change this on line 4 of Courses.jsx
-import CourseDetail from '../components/CourseDetail'; // Importing the detailed content page below
-import coursesData from '../data/courses'
+import { useNavigate } from 'react-router-dom'; // ✅
+import { ArrowLeft } from 'lucide-react';
+import coursesData from '../data/courses';
 
 function Courses() {
   const [backendStatus, setBackendStatus] = useState('Checking...');
-  const [activePaymentUrl, setActivePaymentUrl] = useState(null);
-  const [selectedCourse, setSelectedCourse] = useState(null);
+  const navigate = useNavigate(); // ✅
 
   useEffect(() => {
     const checkBackend = async () => {
@@ -23,23 +21,8 @@ function Courses() {
         setBackendStatus('Backend Not Connected');
       }
     };
-
     checkBackend();
   }, []);
-
-  // Full rich syllabus content data matrix mapped to each dynamic course path
-
-
-  // Render detail view page if a course card is opened
-  if (selectedCourse) {
-    return (
-      <CourseDetail
-        course={selectedCourse}
-        onBack={() => setSelectedCourse(null)}
-        onPay={(url) => setActivePaymentUrl(url)}
-      />
-    );
-  }
 
   return (
     <>
@@ -62,7 +45,11 @@ function Courses() {
         }} />
 
         <div className="relative mx-auto max-w-7xl space-y-10">
-          <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
             <div className="mb-6">
               <button
                 onClick={() => window.history.back()}
@@ -76,8 +63,14 @@ function Courses() {
                 <ArrowLeft size={16} /> Back
               </button>
             </div>
-            <p className="text-sm uppercase tracking-[0.28em]" style={{ color: 'var(--accent-color)' }}>Courses </p>
-            <h1 className="mt-4 text-5xl font-black tracking-[-0.04em] sm:text-6xl" style={{ color: 'var(--text-main)' }}>
+
+            <p className="text-sm uppercase tracking-[0.28em]" style={{ color: 'var(--accent-color)' }}>
+              Courses
+            </p>
+            <h1
+              className="mt-4 text-5xl font-black tracking-[-0.04em] sm:text-6xl"
+              style={{ color: 'var(--text-main)' }}
+            >
               Choose your premium path
             </h1>
             <p className="mt-5 max-w-3xl text-base sm:text-lg" style={{ color: 'var(--text-muted)' }}>
@@ -88,15 +81,16 @@ function Courses() {
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 pt-6">
             {coursesData.map((plan, index) => (
               <motion.div
-                key={plan.name}
+                key={plan.id}
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: index * 0.1 }}
-                onClick={() => setSelectedCourse(plan)}
-                className={`relative rounded-[32px] border p-8 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] shadow-xl cursor-pointer ${plan.isPopular
-                  ? 'ring-2 ring-[var(--accent-color,#10b981)] bg-gradient-to-b from-white/[0.04] to-transparent shadow-[0_0_30px_rgba(0,163,108,0.15)]'
-                  : 'bg-white/[0.01]'
-                  }`}
+                onClick={() => navigate(`/courses/${plan.id}`)} // ✅ navigate by id
+                className={`relative rounded-[32px] border p-8 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] shadow-xl cursor-pointer ${
+                  plan.isPopular
+                    ? 'ring-2 ring-[var(--accent-color,#10b981)] bg-gradient-to-b from-white/[0.04] to-transparent shadow-[0_0_30px_rgba(0,163,108,0.15)]'
+                    : 'bg-white/[0.01]'
+                }`}
                 style={{
                   borderColor: plan.isPopular ? 'var(--accent-color)' : 'var(--border-color)',
                   backgroundColor: plan.isPopular ? 'none' : 'var(--surface-color)',
@@ -110,25 +104,36 @@ function Courses() {
 
                 <div className="flex flex-col flex-grow">
                   <div className="mb-6 flex flex-col gap-2">
-                    <p className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-main)' }}>{plan.name}</p>
+                    <p className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-main)' }}>
+                      {plan.name}
+                    </p>
                     {plan.price && (
                       <div className="flex items-baseline gap-1 mt-1">
-                        <span className="text-3xl font-black tracking-tight" style={{ color: plan.isPopular ? 'var(--accent-color)' : 'var(--text-main)' }}>
+                        <span
+                          className="text-3xl font-black tracking-tight"
+                          style={{ color: plan.isPopular ? 'var(--accent-color)' : 'var(--text-main)' }}
+                        >
                           {plan.price}
                         </span>
-                        <span className="text-xs opacity-50 font-medium solutions-txt">/ full access</span>
+                        <span className="text-xs opacity-50 font-medium">/ full access</span>
                       </div>
                     )}
                   </div>
 
                   <div className="w-full h-[1px] bg-white/5 mb-5" />
 
-                  <div className="max-h-64 overflow-y-auto pr-2 custom-scrollbar flex-grow mb-6" >
+                  <div className="max-h-64 overflow-y-auto pr-2 custom-scrollbar flex-grow mb-6">
                     <ul className="space-y-3.5 text-sm">
                       {plan.features.map((feature, fIdx) => (
-                        <li key={fIdx} style={{ color: 'var(--text-muted)' }} className="leading-relaxed opacity-90">
+                        <li
+                          key={fIdx}
+                          style={{ color: 'var(--text-muted)' }}
+                          className="leading-relaxed opacity-90"
+                        >
                           {feature.startsWith('🔥') || feature.startsWith('📚') || feature.startsWith('💻') ? (
-                            <span className="font-extrabold block mt-4 mb-1.5 text-white tracking-wide text-xs uppercase">{feature}</span>
+                            <span className="font-extrabold block mt-4 mb-1.5 text-white tracking-wide text-xs uppercase">
+                              {feature}
+                            </span>
                           ) : (
                             feature
                           )}
@@ -142,7 +147,7 @@ function Courses() {
                   <button
                     type="button"
                     onClick={(e) => {
-                      e.stopPropagation(); // Prevents triggers to main parent components
+                      e.stopPropagation(); // ✅ prevents card click / navigation
                       window.open(plan.link, '_blank', 'noopener,noreferrer');
                     }}
                     className="w-full py-4 rounded-2xl font-black uppercase tracking-widest text-xs border transition-all active:scale-95 text-white shadow-md"
