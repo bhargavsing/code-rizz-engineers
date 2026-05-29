@@ -4,26 +4,6 @@ import { ArrowLeft, Phone } from 'lucide-react';
 
 function Dashboard() {
   const [backendMessage, setBackendMessage] = useState('');
-  
-  // Local active color theme resolution
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-      return theme === 'dark';
-    }
-    return true;
-  });
-
-  // Listen for navbar-driven data theme mutations dynamically
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const theme = document.documentElement.getAttribute('data-theme');
-      setIsDark(theme === 'dark');
-    });
-    
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const fetchBackendData = async () => {
@@ -55,36 +35,21 @@ function Dashboard() {
     };
   }, []);
 
-  // Theme variable definitions mapping directly to your pinkish overlay styles
-  const dynamicBgColor = isDark ? '#050c08' : '#fff1f2'; 
-  const panelBgColor = isDark ? 'rgba(10, 18, 14, 0.4)' : 'rgba(255, 255, 255, 0.45)';
-  const borderPalette = isDark ? 'rgba(255, 255, 255, 0.05)' : '#ffe4e6';
-  const textMain = isDark ? '#ffffff' : '#0f172a';
-  const textMuted = isDark ? 'rgba(255, 255, 255, 0.65)' : '#475569';
-  const pinkAccent = '#db2777'; // Premium vibrant matching deep pink
-
   return (
     <div 
-      className="relative min-h-screen overflow-hidden px-6 py-32 sm:px-8 lg:px-12 transition-colors duration-300"
-      style={{ backgroundColor: dynamicBgColor }}
+      className="relative min-h-screen overflow-hidden px-6 py-32 sm:px-8 lg:px-12"
+      style={{
+        backgroundColor: 'var(--bg-color)',
+      }}
     >
-      {/* Glow Overlay - Changed green flare tracking to a rich premium pinkish blur flare */}
+      <div className="absolute inset-0" style={{
+        background: 'radial-gradient(circle at top left, rgba(0, 163, 108, 0.08), transparent 40%)',
+      }} />
       <div 
-        className="absolute inset-0 transition-opacity duration-300 pointer-events-none" 
+        className="relative mx-auto max-w-6xl rounded-[40px] border p-8 shadow-[0_40px_120px_rgba(0,0,0,0.35)] glass-card"
         style={{
-          background: isDark
-            ? 'radial-gradient(circle at top left, rgba(219, 39, 119, 0.12), transparent 45%)'
-            : 'radial-gradient(circle at top left, rgba(219, 39, 119, 0.15), transparent 40%)',
-        }} 
-      />
-
-      {/* Main Framework Control Card Box Container */}
-      <div 
-        className="relative mx-auto max-w-6xl rounded-[40px] border p-8 shadow-[0_40px_120px_rgba(0,0,0,0.25)] backdrop-blur-md transition-all duration-300"
-        style={{
-          borderColor: borderPalette,
-          backgroundColor: panelBgColor,
-          outline: '1px solid transparent'
+          borderColor: 'var(--border-color)',
+          backgroundColor: 'var(--surface-color)',
         }}
       >
         <div className="mb-4">
@@ -92,43 +57,40 @@ function Dashboard() {
             onClick={() => window.history.back()} 
             className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
             style={{
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#ffffff',
-              color: textMain,
-              borderColor: borderPalette,
-              borderWidth: '1px'
+              backgroundColor: 'var(--secondary-bg)',
+              color: 'var(--text-main)',
+              border: '1px solid var(--border-color)',
             }}
           >
-            <ArrowLeft size={16} style={{ color: pinkAccent }} />
+            <ArrowLeft size={16} />
             Back
           </button>
         </div>
-
         <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
           <div 
-            className="mb-6 inline-flex items-center gap-3 rounded-full border px-4 py-2 text-sm font-medium tracking-wide shadow-sm"
+            className="mb-6 inline-flex items-center gap-3 rounded-full border px-4 py-2 text-sm"
             style={{
-              borderColor: borderPalette,
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#ffffff',
-              color: pinkAccent,
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--secondary-bg)',
+              color: 'var(--accent-color)',
             }}
           >
             Dashboard Preview - {backendMessage}
           </div>
           <h1 
             className="text-4xl font-black tracking-[-0.04em] sm:text-5xl"
-            style={{ color: textMain }}
+            style={{ color: 'var(--text-main)' }}
           >
             Your learning engine in one premium control center
           </h1>
           <p 
             className="mt-5 max-w-3xl text-base leading-8 sm:text-lg"
-            style={{ color: textMuted }}
+            style={{ color: 'var(--text-muted)' }}
           >
             Track progress, review interview simulations, and explore personalised study paths built for high performers. Everything you need to stay ahead is designed with futuristic clarity and effortless motion.
           </p>
         </motion.div>
 
-        {/* Informational Grid Rows */}
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {[
             { title: 'Real-time score', value: '84%', note: 'Interview readiness' },
@@ -140,51 +102,50 @@ function Dashboard() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: 'easeOut' }}
-              className="rounded-[24px] border p-6 backdrop-blur-sm"
+              className="rounded-[24px] border p-6"
               style={{
-                borderColor: borderPalette,
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.5)',
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--surface-color)',
               }}
             >
               <p 
-                className="text-sm font-bold uppercase tracking-[0.26em]"
-                style={{ color: pinkAccent }}
+                className="text-sm uppercase tracking-[0.26em]"
+                style={{ color: 'var(--accent-color)' }}
               >{item.title}</p>
               <p 
                 className="mt-4 text-3xl font-semibold"
-                style={{ color: textMain }}
+                style={{ color: 'var(--text-main)' }}
               >{item.value}</p>
               <p 
                 className="mt-2 text-sm"
-                style={{ color: textMuted }}
+                style={{ color: 'var(--text-muted)' }}
               >{item.note}</p>
             </motion.div>
           ))}
         </div>
 
-        {/* Lower Core Action Grid Sections */}
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
-            className="rounded-[24px] border p-6 backdrop-blur-sm"
+            className="rounded-[24px] border p-6"
             style={{
-              borderColor: borderPalette,
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.5)',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--surface-color)',
             }}
           >
             <p 
-              className="text-sm font-bold uppercase tracking-[0.26em]"
-              style={{ color: pinkAccent }}
+              className="text-sm uppercase tracking-[0.26em]"
+              style={{ color: 'var(--accent-color)' }}
             >Current Course</p>
             <p 
               className="mt-4 text-2xl font-semibold"
-              style={{ color: textMain }}
+              style={{ color: 'var(--text-main)' }}
             >Spring Boot Course 0 to 100</p>
             <p 
               className="mt-2 text-sm"
-              style={{ color: textMuted }}
+              style={{ color: 'var(--text-muted)' }}
             >Your purchased premium course. Access all lessons and materials.</p>
           </motion.div>
 
@@ -192,32 +153,26 @@ function Dashboard() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="rounded-[24px] border p-6 backdrop-blur-sm"
+            className="rounded-[24px] border p-6"
             style={{
-              borderColor: borderPalette,
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.5)',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--surface-color)',
             }}
           >
             <p 
-              className="text-sm font-bold uppercase tracking-[0.26em]"
-              style={{ color: pinkAccent }}
+              className="text-sm uppercase tracking-[0.26em]"
+              style={{ color: 'var(--accent-color)' }}
             >Book a Call</p>
             <p 
               className="mt-4 text-lg font-semibold"
-              style={{ color: textMain }}
+              style={{ color: 'var(--text-main)' }}
             >Schedule a personalized mentoring session</p>
             <p 
               className="mt-2 text-sm"
-              style={{ color: textMuted }}
+              style={{ color: 'var(--text-muted)' }}
             >Get 1-on-1 guidance from our experts. ₹999 for 30 minutes.</p>
             <div className="mt-4">
-              <div 
-                className="razorpay-embed-btn" 
-                data-url="https://pages.razorpay.com/plink_Sna7fAKs175FKu" 
-                data-text="Book a Call - ₹999" 
-                data-color={pinkAccent} 
-                data-size="large"
-              />
+              <div className="razorpay-embed-btn" data-url="https://pages.razorpay.com/plink_Sna7fAKs175FKu" data-text="Book a Call - ₹999" data-color="#528FF0" data-size="large"></div>
             </div>
           </motion.div>
         </div>
