@@ -11,6 +11,7 @@ import LoadingScreen from './components/LoadingScreen';
 import { useState, useEffect } from 'react';
 import OAuthSuccess from './pages/OAuthSuccess';
 import Practice from './pages/Practice';
+import Navbar from './components/Navbar'; // ✅ 1. Imported your Navbar here
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -24,6 +25,9 @@ function App() {
     <LoadingScreen />
   ) : (
     <AuthProvider>
+      {/* ✅ 2. Navbar placed here so it displays on all pages */}
+      <Navbar /> 
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<Auth />} />
@@ -38,7 +42,7 @@ function App() {
           <ProtectedRoute><Courses /></ProtectedRoute>
         } />
 
-        {/* ✅ Individual course route — e.g. /courses/spring-boot-0-to-100 */}
+        {/* Individual course route — e.g. /courses/spring-boot-0-to-100 */}
         <Route path="/courses/:courseId" element={
           <ProtectedRoute><CourseDetail /></ProtectedRoute>
         } />

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Sun, Moon, ArrowRight, Menu, X, LogOut } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -14,6 +14,8 @@ const navItems = [
 function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation(); 
+  
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
       const theme = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -36,23 +38,15 @@ function Navbar() {
           body: JSON.stringify({ theme })
         });
       } catch (error) {
-        // Ignore if backend not available
+        // Soft fallback if server is unreachable
       }
     };
     sendThemeToBackend();
   }, [isDark]);
 
-  const toggleTheme = () => {
-    setIsDark(prev => !prev);
-  };
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-  };
+  const toggleTheme = () => setIsDark(prev => !prev);
+  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const handleLogout = async () => {
     await logout();
@@ -60,191 +54,243 @@ function Navbar() {
     closeMobileMenu();
   };
 
+  // Translucent background configurations to support clean overlay visibility blending
+  const navBgColor = isDark ? 'rgba(5, 12, 8, 0.45)' : 'rgba(255, 241, 242, 0.45)';
+  const navTextColor = isDark ? '#ffffff' : '#0f172a'; 
+  const navSubTextColor = isDark ? 'rgba(255, 255, 255, 0.7)' : '#475569';
+  const logoBgColor = isDark ? 'rgba(20, 30, 24, 0.4)' : 'rgba(255, 255, 255, 0.6)';
+  const navBorderColor = isDark ? 'rgba(210, 205, 208, 0.05)' : '#ffe4e6';
+  const dynamicAccent = isDark ? '#10b981' : '#db2777'; 
+
   const UserAvatar = () => (
-    user?.avatar
-      ? <img
+    user?.avatar ? (
+      <img
         src={user.avatar}
         alt={user.name}
-        className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border"
-        style={{ borderColor: 'var(--accent-color)' }}
+        className="w-8 h-8 rounded-full object-cover border"
+        style={{ borderColor: dynamicAccent }}
       />
-      : <div
-        className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border flex-shrink-0"
+    ) : (
+      <div
+        className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border flex-shrink-0"
         style={{
-          backgroundColor: 'var(--accent-color)',
-          borderColor: 'var(--accent-color)',
-          color: 'white',
+          backgroundColor: dynamicAccent,
+          borderColor: dynamicAccent,
+          color: '#ffffff',
         }}
       >
         {user?.name?.charAt(0).toUpperCase()}
       </div>
+    )
   );
 
   return (
     <>
+      {/* The invisible <div> spacer that was right here pushing the page content down has been REMOVED. 
+        This allows the underlying page elements to sit fully behind the floating navbar framework.
+      */}
+
+      {/* Floating Header Core Frame */}
       <motion.header
-        initial={{ y: -32, opacity: 0 }}
+        initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: 'easeOut' }}
-        className="fixed inset-x-0 top-0 z-50 mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-8 lg:px-12"
-        style={{
-          backgroundColor: isDark ? 'rgba(5, 13, 10, 0.8)' : 'rgba(248, 250, 249, 0.8)',
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="fixed inset-x-0 top-0 z-50 w-full backdrop-blur-md transition-all duration-300"
+        style={{ 
+          backgroundColor: navBgColor,
+          boxShadow: 'none',                  
+          outline: '1px solid transparent',   
+          border: 'none'                      
         }}
       >
-        {/* Logo Container - Made flexible for mobile */}
-        <div
-          className="glass-card px-3 py-2 sm:px-4 sm:py-3 rounded-full border min-w-0"
-          style={{
-            borderColor: 'var(--border-color)',
-            backgroundColor: isDark ? 'rgba(11, 26, 20, 0.6)' : 'rgba(255, 255, 255, 0.9)',
-          }}
-        >
-          <span
-            className="text-sm sm:text-lg font-semibold tracking-[0.1em] sm:tracking-[0.15em] block truncate"
-            style={{ color: 'var(--text-main)' }}
-          >
-            CoderizzEngineers
-          </span>
-        </div>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-8 md:flex">
-          {navItems.map(item => (
-            <Link
-              key={item.name}
-              to={item.path}
-              className="text-sm font-medium transition"
-              style={{ color: 'var(--text-main)' }}
-              onMouseEnter={(e) => e.target.style.color = 'var(--accent-color)'}
-              onMouseLeave={(e) => e.target.style.color = 'var(--text-main)'}
-            >
-              {item.name}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Action Group Container - Constrained sizes on mobile */}
-        <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="grid h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full border transition flex-shrink-0"
+        <div className="mx-auto flex max-w-[100rem] items-center justify-between px-4 py-4 sm:px-8 lg:px-12">
+          
+          {/* Brand/Logo Section */}
+          <Link
+            to="/"
+            onClick={closeMobileMenu}
+            className="flex items-center gap-2 rounded-xl px-4 py-2 border transition-all duration-200 hover:opacity-90 shadow-sm backdrop-blur-sm"
             style={{
-              borderColor: 'var(--border-color)',
-              backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
-              color: 'var(--accent-color)',
+              borderColor: navBorderColor,
+              backgroundColor: logoBgColor,
             }}
-            aria-label="Toggle theme"
           >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-
-          {user ? (
-            <div className="flex items-center gap-2 sm:gap-3">
-              <UserAvatar />
-              <span
-                className="text-sm font-medium hidden sm:inline"
-                style={{ color: 'var(--text-main)' }}
-              >
-                {user.name}
-              </span>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border transition hover:scale-105 flex-shrink-0"
-                style={{
-                  borderColor: 'var(--border-color)',
-                  backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
-                  color: 'var(--accent-color)',
-                }}
-                aria-label="Logout"
-              >
-                <LogOut size={14} />
-                <span className="text-sm font-medium hidden sm:inline">Logout</span>
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/auth"
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all accent-button"
+            <span
+              className="text-sm sm:text-base font-black tracking-widest uppercase block truncate transition-colors"
+              style={{ color: navTextColor }}
             >
-              Get Started <ArrowRight size={16} />
-            </Link>
-          )}
+              CoderizzEngineers
+            </span>
+          </Link>
 
-          {/* Hamburger Menu Toggle Button */}
-          <button
-            type="button"
-            onClick={toggleMobileMenu}
-            className="grid h-10 w-10 place-items-center rounded-full border md:hidden transition flex-shrink-0"
-            style={{
-              borderColor: 'var(--border-color)',
-              backgroundColor: isDark ? 'rgba(15, 61, 47, 0.6)' : 'rgba(232, 245, 233, 0.8)',
-              color: 'var(--accent-color)',
-            }}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          {/* Navigation Links */}
+          <nav className="hidden items-center gap-1 md:flex">
+            {navItems.map(item => {
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className="text-sm font-bold transition-all px-4 py-2 rounded-lg relative"
+                  style={{ 
+                    color: isActive ? dynamicAccent : navSubTextColor 
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) e.target.style.color = navTextColor;
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) e.target.style.color = navSubTextColor;
+                  }}
+                >
+                  {item.name}
+                  {isActive && (
+                    <motion.div 
+                      layoutId="activeNavIndicator"
+                      className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full"
+                      style={{ backgroundColor: dynamicAccent }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Action Blocks */}
+          <div className="flex items-center gap-3 flex-shrink-0">
+            
+            {/* Theme Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="grid h-10 w-10 place-items-center rounded-xl border transition-all duration-200 shadow-sm hover:opacity-90 active:scale-95 backdrop-blur-sm"
+              style={{
+                borderColor: navBorderColor,
+                backgroundColor: logoBgColor,
+                color: dynamicAccent,
+              }}
+              aria-label="Toggle layout theme color system"
+            >
+              {isDark ? <Sun size={16} className="fill-current" /> : <Moon size={16} className="fill-current" />}
+            </button>
+
+            {/* Auth Conditional Checks */}
+            {user ? (
+              <div className="flex items-center gap-3">
+                <div className="hidden sm:flex items-center gap-2">
+                  <UserAvatar />
+                  <span className="text-sm font-bold transition-colors" style={{ color: navTextColor }}>
+                    {user.name}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-sm transition-all duration-200 shadow-sm hover:opacity-90 active:scale-95 backdrop-blur-sm"
+                  style={{
+                    borderColor: navBorderColor,
+                    backgroundColor: logoBgColor,
+                    color: navSubTextColor,
+                  }}
+                >
+                  <LogOut size={14} style={{ color: dynamicAccent }} />
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/auth"
+                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-200 hover:opacity-90 shadow-md active:scale-95"
+                style={{ backgroundColor: dynamicAccent }}
+              >
+                Get Started <ArrowRight size={14} />
+              </Link>
+            )}
+
+            {/* Mobile Nav Trigger */}
+            <button
+              type="button"
+              onClick={toggleMobileMenu}
+              className="grid h-10 w-10 place-items-center rounded-xl border md:hidden transition-all duration-200 shadow-sm active:scale-95 backdrop-blur-sm"
+              style={{
+                borderColor: navBorderColor,
+                backgroundColor: logoBgColor,
+                color: navTextColor,
+              }}
+              aria-label="Toggle responsive configuration menu drawer"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
       </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer Overlay Layout */}
       <motion.nav
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: mobileMenuOpen ? 1 : 0, y: mobileMenuOpen ? 0 : -10 }}
-        transition={{ duration: 0.3 }}
-        className={`fixed inset-x-0 top-[72px] z-40 md:hidden ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: mobileMenuOpen ? 1 : 0, y: mobileMenuOpen ? 0 : -8 }}
+        transition={{ duration: 0.2 }}
+        className={`fixed inset-x-0 top-[73px] z-40 md:hidden overflow-hidden shadow-xl ${
+          mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
         style={{
-          backgroundColor: isDark ? 'rgba(5, 13, 10, 0.95)' : 'rgba(248, 250, 249, 0.95)',
-          borderBottom: `1px solid var(--border-color)`,
+          backgroundColor: isDark ? 'rgba(5, 12, 8, 0.95)' : 'rgba(255, 241, 242, 0.95)',
+          borderBottom: `1px solid ${navBorderColor}`,
+          backdropBlur: 'md'
         }}
       >
-        <div className="flex flex-col gap-4 px-6 py-6">
+        <div className="flex flex-col gap-3 px-4 py-6 max-w-md mx-auto">
           {user && (
-            <div className="flex items-center gap-3 px-4 py-2 rounded-lg"
-              style={{ backgroundColor: 'var(--secondary-bg)' }}
+            <div 
+              className="flex items-center gap-3 px-4 py-3 rounded-xl border shadow-sm"
+              style={{ backgroundColor: logoBgColor, borderColor: navBorderColor }}
             >
               <UserAvatar />
-              <span className="text-sm font-medium" style={{ color: 'var(--text-main)' }}>
+              <span className="text-sm font-bold" style={{ color: navTextColor }}>
                 {user.name}
               </span>
             </div>
           )}
 
-          {navItems.map(item => (
-            <Link
-              key={item.name}
-              to={item.path}
-              onClick={closeMobileMenu}
-              className="text-sm font-medium transition px-4 py-2 rounded-lg"
-              style={{
-                color: 'var(--text-main)',
-                backgroundColor: 'var(--secondary-bg)',
-              }}
-            >
-              {item.name}
-            </Link>
-          ))}
+          {navItems.map(item => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                onClick={closeMobileMenu}
+                className="text-sm font-bold transition px-4 py-3 rounded-xl border shadow-sm flex items-center justify-between"
+                style={{
+                  color: isActive ? dynamicAccent : navTextColor,
+                  backgroundColor: logoBgColor,
+                  borderColor: isActive ? dynamicAccent : navBorderColor,
+                }}
+              >
+                <span>{item.name}</span>
+                {isActive && <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: dynamicAccent }} />}
+              </Link>
+            );
+          })}
 
           {user ? (
             <button
               onClick={handleLogout}
-              className="text-sm font-medium transition px-4 py-2 rounded-lg flex items-center gap-2 w-full text-left"
+              className="text-sm font-bold transition px-4 py-3 rounded-xl border shadow-sm flex items-center gap-2 w-full text-left"
               style={{
-                color: 'var(--text-main)',
-                backgroundColor: 'var(--secondary-bg)',
+                color: navSubTextColor,
+                backgroundColor: logoBgColor,
+                borderColor: navBorderColor,
               }}
             >
-              <LogOut size={16} />
-              Logout
+              <LogOut size={16} style={{ color: dynamicAccent }} />
+              Logout from Platform
             </button>
           ) : (
             <Link
               to="/auth"
               onClick={closeMobileMenu}
-              className="text-sm font-medium transition px-4 py-2 rounded-lg accent-button justify-center inline-flex items-center gap-2"
+              className="text-sm font-bold transition-all px-4 py-3.5 rounded-xl shadow-md text-white text-center flex items-center justify-center gap-2"
+              style={{ backgroundColor: dynamicAccent }}
             >
               Get Started <ArrowRight size={16} />
             </Link>

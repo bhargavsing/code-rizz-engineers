@@ -1,78 +1,120 @@
-import Navbar from '../components/Navbar';
-import Hero from '../components/Hero';
+import Hero from '../components/Hero'; // ✅ Removed Navbar import
 import { useEffect, useState } from 'react';
 
 function Home() {
-  // Exact name and case match from your VS Code sidebar
-  // Change %20 to regular spaces to exactly match your filenames
   const offerLetters = [
     '/offerletters/Bluestock OFFER-LETTER.png',
     '/offerletters/TCS OFFER-LETTER.png',
     '/offerletters/zorvyn OFFER-LETTER.png'
   ];
 
-  // State to track which image is currently selected for the popup view
   const [selectedImage, setSelectedImage] = useState(null);
+  const [currentTheme, setCurrentTheme] = useState('dark');
 
   useEffect(() => {
-    // Initialize theme from localStorage or default to dark
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    setCurrentTheme(savedTheme);
+
+    const observer = new MutationObserver(() => {
+      const updatedTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      setCurrentTheme(updatedTheme);
+    });
+
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
   }, []);
 
-  return (
-    <div className="relative min-h-screen w-full transition-all duration-700 ease-in-out overflow-hidden" 
-      style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-main)' }}>
-      
-      {/* Hero Glow Effect */}
-      <div className="hero-glow absolute inset-0" />
-      
-      {/* Grid Pattern Overlay (Dark theme only) */}
-      <div className="absolute inset-0 pointer-events-none opacity-20" />
+  const isLightMode = currentTheme === 'light';
 
-      {/* Structured Content Wrapper */}
+  const themeStyles = isLightMode ? {
+    '--page-bg': '#fff1f2',
+    '--card-bg': '#ffffff',
+    '--border-color': '#ffe4e6',
+    '--text-primary': '#0f172a',
+    '--text-secondary': '#475569',
+    '--accent-color': '#db2777',
+    '--marquee-bg': 'rgba(255, 255, 255, 0.7)',
+  } : {
+    '--page-bg': 'var(--bg-color)',
+    '--card-bg': '#131926',
+    '--border-color': 'rgba(255, 255, 255, 0.08)',
+    '--text-primary': 'var(--text-main)',
+    '--text-secondary': 'var(--text-muted)',
+    '--accent-color': 'var(--accent-color)',
+    '--marquee-bg': 'rgba(255, 255, 255, 0.01)',
+  };
+
+  return (
+    <div 
+      className="relative min-h-screen w-full transition-all duration-500 ease-in-out overflow-hidden font-sans" 
+      style={{ 
+        backgroundColor: 'var(--page-bg)', 
+        color: 'var(--text-primary)',
+        ...themeStyles 
+      }}
+    >
+      <div 
+        className="absolute inset-0 pointer-events-none transition-opacity duration-500 z-0"
+        style={{
+          background: isLightMode 
+            ? 'radial-gradient(circle at top left, rgba(244, 63, 94, 0.12), transparent 45%)'
+            : 'radial-gradient(circle at top left, rgba(0, 163, 108, 0.08), transparent 40%)',
+        }} 
+      />
+      
+      <div className={`absolute inset-0 pointer-events-none opacity-20 z-0 ${isLightMode ? 'hidden' : 'block'}`} />
+
       <div className="relative z-10 flex flex-col min-h-screen">
         
-        {/* Navigation Area */}
-        <header className="w-full max-w-[90rem] mx-auto px-6 md:px-12 py-4">
-          <Navbar />
-        </header>
+        {/* ✅ The duplicate header element that loaded <Navbar /> here has been completely removed */}
         
-        {/* Main Content Area */}
-        <main className="flex-grow w-full max-w-[90rem] mx-auto px-6 md:px-12 py-8 flex flex-col gap-12 items-center justify-center">
-          {/* Hero Section */}
+        <main className="flex-grow w-full max-w-[100rem] mx-auto px-6 md:px-12 py-8 flex flex-col gap-16 items-center justify-center">
           <section className="w-full">
             <Hero />
           </section>
 
-          {/* Offer Letters Infinite Scroll Band Section */}
-          <section className="w-full max-w-5xl mx-auto flex flex-col items-center gap-6 overflow-hidden">
-            <h2 className="text-sm font-semibold tracking-widest uppercase opacity-75" style={{ color: 'var(--accent-color)' }}>
+          <section className="w-full max-w-7xl mx-auto flex flex-col items-center gap-6 overflow-hidden">
+            <h2 
+              className="text-xs font-bold tracking-widest uppercase transition-colors duration-300" 
+              style={{ color: 'var(--accent-color)' }}
+            >
               My Recent Offer Letters
             </h2>
             
-            {/* Infinite Marquee Container */}
-            <div className="relative w-full rounded-2xl overflow-hidden border shadow-2xl backdrop-blur-md py-6 flex"
-                >
-              {/* Left & Right subtle mask fade styling */}
-              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[var(--bg-color)] to-transparent pointer-events-none z-10 opacity-30" />
-              <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[var(--bg-color)] to-transparent pointer-events-none z-10 opacity-30" />
+            <div 
+              className="relative w-full rounded-3xl overflow-hidden border shadow-xl backdrop-blur-md py-8 flex transition-all duration-300"
+              style={{
+                backgroundColor: 'var(--marquee-bg)',
+                borderColor: 'var(--border-color)'
+              }}
+            >
+              <div 
+                className="absolute inset-y-0 left-0 w-24 pointer-events-none z-10 transition-all duration-300" 
+                style={{ background: `linear-gradient(to right, var(--page-bg), transparent)` }}
+              />
+              <div 
+                className="absolute inset-y-0 right-0 w-24 pointer-events-none z-10 transition-all duration-300" 
+                style={{ background: `linear-gradient(to left, var(--page-bg), transparent)` }}
+              />
 
-              {/* Scrolling Track Group */}
               <div className="flex gap-8 animate-marquee whitespace-nowrap min-w-full">
                 {[...offerLetters, ...offerLetters].map((src, index) => (
                   <button
                     onClick={() => setSelectedImage(src)}
                     key={`${src}-${index}`}
-                    className="flex-shrink-0 w-48 h-64 sm:w-56 sm:h-72 flex items-center justify-center rounded-xl p-3 border border-white/5 transition-transform duration-300 hover:scale-105 hover:border-white/20 cursor-pointer z-20 outline-none focus:border-[var(--accent-color)]"
-                    title="Click to view full image"
+                    className="flex-shrink-0 w-52 h-72 sm:w-60 sm:h-80 flex items-center justify-center rounded-2xl p-4 border transition-all duration-300 hover:scale-[1.03] cursor-pointer z-20 outline-none hover:shadow-md"
+                    style={{
+                      backgroundColor: isLightMode ? '#ffffff' : 'rgba(255, 255, 255, 0.02)',
+                      borderColor: 'var(--border-color)',
+                    }}
+                    title="Click to expand high-res preview"
                   >
                     <img
                       src={src}
-                      alt={`Offer Letter ${index + 1}`}
-                      className="max-w-full max-h-full object-contain rounded-lg shadow-md"
+                      alt={`Offer Letter Preview ${index + 1}`}
+                      className="max-w-full max-h-full object-contain rounded-xl shadow-sm"
                     /> 
-                    
                   </button>
                 ))}
               </div>
@@ -80,39 +122,39 @@ function Home() {
           </section>
         </main>
 
-        {/* Subtle Footer Accent */}
-        <footer className="w-full max-w-[90rem] mx-auto px-6 md:px-12 py-6 text-xs uppercase tracking-widest opacity-40"
-          style={{ color: 'var(--text-muted)' }}>
-          <div className="h-[1px] w-full mb-4" 
-            style={{ background: 'linear-gradient(to right, transparent, var(--accent-color) 50%, transparent)' }} />
-          <p className="text-center font-medium">CodeRizzEngineers For A Change © 2025</p>
+        <footer 
+          className="w-full max-w-[100rem] mx-auto px-6 md:px-12 py-8 text-xs uppercase tracking-widest transition-opacity duration-300"
+          style={{ color: 'var(--text-secondary)', opacity: isLightMode ? 0.7 : 0.4 }}
+        >
+          <div 
+            className="h-[1px] w-full mb-6" 
+            style={{ background: 'linear-gradient(to right, transparent, var(--accent-color) 50%, transparent)' }} 
+          />
+          <p className="text-center font-bold tracking-widest">CodeRizzEngineers For A Change © 2025</p>
         </footer>
       </div>
 
-      {/* Modal Popup Overlay (Triggers when an image is clicked) */}
       {selectedImage && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 transition-all duration-300 animate-fadeIn"
-          onClick={() => setSelectedImage(null)} // Closes the modal when clicking on the dark backdrop
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 transition-all duration-300 animate-fadeIn"
+          onClick={() => setSelectedImage(null)} 
         >
           <div 
             className="relative max-w-3xl max-h-[85vh] w-full flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()} // Prevents closing modal when clicking the image itself
+            onClick={(e) => e.stopPropagation()} 
           >
-            {/* Close Button */}
             <button 
-              className="absolute -top-12 right-0 sm:-right-8 text-white text-3xl font-light hover:opacity-70 transition-opacity cursor-pointer focus:outline-none"
+              className="absolute -top-14 right-0 text-white text-3xl font-light hover:text-pink-400 transition-colors cursor-pointer focus:outline-none bg-black/40 w-10 h-10 rounded-full flex items-center justify-center"
               onClick={() => setSelectedImage(null)}
-              aria-label="Close custom view"
+              aria-label="Close image interface overlay"
             >
               ✕
             </button>
             
-            {/* High-Res Target Image */}
             <img 
               src={selectedImage} 
-              alt="Expanded Offer Letter" 
-              className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10"
+              alt="Expanded high-resolution document preview" 
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-white/10"
             />
           </div>
         </div>

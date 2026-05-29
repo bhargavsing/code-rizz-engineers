@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Maximize2, Minimize2, ExternalLink, Code, Layers, CheckCircle, Shield, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-
 // Data Structures - Add or remove questions freely here; the top rings update dynamically!
-import leetcodeData from "../data/leetcode"
-import codeforcesData from "../data/codeforces"
+import leetcodeData from "../data/leetcode";
+import codeforcesData from "../data/codeforces";
+
 // Helper to count total questions
 const getTotalQuestionsCount = (data) => data.reduce((acc, topic) => acc + topic.questions.length, 0);
 
@@ -18,6 +18,26 @@ function Practice() {
   const [expandedTopics, setExpandedTopics] = useState({});
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [showIntroAnimation, setShowIntroAnimation] = useState(true);
+
+  // Read the immediate dynamic theme state dictated by the Navbar configuration
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      return theme === 'dark';
+    }
+    return true;
+  });
+
+  // Track real-time navbar data-theme attribute switches
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const theme = document.documentElement.getAttribute('data-theme');
+      setIsDark(theme === 'dark');
+    });
+    
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
 
   // State populated from Database instead of localStorage
   const [completedQuestions, setCompletedQuestions] = useState({});
@@ -34,18 +54,17 @@ function Practice() {
     acc + topic.questions.filter(q => completedQuestions[q.id]).length, 0
   );
 
-  // 1. Fetch completed user progress from DB when component mounts
+  // Fetch completed user progress from DB when component mounts
   useEffect(() => {
     const fetchUserProgress = async () => {
       try {
         const response = await fetch(`${API_URL}progress`, {
           method: 'GET',
-          credentials: 'include', // Automatically passes HTTP-only cookies if you use tokens in cookies
+          credentials: 'include', 
         });
         const result = await response.json();
 
         if (result.success && result.data) {
-          // Transform array [{questionId: 'lc-1'}, {questionId: 'lc-2'}] into an object mapping: { 'lc-1': true, 'lc-2': true }
           const mappedProgress = {};
           result.data.forEach((record) => {
             mappedProgress[record.questionId] = true;
@@ -95,12 +114,10 @@ function Practice() {
     }
   };
 
-  // 2. Optimistic Toggle Handler communicating with backend
+  // Optimistic Toggle Handler communicating with backend
   const toggleQuestionCheck = async (id) => {
-    // Determine platform dynamically based on ID prefix
     const platform = id.startsWith('lc-') ? 'leetcode' : 'codeforces';
 
-    // OPTIMISTIC UPDATE: Change state immediately to keep interface snappy
     setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
 
     try {
@@ -116,13 +133,11 @@ function Practice() {
       const result = await response.json();
 
       if (!result.success) {
-        // ROLLBACK: Revert the UI state if the backend network request fails
         setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
         alert('Could not save your progress. Please try again!');
       }
     } catch (error) {
       console.error('Network error updating progress:', error);
-      // ROLLBACK: Revert UI state on network failure
       setCompletedQuestions(prev => ({ ...prev, [id]: !prev[id] }));
     }
   };
@@ -138,22 +153,32 @@ function Practice() {
     window.history.back();
   };
 
-  // Open question in new tab
   const openQuestion = (url) => {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  // Circular SVG Ring Progress Element Component
+  // Dynamic Theme Mapping Values
+  const dynamicPageBg = isDark ? '#050c08' : '#fff1f2'; 
+  const textPrimary = isDark ? '#ffffff' : '#0f172a';
+  const textMuted = isDark ? 'rgba(255, 255, 255, 0.65)' : '#475569';
+  const accentColor = isDark ? '#10b981' : '#db2777'; 
+  const borderPalette = isDark ? 'rgba(255, 255, 255, 0.08)' : '#ffe4e6';
+  const itemCardBg = isDark ? 'rgba(10, 18, 14, 0.4)' : '#ffffff';
+
+  // Circular Progress Component (Adopts global reactive theme styles accurately)
   const ProgressCircle = ({ completed, total, label, color }) => {
     const radius = 38;
     const circumference = 2 * Math.PI * radius;
     const strokeDashoffset = circumference - (total > 0 ? (completed / total) : 0) * circumference;
 
     return (
-      <div className="flex items-center gap-5 bg-white/[0.02] border p-5 rounded-2xl" style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.1))' }}>
+      <div 
+        className="flex items-center gap-5 border p-5 rounded-2xl backdrop-blur-sm" 
+        style={{ borderColor: borderPalette, backgroundColor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#ffffff' }}
+      >
         <div className="relative w-24 h-24 flex items-center justify-center">
           <svg className="w-full h-full transform -rotate-90">
-            <circle cx="48" cy="48" r={radius} stroke="rgba(255,255,255,0.05)" strokeWidth="7" fill="transparent" />
+            <circle cx="48" cy="48" r={radius} stroke={isDark ? "rgba(255,255,255,0.05)" : "rgba(15,23,42,0.05)"} strokeWidth="7" fill="transparent" />
             <motion.circle
               cx="48" cy="48" r={radius} stroke={color} strokeWidth="7" fill="transparent"
               strokeDasharray={circumference}
@@ -161,16 +186,15 @@ function Practice() {
               animate={{ strokeDashoffset }}
               transition={{ duration: 0.8, ease: "easeOut" }}
               strokeLinecap="round"
-              transparent="true"
             />
           </svg>
-          <span className="absolute text-sm font-extrabold tracking-tighter">
+          <span className="absolute text-sm font-extrabold tracking-tighter" style={{ color: textPrimary }}>
             {completed}/{total}
           </span>
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest opacity-60">Platform</p>
-          <h4 className="text-base font-black tracking-wide">{label}</h4>
+          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: textMuted }}>Platform</p>
+          <h4 className="text-base font-black tracking-wide" style={{ color: textPrimary }}>{label}</h4>
         </div>
       </div>
     );
@@ -180,14 +204,15 @@ function Practice() {
 
   return (
     <>
-      {/* Cinematic Sword Slash Opener */}
+      {/* Cinematic Intro Opener */}
       <AnimatePresence>
         {showIntroAnimation && (
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
-            className="fixed inset-0 z-[999] flex items-center justify-center bg-[#050d0a] overflow-hidden pointer-events-none"
+            className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden pointer-events-none"
+            style={{ backgroundColor: isDark ? '#050d0a' : '#fff1f2' }}
           >
             <motion.div
               initial={{ x: '-100%', y: '-100%' }}
@@ -199,29 +224,40 @@ function Practice() {
               initial={{ x: '100%', y: '-100%' }}
               animate={{ x: '-100%', y: '100%' }}
               transition={{ duration: 0.6, ease: "easeInOut", delay: 0.15 }}
-              className="absolute w-[200%] h-2 bg-gradient-to-r from-transparent via-[var(--accent-color,#10b981)] to-transparent transform -rotate-45 opacity-80 shadow-[0_0_20px_var(--accent-color)]"
+              className={`absolute w-[200%] h-2 bg-gradient-to-r from-transparent to-transparent transform -rotate-45 opacity-80`}
+              style={{ '--tw-gradient-via': accentColor, className: 'shadow-[0_0_20px_var(--accent-color)]' }}
             />
             <motion.h1
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 0.9 }}
               transition={{ delay: 0.2, duration: 0.4 }}
-              className="text-3xl font-black uppercase tracking-[0.4em] text-white flex items-center gap-3"
+              className="text-3xl font-black uppercase tracking-[0.4em] flex items-center gap-3"
+              style={{ color: textPrimary }}
             >
-              <Shield size={32} className="text-[var(--accent-color)]" /> ENTER THE ARENA
+              <Shield size={32} style={{ color: accentColor }} /> ENTER THE ARENA
             </motion.h1>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div
-        className={`min-h-screen w-full transition-all duration-300 ${isFocusMode ? 'p-8 sm:p-16 z-[100] fixed inset-0 overflow-y-auto' : 'pt-6 pb-24 px-4 sm:px-8'
-          }`}
+        className={`min-h-screen w-full transition-all duration-300 ${isFocusMode ? 'p-8 sm:p-16 z-[100] fixed inset-0 overflow-y-auto' : 'pt-32 pb-24 px-4 sm:px-8'}`}
         style={{
-          backgroundColor: 'var(--bg-color, #0b1a14)',
-          color: 'var(--text-main, #f8faf9)'
+          backgroundColor: dynamicPageBg,
+          color: textPrimary
         }}
       >
-        <div className="w-full max-w-7xl mx-auto flex flex-col gap-10">
+        {/* Glow Overlay Layer */}
+        <div 
+          className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0 transition-opacity duration-300" 
+          style={{
+            background: isDark
+              ? 'radial-gradient(circle at top left, rgba(16, 185, 129, 0.08), transparent 45%)'
+              : 'radial-gradient(circle at top left, rgba(219, 39, 119, 0.12), transparent 45%)',
+          }} 
+        />
+
+        <div className="relative w-full max-w-7xl mx-auto flex flex-col gap-10 z-10">
 
           {/* Back Button Row */}
           {!isFocusMode && (
@@ -229,9 +265,14 @@ function Practice() {
               <button
                 type="button"
                 onClick={handleBackNavigation}
-                className="flex items-center gap-2.5 px-5 py-2.5 bg-white/[0.03] hover:bg-white/[0.08] text-sm font-bold uppercase tracking-wider rounded-xl transition-all border border-white/15 active:scale-95 text-opacity-90"
+                className="flex items-center gap-2.5 px-5 py-2.5 hover:opacity-90 text-sm font-bold uppercase tracking-wider rounded-xl transition-all border active:scale-95 shadow-sm"
+                style={{
+                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#ffffff',
+                  borderColor: borderPalette,
+                  color: textPrimary
+                }}
               >
-                <ArrowLeft size={16} className="text-[var(--accent-color,#10b981)]" /> Back
+                <ArrowLeft size={16} style={{ color: accentColor }} /> Back
               </button>
             </div>
           )}
@@ -242,22 +283,22 @@ function Practice() {
             {/* Left Header Title Block */}
             <div className="md:col-span-1 flex flex-col gap-5">
               <div>
-                <h1 className="text-4xl font-black tracking-tight uppercase">Practice Dashboard</h1>
-                <p className="text-sm opacity-60 mt-2 uppercase tracking-wider">Slash through data structure roadmaps.</p>
+                <h1 className="text-4xl font-black tracking-tight uppercase" style={{ color: textPrimary }}>Practice Dashboard</h1>
+                <p className="text-sm mt-2 uppercase tracking-wider" style={{ color: textMuted }}>Slash through data structure roadmaps.</p>
               </div>
 
               {/* Focus Button */}
               <button
                 type="button"
                 onClick={toggleFocusMode}
-                className="w-max flex items-center gap-2 px-5 py-2.5 rounded-full border text-xs font-extrabold tracking-wider uppercase transition active:scale-95"
+                className="w-max flex items-center gap-2 px-5 py-2.5 rounded-full border text-xs font-extrabold tracking-wider uppercase transition active:scale-95 shadow-sm"
                 style={{
-                  borderColor: 'var(--border-color, rgba(255,255,255,0.1))',
-                  backgroundColor: isFocusMode ? 'var(--accent-color, #0f3d2f)' : 'rgba(255,255,255,0.02)',
-                  color: isFocusMode ? '#fff' : 'var(--accent-color, #10b981)'
+                  borderColor: borderPalette,
+                  backgroundColor: isFocusMode ? accentColor : (isDark ? 'rgba(255,255,255,0.02)' : '#ffffff'),
+                  color: isFocusMode ? '#ffffff' : accentColor
                 }}
               >
-                {isFocusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                {isFocusMode ? <Simplify Resizing={true}><Minimize2 size={16} /></Simplify> : <Maximize2 size={16} />}
                 {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
               </button>
             </div>
@@ -267,8 +308,11 @@ function Practice() {
               <ProgressCircle completed={completedLeetCodeCount} total={totalLeetCode} label="LeetCode" color="#ffa116" />
               <ProgressCircle completed={completedCodeforcesCount} total={totalCodeforces} label="Codeforces" color="#3182ce" />
 
-              {/* Kung Fu Panda Animation Asset */}
-              <div className="w-24 h-24 rounded-2xl overflow-hidden border bg-black/40 flex items-center justify-center flex-shrink-0" style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.1))' }}>
+              {/* Training Motivation Image Panel */}
+              <div 
+                className="w-24 h-24 rounded-2xl overflow-hidden border flex items-center justify-center flex-shrink-0 shadow-sm backdrop-blur-sm" 
+                style={{ borderColor: borderPalette, backgroundColor: isDark ? 'rgba(0,0,0,0.4)' : '#ffffff' }}
+              >
                 <img
                   src="/Animated/kungfupanda.png"
                   alt="Kung Fu Panda training motivation"
@@ -281,13 +325,16 @@ function Practice() {
           </div>
 
           {/* Platform Tab Selectors */}
-          <div className="flex gap-5 p-2 rounded-xl border max-w-sm" style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.1))', backgroundColor: 'rgba(0,0,0,0.2)' }}>
+          <div 
+            className="flex gap-5 p-2 rounded-xl border w-full max-w-sm backdrop-blur-sm shadow-sm" 
+            style={{ borderColor: borderPalette, backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.45)' }}
+          >
             <button
               onClick={() => setActivePlatform('leetcode')}
               className="flex-1 flex items-center justify-center gap-2.5 py-3 text-sm font-black tracking-wider uppercase rounded-lg transition-all"
               style={{
-                backgroundColor: activePlatform === 'leetcode' ? 'var(--accent-color, #10b981)' : 'transparent',
-                color: activePlatform === 'leetcode' ? '#fff' : 'var(--text-main, #f8faf9)'
+                backgroundColor: activePlatform === 'leetcode' ? accentColor : 'transparent',
+                color: activePlatform === 'leetcode' ? '#ffffff' : textPrimary
               }}
             >
               <Layers size={16} /> LeetCode
@@ -296,17 +343,17 @@ function Practice() {
               onClick={() => setActivePlatform('codeforces')}
               className="flex-1 flex items-center justify-center gap-2.5 py-3 text-sm font-black tracking-wider uppercase rounded-lg transition-all"
               style={{
-                backgroundColor: activePlatform === 'codeforces' ? 'var(--accent-color, #10b981)' : 'transparent',
-                color: activePlatform === 'codeforces' ? '#fff' : 'var(--text-main, #f8faf9)'
+                backgroundColor: activePlatform === 'codeforces' ? accentColor : 'transparent',
+                color: activePlatform === 'codeforces' ? '#ffffff' : textPrimary
               }}
             >
               <Code size={16} /> Codeforces
             </button>
           </div>
 
-          {/* Main Core Content: Accordion List */}
+          {/* Main Content: Accordion List */}
           {isLoading ? (
-            <div className="text-center py-10 uppercase text-xs font-bold tracking-widest opacity-50 animate-pulse">
+            <div className="text-center py-10 uppercase text-xs font-bold tracking-widest opacity-50 animate-pulse" style={{ color: textPrimary }}>
               Syncing Arena Progress...
             </div>
           ) : (
@@ -316,29 +363,33 @@ function Practice() {
                 return (
                   <div
                     key={topic.id}
-                    className="rounded-xl border overflow-hidden transition-all duration-200"
+                    className="rounded-xl border overflow-hidden transition-all duration-200 shadow-sm backdrop-blur-sm"
                     style={{
-                      borderColor: 'var(--border-color, rgba(255,255,255,0.1))',
-                      backgroundColor: 'rgba(255, 255, 255, 0.01)'
+                      borderColor: borderPalette,
+                      backgroundColor: itemCardBg
                     }}
                   >
                     <button
                       onClick={() => toggleTopic(topic.id)}
                       className="w-full flex items-center justify-between p-6 text-left transition hover:bg-white/[0.01]"
                     >
-                      <span className="font-extrabold text-lg sm:text-xl tracking-wide opacity-90">
+                      <span className="font-extrabold text-lg sm:text-xl tracking-wide" style={{ color: textPrimary }}>
                         {topic.title}
                       </span>
-                      <div className="p-1 opacity-70" style={{ color: 'var(--accent-color, #10b981)' }}>
+                      <div className="p-1 opacity-80" style={{ color: accentColor }}>
                         {isOpen ? <ChevronDown size={22} /> : <ChevronRight size={22} />}
                       </div>
                     </button>
 
-                    {/* Sub-texts / Sub-menu rows */}
+                    {/* Questions Table Rows */}
                     {isOpen && (
                       <div
-                        className="border-t px-5 bg-black/10 flex flex-col divide-y"
-                        style={{ borderColor: 'var(--border-color, rgba(255,255,255,0.05))', divideColor: 'rgba(255,255,255,0.05)' }}
+                        className="border-t px-5 flex flex-col divide-y transition-all"
+                        style={{ 
+                          borderColor: borderPalette, 
+                          backgroundColor: isDark ? 'rgba(0, 0, 0, 0.15)' : 'rgba(255, 255, 255, 0.35)',
+                          color: textPrimary
+                        }}
                       >
                         {topic.questions.map((quest) => {
                           const isChecked = !!completedQuestions[quest.id];
@@ -348,39 +399,35 @@ function Practice() {
                               className="flex items-center justify-between py-5 px-3 group transition-all"
                             >
                               <div className="flex items-center gap-5 flex-grow">
-                                {/* Custom Checkbox Handler */}
+                                {/* Checkbox Progress Button */}
                                 <button
                                   type="button"
                                   onClick={() => toggleQuestionCheck(quest.id)}
-                                  className="focus:outline-none transition-all active:scale-90"
-                                  style={{
-                                    color: isChecked
-                                      ? 'var(--accent-color, #10b981)'
-                                      : 'var(--text-main, #ffffff)'
-                                  }}
+                                  className="focus:outline-none transition-all active:scale-90 dynamic-check"
+                                  style={{ color: isChecked ? accentColor : textPrimary }}
                                 >
-                                  <CheckCircle size={22} fill={isChecked ? "rgba(16, 185, 129, 0.2)" : "transparent"} />
+                                  <CheckCircle size={22} fill={isChecked ? `${accentColor}33` : "transparent"} />
                                 </button>
 
-                                {/* Question Name — opens in new tab on click */}
+                                {/* Question Title Hyperlink Trigger */}
                                 <button
                                   type="button"
                                   onClick={() => openQuestion(quest.url)}
-                                  className={`text-base font-semibold text-left transition-all group-hover:translate-x-0.5 ${isChecked ? 'line-through opacity-40' : 'opacity-80 group-hover:opacity-100'}`}
-                                  style={{ color: 'var(--text-main, #f8faf9)' }}
+                                  className={`text-base font-semibold text-left transition-all group-hover:translate-x-0.5 ${isChecked ? 'line-through opacity-40' : 'opacity-90 group-hover:opacity-100'}`}
+                                  style={{ color: textPrimary }}
                                 >
-                                  <span className="group-hover:text-[var(--accent-color,#10b981)] transition-colors">
+                                  <span className="transition-colors" style={{ '--hover-color': accentColor }}>
                                     {quest.name}
                                   </span>
                                 </button>
                               </div>
 
-                              {/* External Link Icon — also opens in new tab */}
+                              {/* External Redirect Icon link wrapper */}
                               <button
                                 type="button"
                                 onClick={() => openQuestion(quest.url)}
-                                className="opacity-20 group-hover:opacity-100 p-2 hover:bg-white/5 rounded-md transition-all"
-                                style={{ color: 'var(--accent-color, #10b981)' }}
+                                className="opacity-30 group-hover:opacity-100 p-2 hover:bg-white/5 rounded-md transition-all"
+                                style={{ color: accentColor }}
                               >
                                 <ExternalLink size={16} />
                               </button>
