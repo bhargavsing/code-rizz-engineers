@@ -90,7 +90,7 @@ export default function AssistantBot() {
               </div>
               
               <div>
-                <h4 className="font-bold text-sm text-[#f2fcf7]">RizzAI</h4>
+                <h4 className="font-bold text-sm text-[#f2fcf7]">Rizz AI</h4>
                 <p className="text-[11px] text-emerald-400/70 font-medium flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Syllabus Knowledge Base Connected

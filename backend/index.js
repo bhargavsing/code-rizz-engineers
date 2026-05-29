@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import session from 'express-session';
 import passport from 'passport';
 import fs from 'fs'; 
+import { OpenAI } from 'openai'; // 🤖 1. Imported OpenAI SDK
 
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -21,6 +22,11 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Initialize OpenAI instance safely using variables from your existing .env file
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 // Required for secure cookies & OAuth callback protocols behind Render's reverse proxy
 app.enable('trust proxy');
@@ -49,8 +55,60 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
+// 🧠 2. YOUR GLOBAL SYSTEM KNOWLEDGE BASE CONTEXT
+const SYSTEM_KNOWLEDGE_BASE = `
+You are the elite AI platform assistant ("RizzAI") for our premium backend engineering academy.
+Your job is to answer questions about the courses, the instructor, and general career advice based strictly on the context below.
+
+ABOUT THE INSTRUCTOR:
+- An expert software developer and technical instructor specializing in enterprise Java and Spring Boot backend structures.
+- Highly proficient in production-ready patterns, database architectures, and Data Structures & Algorithms (DSA).
+
+OUR PRIMARY RUNNING COURSE:
+- Title: Spring Boot 0 to 100 (Complete Backend Engineering Track)
+- Structure: A comprehensive multi-part series consisting of 21 core structural lectures.
+- Key Topics Covered: Foundation setups, PostgreSQL database configurations, Spring Security integration, JSON Web Tokens (JWT) authentication, and building microservices.
+- Major Hands-on Project: "Building Lovable Clone" – a production-grade application feature implementation.
+- Focus Areas: Building clean REST clients, securing API endpoints, database normalization, and setting up automated testing pipelines.
+
+BEHAVIORAL DIRECTIVES:
+- Keep answers encouraging, direct, and technically accurate.
+- Format course details or module outlines using clean markdown bullet points.
+- If a user asks questions completely unrelated to Java, Spring Boot, or the instructor's background, politely redirect them back to your core academy curriculum focus.
+- Never invent details or add fake lectures that are not specified in the track details above.
+`;
+
 // API Routes
 
+// 🚀 3. MOUNT THE NEW INTERACTIVE AI WIDGET CHAT ROUTE
+app.post('/api/chat', async (req, res) => {
+  try {
+    const { message, chatHistory } = req.body;
+
+    // Map message roles cleanly to fit precisely what OpenAI expects
+    const historicalMessages = chatHistory.map(msg => ({
+      role: msg.role === 'user' ? 'user' : 'assistant',
+      content: msg.content
+    }));
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini', // Exceptionally fast and budget friendly
+      messages: [
+        { role: 'system', content: SYSTEM_KNOWLEDGE_BASE },
+        ...historicalMessages,
+        { role: 'user', content: message }
+      ],
+      temperature: 0.3, // Keeps responses focused directly onto your injected context guidelines
+    });
+
+    const aiReply = completion.choices[0].message.content;
+    return res.status(200).json({ reply: aiReply });
+
+  } catch (error) {
+    console.error("OpenAI Endpoint Exception Trace:", error);
+    return res.status(500).json({ reply: "My internal system hit a routing hiccup. Please try prompting me again!" });
+  }
+});
 
 // Mount your new routes onto your base API path
 app.use('/api', githubRoutes);
