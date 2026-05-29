@@ -1,4 +1,3 @@
-
 {
   "name": "coderizzengineers-landing",
   "private": true,
@@ -6,11 +5,11 @@
   "type": "module",
   "scripts": {
     "build": "npm install --include=dev && cd frontend && npm install --include=dev && npm run build",
-    
     "server": "node backend/index.js",
     "start": "npm run server"
   },
   "dependencies": {
+    "@google/genai": "^2.7.0",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.10.0",
     "cookie-parser": "^1.4.7",

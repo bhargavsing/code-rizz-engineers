@@ -15,6 +15,7 @@ import Navbar from './components/Navbar';
 import AssistantBot from './components/AssistantBot'; // 🤖 1. Imported your AI bot here
 
 function App() {
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
