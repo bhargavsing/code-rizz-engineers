@@ -11,7 +11,8 @@ import LoadingScreen from './components/LoadingScreen';
 import { useState, useEffect } from 'react';
 import OAuthSuccess from './pages/OAuthSuccess';
 import Practice from './pages/Practice';
-import Navbar from './components/Navbar'; // ✅ 1. Imported your Navbar here
+import Navbar from './components/Navbar'; 
+import AssistantBot from './components/AssistantBot'; // 🤖 1. Imported your AI bot here
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -25,7 +26,7 @@ function App() {
     <LoadingScreen />
   ) : (
     <AuthProvider>
-      {/* ✅ 2. Navbar placed here so it displays on all pages */}
+      {/* Navbar displays globally on all layouts */}
       <Navbar /> 
 
       <Routes>
@@ -51,6 +52,9 @@ function App() {
           <ProtectedRoute><Practice /></ProtectedRoute>
         } />
       </Routes>
+
+      {/* 🤖 2. Placed the bot here so it sits on top of all pages and persists history during routing updates */}
+      <AssistantBot />
     </AuthProvider>
   );
 }
