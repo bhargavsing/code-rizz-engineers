@@ -1,11 +1,13 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom'; 
 import {
   ArrowLeft, BookOpen, Layers, Clock, ShieldCheck,
   CheckCircle2, Play, ChevronDown, MonitorPlay
 } from 'lucide-react';
 import coursesData from '../data/courses'; 
+import LoadingScreen from './LoadingScreen';
 
 function CourseDetail() {
   const { courseId } = useParams();
@@ -13,6 +15,48 @@ function CourseDetail() {
   const course = coursesData.find(c => c.id === courseId);
 
   const [openModule, setOpenModule] = useState(0);
+  const [hasAccess, setHasAccess] = useState(false);
+  const [accessLoading, setAccessLoading] = useState(true);
+  const [accessError, setAccessError] = useState('');
+  const [paymentId, setPaymentId] = useState('');
+  const [verifyMessage, setVerifyMessage] = useState('');
+  const [verifying, setVerifying] = useState(false);
+
+  const API_AUTH_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/auth'
+    : '/api/auth';
+
+  const API_PAYMENT_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/payment'
+    : '/api/payment';
+
+  useEffect(() => {
+    axios.defaults.withCredentials = true;
+
+    const checkAccess = async () => {
+      if (!courseId) return;
+
+      setAccessLoading(true);
+      setAccessError('');
+
+      try {
+        const response = await axios.get(`${API_AUTH_URL}/purchases/${courseId}`);
+        if (response.data.success) {
+          setHasAccess(response.data.hasAccess);
+        } else {
+          setHasAccess(false);
+          setAccessError(response.data.message || 'Unable to verify course access');
+        }
+      } catch (err) {
+        setHasAccess(false);
+        setAccessError(err.response?.data?.message || 'Access denied. Please purchase the course to continue.');
+      } finally {
+        setAccessLoading(false);
+      }
+    };
+
+    checkAccess();
+  }, [courseId, API_AUTH_URL]);
 
   // Read the immediate dynamic theme state dictated by the Navbar configuration
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -44,6 +88,103 @@ function CourseDetail() {
         >
           <ArrowLeft size={18} /> Return to Course Catalog
         </button>
+      </main>
+    );
+  }
+
+  if (accessLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (!hasAccess) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-8 bg-slate-50 text-slate-900 px-4 py-16 font-sans">
+        <div className="w-full max-w-3xl rounded-[32px] border border-slate-200 bg-white p-10 shadow-xl">
+          <div className="mb-6 text-center">
+            <p className="text-sm uppercase tracking-[0.28em] text-pink-600">Protected Course</p>
+            <h1 className="mt-4 text-3xl font-bold text-slate-900">Purchase Required</h1>
+            <p className="mt-3 text-sm leading-7 text-slate-600">
+              This course is available only to enrolled learners. You must complete the payment before you can access the full course syllabus and videos.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 px-6 py-5">
+              <p className="text-sm font-semibold text-slate-700">Course</p>
+              <p className="mt-2 text-xl font-bold text-slate-900">{course.name}</p>
+              <p className="mt-1 text-sm text-slate-500">{course.tagline}</p>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 px-6 py-5">
+              <p className="text-sm font-semibold text-slate-700">Access Check</p>
+              <p className="mt-2 text-sm text-slate-600">{accessError || 'Please purchase this course to unlock access.'}</p>
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <a
+                href={course.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex justify-center rounded-full bg-pink-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-pink-500"
+              >
+                Buy this course
+              </a>
+              <button
+                onClick={() => navigate('/courses')}
+                className="inline-flex justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                Back to course list
+              </button>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 px-6 py-5">
+              <p className="text-sm font-semibold text-slate-700">Already paid?</p>
+              <p className="mt-2 text-sm text-slate-600">
+                If you have already paid and your course is still locked, enter your Razorpay payment ID below to verify your purchase.
+              </p>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <input
+                  type="text"
+                  value={paymentId}
+                  onChange={(e) => setPaymentId(e.target.value)}
+                  placeholder="Enter Razorpay Payment ID"
+                  className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-pink-500"
+                />
+                <button
+                  onClick={async () => {
+                    if (!paymentId) {
+                      setVerifyMessage('Please enter a payment ID first.');
+                      return;
+                    }
+                    setVerifying(true);
+                    setVerifyMessage('');
+                    try {
+                      const response = await axios.post(
+                        `${API_PAYMENT_URL}/confirm`,
+                        { courseId, paymentId },
+                        { withCredentials: true },
+                      );
+                      if (response.data.success) {
+                        setHasAccess(true);
+                        setVerifyMessage('Purchase verified successfully. You now have access.');
+                      } else {
+                        setVerifyMessage(response.data.message || 'Unable to verify payment.');
+                      }
+                    } catch (error) {
+                      setVerifyMessage(error.response?.data?.message || 'Payment verification failed.');
+                    } finally {
+                      setVerifying(false);
+                    }
+                  }}
+                  className="inline-flex justify-center rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+                >
+                  {verifying ? 'Verifying…' : 'Verify purchase'}
+                </button>
+              </div>
+              {verifyMessage && <p className="mt-3 text-sm text-slate-600">{verifyMessage}</p>}
+            </div>
+          </div>
+        </div>
       </main>
     );
   }

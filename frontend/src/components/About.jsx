@@ -170,7 +170,7 @@ export default function About() {
               />
 
               {/* IMAGE */}
-              <div className="relative w-[180px] h-[180px] md:w-[260px] md:h-[260px] rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
+              <div className="relative w-[180px] h-[180px] md:w-[260px] md:h-[260px] mr-32 rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
 
                 <img
                   src="abc.png"

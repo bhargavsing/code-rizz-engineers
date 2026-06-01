@@ -5,6 +5,8 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import User from '../models/User.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -33,7 +35,7 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
 }
 
 // Webhook endpoint
-router.post('/webhook', (req, res) => {
+router.post('/webhook', async (req, res) => {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   const signature = req.headers['x-razorpay-signature'];
   const body = JSON.stringify(req.body);
@@ -49,13 +51,61 @@ router.post('/webhook', (req, res) => {
   const paymentEntity = req.body.payload.payment.entity;
 
   if (event === 'payment.captured') {
-    // Payment successful
-    const email = paymentEntity.email || 'user@example.com'; // Assuming email is in payment notes or something
-    // For now, placeholder
-    sendZipFile(email);
+    const email = (paymentEntity.email || paymentEntity.notes?.email || '').toLowerCase();
+    const courseId = paymentEntity.notes?.courseId || paymentEntity.notes?.course || null;
+
+    if (email && courseId) {
+      try {
+        const user = await User.findOne({ email });
+        if (user && !user.purchasedCourses.includes(courseId)) {
+          user.purchasedCourses.push(courseId);
+          await user.save();
+        }
+      } catch (err) {
+        console.error('Webhook purchase update error:', err.message);
+      }
+    }
+
+    if (email) {
+      sendZipFile(email);
+    }
   }
 
   res.json({ status: 'ok' });
+});
+
+// Verify payment and record course purchase for logged in users
+router.post('/confirm', protect, async (req, res) => {
+  const { courseId, paymentId } = req.body;
+
+  if (!courseId || !paymentId) {
+    return res.status(400).json({ success: false, message: 'Course ID and payment ID are required' });
+  }
+
+  if (!razorpay) {
+    return res.status(500).json({ success: false, message: 'Razorpay is not configured' });
+  }
+
+  try {
+    const payment = await razorpay.payments.fetch(paymentId);
+    if (payment.status !== 'captured') {
+      return res.status(400).json({ success: false, message: 'Payment has not been captured yet' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (!user.purchasedCourses.includes(courseId)) {
+      user.purchasedCourses.push(courseId);
+      await user.save();
+    }
+
+    return res.status(200).json({ success: true, message: 'Course access verified', purchasedCourses: user.purchasedCourses });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Unable to verify payment' });
+  }
 });
 
 // Function to send zip file
