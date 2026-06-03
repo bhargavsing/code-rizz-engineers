@@ -86,7 +86,7 @@ export default function About() {
                 color: 'var(--text-secondary)',
               }}
             >
-               The founder of CoderizzEngineers— building a
+              The founder of CoderizzEngineers— building a
               learning ecosystem where developers master frontend, backend,
               AI tools, and real-world engineering through practical projects.
             </p>
@@ -107,8 +107,8 @@ export default function About() {
               <button
                 className="px-8 py-4 rounded-2xl font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
                 style={{
-                  background: 'var(--accent-gradient)',
-                  color: '#fff',
+                  background: 'var(--card-bg)',
+                  color: 'var(--accent-color)',
                 }}
               >
                 Explore Courses
@@ -156,38 +156,17 @@ export default function About() {
             </div>
           </div>
 
-          {/* RIGHT IMAGE */}
-          <div className="flex justify-center lg:justify-end">
 
-            <div className="relative">
+          {/* RIGHT - Profile Image with Badges */}
+          <div className="relative flex justify-center lg:justify-end">
+            <div className="relative w-[360px]">
 
-              {/* Glow */}
+              {/* Frontend Badge */}
               <div
-                className="absolute inset-0 rounded-full blur-3xl scale-110 opacity-40"
+                className="absolute -left-20 top-0 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl z-20"
                 style={{
-                  background: 'var(--accent-gradient)',
-                }}
-              />
-
-              {/* IMAGE */}
-              <div className="relative w-[180px] h-[180px] md:w-[260px] md:h-[260px] mr-32 rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
-
-                <img
-                  src="abc.png"
-                  alt="Bhargav Singh"
-                  className="w-full h-full object-cover hover:scale-110 transition-all duration-700"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-
-              </div>
-
-              {/* Floating Badge */}
-              <div
-                className="absolute -left-10 top-4 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl"
-                style={{
-                  backgroundColor: 'var(--card-bg)',
-                  borderColor: 'var(--border-color)',
+                  backgroundColor: "var(--card-bg)",
+                  borderColor: "var(--border-color)",
                 }}
               >
                 <p className="text-sm font-semibold">
@@ -195,12 +174,26 @@ export default function About() {
                 </p>
               </div>
 
-              {/* Floating Badge */}
+              {/* Profile Image */}
+              <div className="relative w-[260px] h-[260px] md:w-[260px] md:h-[260px] rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
+
+                <img
+                  src="/abc.png" // Put abc.png inside public folder
+                  alt="Bhargav Singh"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                />
+
+                {/* Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+
+              </div>
+
+              {/* AI Badge */}
               <div
-                className="absolute -right-10 bottom-4 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl"
+                className="absolute -right-6 bottom-6 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl z-20"
                 style={{
-                  backgroundColor: 'var(--card-bg)',
-                  borderColor: 'var(--border-color)',
+                  backgroundColor: "var(--card-bg)",
+                  borderColor: "var(--border-color)",
                 }}
               >
                 <p className="text-sm font-semibold">
@@ -320,8 +313,8 @@ export default function About() {
               <button
                 className="px-10 py-5 rounded-2xl font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
                 style={{
-                  background: 'var(--accent-gradient)',
-                  color: '#fff',
+                  background: 'var(--page-bg)',
+                  color: 'var(--accent-color)',
                 }}
               >
                 Start Learning
