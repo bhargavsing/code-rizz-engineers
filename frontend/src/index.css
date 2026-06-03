@@ -58,7 +58,7 @@ a {
 
   --secondary-bg: #e8f5e9;
 
-  --page-bg: #fff1f2;
+  --page-bg: hsl(356, 100%, 97%);
 
   --card-bg: #ffffff;
 
@@ -89,6 +89,9 @@ a {
   --accent-color: #00ff9d;
 
   --border-color: #1b4332;
+  --glass-bg: rgba(11, 26, 20, 0.55);
+
+  --glass-border: rgba(224, 242, 241, 0.08);
 
   --secondary-bg: #0f3d2f;
 
