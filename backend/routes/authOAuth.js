@@ -1,8 +1,16 @@
 import express from 'express';
 import passport from 'passport';
 import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const router = express.Router();
+const oauthFailureURL = `${process.env.CLIENT_URL || (
+  process.env.NODE_ENV === 'production'
+    ? process.env.BACKEND_URL || 'http://localhost:5000'
+    : 'http://localhost:3000'
+)}/auth?oauth=failed`;
 
 const sendOAuthToken = (user, res) => {
   const token = jwt.sign(
@@ -16,23 +24,41 @@ const sendOAuthToken = (user, res) => {
     expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'Lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
   });
 
   return token;
 };
 
 const getClientURL = (req) => {
-  return req.hostname === 'localhost'
-    ? 'http://localhost:3000'
-    : process.env.CLIENT_URL;
+  const requestedClientURL = req.query.state;
+  if (
+    requestedClientURL
+    && (
+      /^http:\/\/localhost:\d+$/.test(requestedClientURL)
+      || /^http:\/\/127\.0\.0\.1:\d+$/.test(requestedClientURL)
+      || requestedClientURL === process.env.CLIENT_URL
+    )
+  ) {
+    return requestedClientURL;
+  }
+
+  if (process.env.CLIENT_URL) return process.env.CLIENT_URL.replace(/\/$/, '');
+  if (process.env.NODE_ENV !== 'production') return 'http://localhost:3000';
+  return `${req.protocol}://${req.get('host')}`;
 };
 
 // Google
-router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+router.get('/google', (req, res, next) => {
+  const state = req.query.client_url;
+  passport.authenticate('google', {
+    scope: ['profile', 'email'],
+    state,
+  })(req, res, next);
+});
 
 router.get('/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+  passport.authenticate('google', { session: false, failureRedirect: oauthFailureURL }),
   (req, res) => {
     sendOAuthToken(req.user, res);
     res.redirect(`${getClientURL(req)}/oauth-success`);
@@ -40,10 +66,16 @@ router.get('/google/callback',
 );
 
 // GitHub
-router.get('/github', passport.authenticate('github', { scope: ['user:email'] }));
+router.get('/github', (req, res, next) => {
+  const state = req.query.client_url;
+  passport.authenticate('github', {
+    scope: ['user:email'],
+    state,
+  })(req, res, next);
+});
 
 router.get('/github/callback',
-  passport.authenticate('github', { session: false, failureRedirect: '/login' }),
+  passport.authenticate('github', { session: false, failureRedirect: oauthFailureURL }),
   (req, res) => {
     sendOAuthToken(req.user, res);
     res.redirect(`${getClientURL(req)}/oauth-success`);

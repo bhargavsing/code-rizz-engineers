@@ -1,111 +1,240 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Clock3,
+  ListVideo,
+  Play,
+  Sparkles,
+} from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
-const playlistOptions = [
+const lessons = [
   {
-    name: 'Spring Boot Free Course',
-    id: 'PLJEt6-CiuMWyQFO-cDxeq7xwqNAlgge6c',
-    description: 'Complete Spring Boot playlist with free lessons and live sessions.',
+    number: '01',
+    title: 'Welcome to CodeRizz Learning',
+    course: 'Spring Boot Free Course',
+    description:
+      'Start your backend journey with practical Spring Boot lessons, live sessions, and production-focused concepts.',
+    duration: 'Full playlist',
+    playlistId: 'PLJEt6-CiuMWyQFO-cDxeq7xwqNAlgge6c',
   },
   {
-    name: 'Lovable Clone Live Building Free Playlist',
-    id: 'PLJEt6-CiuMWzwFmBSR5ZRp3TIjv9cSA0x',
-    description: 'Live build playlist for the Lovable Clone project.',
+    number: '02',
+    title: 'Build a Lovable Clone',
+    course: 'Project-Based Learning',
+    description:
+      'Follow the complete live-building process and learn how a modern product moves from idea to working application.',
+    duration: 'Full playlist',
+    playlistId: 'PLJEt6-CiuMWzwFmBSR5ZRp3TIjv9cSA0x',
   },
   {
-    name: 'Core CS Free Lectures',
-    id: 'PLJEt6-CiuMWw1g81uSmg_fvVlhl47jLWP',
-    description: 'Core computer science lectures covering essential topics for interviews.',
+    number: '03',
+    title: 'Master Core Computer Science',
+    course: 'Core CS Free Lectures',
+    description:
+      'Strengthen the computer science fundamentals that matter for interviews and real-world engineering.',
+    duration: 'Full playlist',
+    playlistId: 'PLJEt6-CiuMWw1g81uSmg_fvVlhl47jLWP',
   },
 ];
 
 function WelcomeVideo() {
-  const [selectedPlaylist, setSelectedPlaylist] = useState(playlistOptions[0]);
+  const navigate = useNavigate();
+  const [selectedLesson, setSelectedLesson] = useState(lessons[0]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 px-6 py-32 sm:px-8 lg:px-12 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.25),_transparent_40%)]" />
-      <div className="relative mx-auto max-w-6xl space-y-10">
-        <div className="mb-4">
-          <button
-            onClick={() => window.history.back()}
-            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5 bg-slate-900/90 border border-slate-700 text-white"
-          >
-            <ArrowLeft size={16} />
-            Back
-          </button>
-        </div>
-        <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          <h1 className="text-5xl font-black tracking-[-0.04em] sm:text-6xl">
-            CodeRizz Video Library
-          </h1>
-          <p className="mt-5 max-w-3xl text-base text-slate-300 sm:text-lg">
-            Explore a curated library of CodeRizz videos right inside the site. Watch tutorials, project walkthroughs, and interview prep lessons in one place.
-          </p>
-        </motion.div>
+    <div className="relative min-h-screen overflow-hidden bg-[#040806] px-4 pb-20 pt-28 text-white sm:px-6 lg:px-10">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_5%,rgba(16,185,129,0.18),transparent_32%),radial-gradient(circle_at_90%_20%,rgba(34,211,238,0.12),transparent_30%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(rgba(255,255,255,.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.5)_1px,transparent_1px)] [background-size:48px_48px]" />
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
+      <main className="relative mx-auto max-w-[100rem]">
+        <motion.header
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15 }}
-          className="grid gap-12 lg:grid-cols-[1fr_1.2fr]"
+          className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
-          <div className="space-y-8">
-            <div>
-              <p className="text-sm uppercase tracking-[0.28em] text-cyan-400">Free Video Library</p>
-              <h2 className="mt-4 text-4xl font-black text-white">CodeRizz YouTube Lessons</h2>
-              <p className="mt-6 text-base leading-8 text-slate-300">
-                Watch video content from the CodeRizz channel in an embedded library layout. The iframe shows channel search results and lets you play videos directly.
-              </p>
-            </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-xl transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-white"
+            >
+              <ArrowLeft size={16} />
+              Back to Home
+            </button>
 
-            <div className="space-y-4 rounded-3xl border border-slate-800 bg-slate-950 p-6">
-              <div className="rounded-3xl bg-slate-900 p-4">
-                <h3 className="text-lg font-semibold text-white">Channel</h3>
-                <p className="mt-2 text-sm text-slate-400">CodeRizz YouTube channel with tutorials, code walkthroughs, and interview prep videos.</p>
-              </div>
-              <div className="rounded-3xl bg-slate-900 p-4">
-                <h3 className="text-lg font-semibold text-white">Choose Playlist</h3>
-                <p className="mt-2 text-sm text-slate-400">Select one of the free playlists below to load it inside the embedded player.</p>
-              </div>
-              <div className="grid gap-3">
-                {playlistOptions.map((playlist) => (
-                  <button
-                    key={playlist.id}
-                    type="button"
-                    onClick={() => setSelectedPlaylist(playlist)}
-                    className={`w-full rounded-3xl px-4 py-3 text-left text-sm font-medium transition ${selectedPlaylist.id === playlist.id ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-200 hover:bg-slate-800'}`}
-                  >
-                    <span className="block font-semibold">{playlist.name}</span>
-                    <span className="mt-1 block text-xs text-slate-400">{playlist.description}</span>
-                  </button>
-                ))}
-              </div>
-              <a
-                href="https://www.youtube.com/@CodeRizz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center rounded-full border border-cyan-500 bg-cyan-500/10 px-5 py-3 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                Open CodeRizz Channel
-              </a>
+            <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-[0.28em] text-emerald-400">
+              <Sparkles size={15} />
+              Start Learning for Free
             </div>
+            <h1 className="max-w-4xl text-4xl font-black tracking-[-0.045em] sm:text-5xl lg:text-7xl">
+              Your free learning journey starts here.
+            </h1>
+            <p className="mt-5 max-w-3xl text-base leading-7 text-slate-400 sm:text-lg">
+              Learn with guided CodeRizz video courses, build real projects, and
+              keep every lesson in one focused workspace.
+            </p>
           </div>
 
-          <div className="pr-8">
-            <div className="aspect-video overflow-hidden rounded-[32px] border border-slate-800 bg-black shadow-2xl">
+          <div className="grid grid-cols-3 gap-2 rounded-3xl border border-white/10 bg-white/[0.035] p-3 backdrop-blur-xl sm:gap-3">
+            {[
+              ['3', 'Courses'],
+              ['100%', 'Free'],
+              ['Self', 'Paced'],
+            ].map(([value, label]) => (
+              <div key={label} className="min-w-20 rounded-2xl bg-white/[0.045] px-4 py-3 text-center">
+                <p className="text-lg font-black text-emerald-400">{value}</p>
+                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  {label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </motion.header>
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+          <motion.section
+            key={selectedLesson.playlistId}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#09110d]/90 shadow-[0_30px_100px_rgba(0,0,0,0.5)]"
+          >
+            <div className="relative aspect-video bg-black">
               <iframe
-                className="h-full w-full"
-                src={`https://www.youtube.com/embed/videoseries?list=${selectedPlaylist.id}`}
-                title={selectedPlaylist.name}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                className="absolute inset-0 h-full w-full"
+                src={`https://www.youtube.com/embed/videoseries?list=${selectedLesson.playlistId}&rel=0`}
+                title={selectedLesson.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
               />
             </div>
-          </div>
-        </motion.div>
-      </div>
+
+            <div className="p-5 sm:p-7 lg:p-9">
+              <div className="mb-6 flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-emerald-950">
+                  Now Playing
+                </span>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400">
+                  <Clock3 size={16} />
+                  {selectedLesson.duration}
+                </span>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400">
+                  <ListVideo size={16} />
+                  Lesson {selectedLesson.number}
+                </span>
+              </div>
+
+              <h2 className="text-2xl font-black tracking-tight sm:text-4xl">
+                {selectedLesson.title}
+              </h2>
+              <p className="mt-2 font-semibold text-emerald-400">{selectedLesson.course}</p>
+              <p className="mt-5 max-w-4xl leading-7 text-slate-400">
+                {selectedLesson.description}
+              </p>
+
+              <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
+                <div className="mb-3 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 size={19} className="text-emerald-400" />
+                    <span className="text-sm font-bold">Continue Learning</span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-500">
+                    Course {selectedLesson.number} of {String(lessons.length).padStart(2, '0')}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{
+                      width: `${((lessons.indexOf(selectedLesson) + 1) / lessons.length) * 100}%`,
+                    }}
+                    transition={{ duration: 0.7 }}
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
+                  />
+                </div>
+              </div>
+            </div>
+          </motion.section>
+
+          <motion.aside
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="self-start rounded-[2rem] border border-white/10 bg-[#09110d]/90 p-4 shadow-2xl backdrop-blur-xl xl:sticky xl:top-28"
+          >
+            <div className="px-2 pb-5 pt-2">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400">
+                    <BookOpen size={20} />
+                  </span>
+                  <div>
+                    <h2 className="font-black">Free Course Library</h2>
+                    <p className="text-xs text-slate-500">{lessons.length} guided playlists</p>
+                  </div>
+                </div>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400" />
+              </div>
+            </div>
+
+            <div className="grid max-h-[670px] gap-3 overflow-y-auto pr-1">
+              {lessons.map((lesson) => {
+                const isActive = selectedLesson.playlistId === lesson.playlistId;
+
+                return (
+                  <button
+                    key={lesson.playlistId}
+                    type="button"
+                    onClick={() => setSelectedLesson(lesson)}
+                    className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 ${
+                      isActive
+                        ? 'border-emerald-400/50 bg-emerald-400/10 shadow-[0_15px_40px_rgba(16,185,129,0.12)]'
+                        : 'border-white/5 bg-white/[0.025] hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.055]'
+                    }`}
+                  >
+                    <div className="flex gap-4">
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-black ${
+                          isActive ? 'bg-emerald-400 text-emerald-950' : 'bg-white/5 text-slate-400'
+                        }`}
+                      >
+                        {isActive ? <Play size={17} fill="currentColor" /> : lesson.number}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold uppercase tracking-wider text-emerald-400">
+                          Lesson {lesson.number}
+                        </span>
+                        <span className="mt-1 block font-black leading-snug text-white">
+                          {lesson.title}
+                        </span>
+                        <span className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                          <Clock3 size={13} />
+                          {lesson.duration}
+                        </span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-400/10 to-cyan-400/5 p-5">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
+                Keep Building
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Choose a course, watch each lesson in order, and apply it in your own project.
+              </p>
+            </div>
+          </motion.aside>
+        </div>
+      </main>
     </div>
   );
 }

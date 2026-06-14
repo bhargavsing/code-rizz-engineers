@@ -51,11 +51,12 @@ const userSchema = new mongoose.Schema(
 // Hash password before saving
 userSchema.pre('save', async function (next) {
   if (!this.password || !this.isModified('password')) {
-    next();
+    return next();
   }
 
   const salt = await bcryptjs.genSalt(10);
   this.password = await bcryptjs.hash(this.password, salt);
+  return next();
 });
 
 // Method to compare passwords

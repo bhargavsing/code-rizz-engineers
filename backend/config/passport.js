@@ -1,12 +1,18 @@
+import dotenv from 'dotenv';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as GithubStrategy } from 'passport-github2';
 import User from '../models/User.js';
 
+dotenv.config();
+
+const backendURL = process.env.BACKEND_URL || 'http://localhost:5000';
+const googleCallbackURL = process.env.GOOGLE_CALLBACK_URL || `${backendURL}/auth/google/callback`;
+
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
   clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: '/auth/google/callback'
+  callbackURL: googleCallbackURL,
 }, async (accessToken, refreshToken, profile, done) => {
   try {
     let user = await User.findOne({ googleId: profile.id });
@@ -40,7 +46,7 @@ passport.use(new GoogleStrategy({
 passport.use(new GithubStrategy({
   clientID: process.env.GITHUB_CLIENT_ID,
   clientSecret: process.env.GITHUB_CLIENT_SECRET,
-  callbackURL: '/auth/github/callback',
+  callbackURL: `${backendURL}/auth/github/callback`,
   scope: ['user:email']
 }, async (accessToken, refreshToken, profile, done) => {
   try {

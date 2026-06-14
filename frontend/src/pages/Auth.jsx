@@ -8,6 +8,10 @@ function Auth() {
   const [loading, setLoading] = useState(false);
   const { login, register, error } = useAuth();
   const navigate = useNavigate();
+  const backendURL = import.meta.env.VITE_API_URL
+    || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:5000'
+      : 'https://coderizzengineers12.onrender.com');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -16,17 +20,13 @@ function Auth() {
     passwordConfirm: '',
   });
   const handleGoogleLogin = () => {
-    const url = window.location.hostname === 'localhost'
-      ? 'http://localhost:5000/auth/google'
-      : 'https://coderizzengineers12.onrender.com/auth/google';
-    window.location.href = url;
+    const clientURL = encodeURIComponent(window.location.origin);
+    window.location.assign(`${backendURL}/auth/google?client_url=${clientURL}`);
   };
 
   const handleGithubLogin = () => {
-    const url = window.location.hostname === 'localhost'
-      ? 'http://localhost:5000/auth/github'
-      : 'https://coderizzengineers12.onrender.com/auth/github';
-    window.location.href = url;
+    const clientURL = encodeURIComponent(window.location.origin);
+    window.location.assign(`${backendURL}/auth/github?client_url=${clientURL}`);
   };
 
   const handleChange = (e) => {

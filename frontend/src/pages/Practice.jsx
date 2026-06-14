@@ -9,7 +9,8 @@ import {
   Layers,
   CheckCircle,
   Shield,
-  ArrowLeft
+  ArrowLeft,
+  Pencil
 } from 'lucide-react';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,6 +38,7 @@ function Practice() {
   const [showIntroAnimation, setShowIntroAnimation] = useState(true);
   const [completedQuestions, setCompletedQuestions] = useState({});
   const [isLoading, setIsLoading] = useState(true);
+  const [showWhiteboard, setShowWhiteboard] = useState(false);
 
   // =========================
   // Dynamic Theme Detection
@@ -88,10 +90,6 @@ function Practice() {
   const accentColor = isDark
     ? '#10b981'
     : '#db2777';
-
-  const accentBadgeBg = isDark
-    ? 'rgba(16, 185, 129, 0.1)'
-    : '#fce7f3';
 
   const totalLeetCode = getTotalQuestionsCount(leetcodeData);
   const totalCodeforces = getTotalQuestionsCount(codeforcesData);
@@ -419,7 +417,6 @@ function Practice() {
           color: textPrimary,
         }}
       >
-        {/* Ambient Glow */}
         <div
           className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0 transition-all duration-300"
           style={{
@@ -455,7 +452,6 @@ function Practice() {
             </div>
           )}
 
-          {/* Header */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
 
             <div className="md:col-span-1 flex flex-col gap-5">
@@ -472,40 +468,57 @@ function Practice() {
                   className="text-sm mt-3 uppercase tracking-wider"
                   style={{ color: textSecondary }}
                 >
-                  Slash through data structure roadmaps.
+                  Complete 300-question DSA roadmap across 20 interview patterns.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={toggleFocusMode}
-                className="w-max flex items-center gap-2 px-5 py-3 rounded-full border text-xs font-extrabold tracking-wider uppercase transition active:scale-95"
-                style={{
-                  borderColor: borderPalette,
-                  backgroundColor: isFocusMode
-                    ? accentColor
-                    : isDark
-                    ? 'rgba(255,255,255,0.02)'
-                    : '#ffffff',
-                  color: isFocusMode
-                    ? '#fff'
-                    : accentColor,
-                }}
-              >
-                {isFocusMode
-                  ? <Minimize2 size={16} />
-                  : <Maximize2 size={16} />
-                }
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={toggleFocusMode}
+                  className="w-max flex items-center gap-2 px-5 py-3 rounded-full border text-xs font-extrabold tracking-wider uppercase transition active:scale-95"
+                  style={{
+                    borderColor: borderPalette,
+                    backgroundColor: isFocusMode
+                      ? accentColor
+                      : isDark
+                      ? 'rgba(255,255,255,0.02)'
+                      : '#ffffff',
+                    color: isFocusMode
+                      ? '#fff'
+                      : accentColor,
+                  }}
+                >
+                  {isFocusMode
+                    ? <Minimize2 size={16} />
+                    : <Maximize2 size={16} />
+                  }
+                  {isFocusMode ? 'Exit Focus' : 'Focus Mode'}
+                </button>
 
-                {isFocusMode
-                  ? 'Exit Focus'
-                  : 'Focus Mode'}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setShowWhiteboard(!showWhiteboard)}
+                  className="w-max flex items-center gap-2 px-5 py-3 rounded-full border text-xs font-extrabold tracking-wider uppercase transition active:scale-95"
+                  style={{
+                    borderColor: borderPalette,
+                    backgroundColor: showWhiteboard
+                      ? accentColor
+                      : isDark
+                      ? 'rgba(255,255,255,0.02)'
+                      : '#ffffff',
+                    color: showWhiteboard
+                      ? '#fff'
+                      : accentColor,
+                  }}
+                >
+                  <Pencil size={16} />
+                  {showWhiteboard ? 'Hide Board' : 'Whiteboard'}
+                </button>
+              </div>
             </div>
 
-            {/* Progress */}
             <div className="md:col-span-2 flex flex-wrap gap-5 items-center justify-start md:justify-end">
-
               <ProgressCircle
                 completed={completedLeetCodeCount}
                 total={totalLeetCode}
@@ -522,7 +535,17 @@ function Practice() {
             </div>
           </div>
 
-          {/* Platform Switch */}
+          {showWhiteboard && (
+            <div className="w-full h-[600px] rounded-2xl border overflow-hidden shadow-2xl">
+              <iframe
+                src="https://excalidraw.com/"
+                title="Whiteboard"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              />
+            </div>
+          )}
+
           <div
             className="flex gap-5 p-2 rounded-2xl border max-w-sm backdrop-blur-sm"
             style={{
@@ -538,7 +561,6 @@ function Practice() {
                   activePlatform === 'leetcode'
                     ? accentColor
                     : 'transparent',
-
                 color:
                   activePlatform === 'leetcode'
                     ? '#fff'
@@ -546,7 +568,7 @@ function Practice() {
               }}
             >
               <Layers size={16} />
-              LeetCode
+              DSA 300
             </button>
 
             <button
@@ -557,7 +579,6 @@ function Practice() {
                   activePlatform === 'codeforces'
                     ? accentColor
                     : 'transparent',
-
                 color:
                   activePlatform === 'codeforces'
                     ? '#fff'
@@ -578,10 +599,8 @@ function Practice() {
             </div>
           ) : (
             <div className="flex flex-col gap-5">
-
               {currentData.map((topic) => {
                 const isOpen = !!expandedTopics[topic.id];
-
                 return (
                   <div
                     key={topic.id}
@@ -595,13 +614,20 @@ function Practice() {
                       onClick={() => toggleTopic(topic.id)}
                       className="w-full flex items-center justify-between p-6 text-left transition"
                     >
-                      <span
-                        className="font-extrabold text-lg sm:text-xl tracking-wide"
-                        style={{ color: textPrimary }}
-                      >
-                        {topic.title}
+                      <span className="min-w-0">
+                        <span
+                          className="block font-extrabold text-lg sm:text-xl tracking-wide"
+                          style={{ color: textPrimary }}
+                        >
+                          {topic.title}
+                        </span>
+                        <span
+                          className="mt-1 block text-xs font-semibold tracking-wide"
+                          style={{ color: textSecondary }}
+                        >
+                          {topic.pattern || 'Core problem-solving pattern'} · {topic.questions.length} questions
+                        </span>
                       </span>
-
                       <div
                         className="p-1"
                         style={{ color: accentColor }}
@@ -624,21 +650,16 @@ function Practice() {
                         }}
                       >
                         {topic.questions.map((quest) => {
-                          const isChecked =
-                            !!completedQuestions[quest.id];
-
+                          const isChecked = !!completedQuestions[quest.id];
                           return (
                             <div
                               key={quest.id}
                               className="flex items-center justify-between py-4 px-3 group transition-all"
                             >
                               <div className="flex items-center gap-5">
-
                                 <button
                                   type="button"
-                                  onClick={(e) =>
-                                    toggleQuestionCheck(e, quest.id)
-                                  }
+                                  onClick={(e) => toggleQuestionCheck(e, quest.id)}
                                   className="transition-all active:scale-90 shrink-0"
                                   style={{
                                     color: isChecked
@@ -656,40 +677,30 @@ function Practice() {
                                     }
                                   />
                                 </button>
-
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    handleQuestionClick(quest)
-                                  }
+                                  onClick={() => handleQuestionClick(quest)}
                                   className={`text-base font-medium text-left transition-all hover:underline underline-offset-2 ${
                                     isChecked
                                       ? 'line-through opacity-40'
                                       : 'opacity-80 hover:opacity-100'
                                   }`}
                                   style={{ color: textPrimary }}
-                                  title="Solve in browser"
                                 >
                                   {quest.name}
                                 </button>
                               </div>
-
                               <div className="flex items-center gap-4">
-
                                 <span
                                   className={`text-[10px] uppercase tracking-widest font-bold px-2.5 py-1 rounded-md ${getDifficultyColor(quest.difficulty)}`}
                                 >
                                   {quest.difficulty || 'N/A'}
                                 </span>
-
                                 <button
                                   type="button"
-                                  onClick={(e) =>
-                                    openQuestion(e, quest.url)
-                                  }
+                                  onClick={(e) => openQuestion(e, quest.url)}
                                   className="opacity-20 group-hover:opacity-100 p-2 hover:bg-white/5 rounded-md transition-all"
                                   style={{ color: accentColor }}
-                                  title="Open on platform"
                                 >
                                   <ExternalLink size={16} />
                                 </button>

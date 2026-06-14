@@ -8,7 +8,7 @@ export default function AssistantBot() {
   const [isLoading, setIsLoading] = useState(false);
   
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: "Stuck or confused? Ask me about courses, coding tracks, projects, or career guidance." }
+    { role: 'assistant', content: "Ask me about courses, prices, the 300-question DSA roadmap, projects, or career guidance." }
   ]);
 
   const chatEndRef = useRef(null);
@@ -48,7 +48,7 @@ export default function AssistantBot() {
       setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
     } catch (error) {
       console.error("Chat Error:", error);
-      setMessages(prev => [...prev, { role: 'assistant', content: "I'm having trouble reaching the core server. Please try again in a moment!" }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: "I'm having trouble reaching the core server. Please try again, or post your query in our Telegram community: https://t.me/Code_Riz" }]);
     } finally {
       setIsLoading(false);
     }
@@ -123,6 +123,14 @@ export default function AssistantBot() {
                 <Send size={16} />
               </button>
             </form>
+            <a
+              href="https://t.me/Code_Riz"
+              target="_blank"
+              rel="noreferrer"
+              className="bg-[#112219] pb-3 text-center text-[11px] font-medium text-emerald-400/70 transition-colors hover:text-emerald-300"
+            >
+              Need more help? Post your query on Telegram
+            </a>
           </motion.div>
         )}
       </AnimatePresence>

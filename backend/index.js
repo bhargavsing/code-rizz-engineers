@@ -14,6 +14,8 @@ import authRoutes from './routes/authRoutes.js';
 import paymentRoutes from './routes/payment.js';
 import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
+import courseProgressRoutes from './routes/courseProgressRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
 import './config/passport.js';
 
 import githubRoutes from './routes/github.js';
@@ -78,6 +80,45 @@ BEHAVIORAL DIRECTIVES:
 - Never invent details or add fake lectures that are not specified in the track details above.
 `;
 
+const RIZZAI_CATALOG_KNOWLEDGE = `
+
+VERIFIED CODERIZZ COURSE CATALOG:
+1. TCS NQT LIVE 2027 - INR 1999
+- Access: Full live access until the TCS NQT 2027 exam day.
+- Goal: Prepare for Foundation and Advanced profiles: Ninja, Digital, and Prime.
+- Covers numerical, verbal, reasoning, advanced coding, arrays, strings, searching, sorting, recursion, DP essentials, previous-year questions, full mock tests, revision notes, and interview strategy.
+- Uses beginner-friendly theory, shortcuts, hands-on coding, timed mocks, and detailed solutions.
+
+2. Spring Boot Course 0 to 100 - INR 1999
+- Access: Lifetime validity.
+- Goal: Take an absolute beginner to production-ready enterprise backend engineering.
+- Covers Spring Framework, IoC, dependency injection, beans, REST APIs, DTOs, Spring Data JPA, Hibernate, Liquibase/Flyway, Spring Security, JWT, role-based authorization, OAuth2, microservices, Eureka, API Gateway, Kafka, RabbitMQ, Redis, Docker, and Kubernetes.
+- Includes production-oriented code, projects, architecture guidance, assignments, interview preparation, and code repositories.
+
+3. Lovable Clone Project - INR 499
+- Access: Instant ZIP delivery and lifetime file access.
+- Goal: Provide a complete, customizable, production-ready project codebase.
+- Includes Tailwind CSS themes, Framer Motion interactions, reusable components, assets, API/environment setup, webhooks, self-hosting, and deployment guidance for Vercel or Netlify.
+
+FREE LEARNING:
+- The Start Learning for Free area lets learners watch embedded CodeRizz YouTube lessons without leaving the website.
+- It includes Spring Boot, project-based learning, and core computer science videos.
+
+DSA PATTERN ROADMAP:
+- CodeRizz provides a 300-question DSA practice sheet organized as 20 patterns with 15 questions per pattern.
+- It teaches pattern recognition and interview problem-solving instead of random question memorization.
+- Every question includes its difficulty, pattern guidance, and direct problem link.
+- Patterns: Arrays & Hashing; Two Pointers; Sliding Window; Stack & Monotonic Stack; Binary Search; Linked List; Trees & BST; Tries & String Search; Heap & Priority Queue; Backtracking; Graphs BFS & DFS; Advanced Graphs; Greedy; Intervals & Scheduling; Dynamic Programming 1D; Dynamic Programming 2D; Bit Manipulation; Math & Geometry; Union Find & Connectivity; Design & Data Structures.
+- Recommend learning one pattern, solving its questions from easy to hard, reviewing mistakes, and then continuing to the next pattern.
+
+SUPPORT:
+- Official Telegram community: https://t.me/Code_Riz
+- For any question you cannot answer confidently, clearly say so and tell the learner to post it in Telegram.
+- Always direct payment, enrollment, locked-course, access, and course-specific support queries to Telegram.
+- Never invent prices, discounts, lectures, courses, projects, or features.
+- When asked about a price, state the exact verified price and access duration.
+`;
+
 // API Routes
 
 // 🚀 3. MOUNTED INTERACTIVE AI WIDGET CHAT ROUTE USING GEMINI WITH 300 WORD CONSTRAINT
@@ -103,7 +144,7 @@ app.post('/api/chat', async (req, res) => {
       contents: contents,
       config: {
         // Appending explicit brevity directives dynamically to your primary instructions
-        systemInstruction: SYSTEM_KNOWLEDGE_BASE + `
+        systemInstruction: SYSTEM_KNOWLEDGE_BASE + RIZZAI_CATALOG_KNOWLEDGE + `
         \nSTRICT LENGTH CONSTRAINT:
         - Provide highly precise, compact, and dense answers.
         - Your total output MUST NOT exceed 300 words under any circumstance.
@@ -128,6 +169,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/auth', oauthRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/course-progress', courseProgressRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });

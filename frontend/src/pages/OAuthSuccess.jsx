@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:5000/api/auth'
-    : 'https://coderizzengineers12.onrender.com/api/auth';
+const backendURL = import.meta.env.VITE_API_URL
+    || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:5000'
+        : 'https://coderizzengineers12.onrender.com');
+const API_URL = `${backendURL}/api/auth`;
 
 const OAuthSuccess = () => {
     const navigate = useNavigate();
@@ -19,11 +21,11 @@ const OAuthSuccess = () => {
                     // Force reload so AuthContext re-runs checkAuth with the new cookie
                     window.location.href = '/';
                 } else {
-                    navigate('/login');
+                    navigate('/auth');
                 }
             } catch (err) {
                 console.error('OAuth error:', err);
-                navigate('/login');
+                navigate('/auth');
             }
         };
 
