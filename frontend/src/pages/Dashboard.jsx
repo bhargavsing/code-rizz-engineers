@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import coursesData from '../data/courses';
 import leetcodeData from '../data/leetcode';
+import ActivityHeatmap from '../components/ActivityHeatmap';
 
 const API_BASE =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
@@ -260,6 +261,8 @@ function Dashboard() {
             <p className="mt-1 text-lg font-black">{LEVEL_NAMES[dsa.level - 1]}</p>
           </div>
         </motion.header>
+
+        <ActivityHeatmap isDark={isDark} />
 
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[

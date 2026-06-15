@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import coursesData from '../data/courses'; 
 import LoadingScreen from './LoadingScreen';
+import { recordCourseView } from '../services/activityService';
 
 function CourseDetail() {
   // Replace this placeholder with the Razorpay extension payment link when available.
@@ -105,6 +106,12 @@ function CourseDetail() {
     document.documentElement.classList.add('course-detail-active');
     return () => document.documentElement.classList.remove('course-detail-active');
   }, []);
+
+  useEffect(() => {
+    if (hasAccess && courseId && activeSection === 'overview') {
+      recordCourseView(courseId, openModule).catch(() => {});
+    }
+  }, [activeSection, courseId, hasAccess, openModule]);
 
   if (!course) {
     return (

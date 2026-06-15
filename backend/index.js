@@ -18,6 +18,7 @@ import courseProgressRoutes from './routes/courseProgressRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import executeRoutes from './routes/executeRoutes.js';
 import problemRoutes from './routes/problemRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
 import './config/passport.js';
 
 import githubRoutes from './routes/github.js';
@@ -175,9 +176,15 @@ app.use('/api/course-progress', courseProgressRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/execute', executeRoutes);
 app.use('/api/problems', problemRoutes);
+app.use('/api/activity-heatmap', activityRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });
+});
+
+// Keep missing API routes from falling through to the frontend SPA and returning HTML.
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found' });
 });
 
 // Environment-Specific Routing Setup
