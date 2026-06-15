@@ -15,11 +15,16 @@ passport.use(new GoogleStrategy({
   callbackURL: googleCallbackURL,
 }, async (accessToken, refreshToken, profile, done) => {
   try {
+    const googleEmail = profile.emails?.[0]?.value?.trim().toLowerCase();
+    if (!googleEmail) {
+      return done(new Error('Google did not provide an email address'), null);
+    }
+
     let user = await User.findOne({ googleId: profile.id });
     const googleAvatar = profile.photos && profile.photos[0] ? profile.photos[0].value : null;
 
     if (!user) {
-      user = await User.findOne({ email: profile.emails[0].value });
+      user = await User.findOne({ email: googleEmail });
       if (user) {
         user.googleId = profile.id;
         if (googleAvatar) user.avatar = googleAvatar;
@@ -28,7 +33,7 @@ passport.use(new GoogleStrategy({
         user = await User.create({
           googleId: profile.id,
           name: profile.displayName,
-          email: profile.emails[0].value,
+          email: googleEmail,
           avatar: googleAvatar
         });
       }

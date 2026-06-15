@@ -6,10 +6,11 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const router = express.Router();
-const oauthFailureURL = `${process.env.CLIENT_URL || (
+const configuredClientURL = process.env.CLIENT_URL || process.env.FRONTEND_URL;
+const oauthFailureURL = `${configuredClientURL || (
   process.env.NODE_ENV === 'production'
     ? process.env.BACKEND_URL || 'http://localhost:5000'
-    : 'http://localhost:3000'
+    : 'http://localhost:5173'
 )}/auth?oauth=failed`;
 
 const sendOAuthToken = (user, res) => {
@@ -38,13 +39,14 @@ const getClientURL = (req) => {
       /^http:\/\/localhost:\d+$/.test(requestedClientURL)
       || /^http:\/\/127\.0\.0\.1:\d+$/.test(requestedClientURL)
       || requestedClientURL === process.env.CLIENT_URL
+      || requestedClientURL === process.env.FRONTEND_URL
     )
   ) {
     return requestedClientURL;
   }
 
-  if (process.env.CLIENT_URL) return process.env.CLIENT_URL.replace(/\/$/, '');
-  if (process.env.NODE_ENV !== 'production') return 'http://localhost:3000';
+  if (configuredClientURL) return configuredClientURL.replace(/\/$/, '');
+  if (process.env.NODE_ENV !== 'production') return 'http://localhost:5173';
   return `${req.protocol}://${req.get('host')}`;
 };
 

@@ -7,14 +7,11 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  // Clean relative mapping handles local dev vs cloud proxies automatically
-const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? 'http://localhost:5000/api/auth'
-  : 'https://coderizzengineers12.onrender.com/api/auth';
-
-  // const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  //   ? 'http://localhost:5000/api/auth'
-  //   : 'https://coderizzengineers12.onrender.com/api/auth';
+  const backendURL = import.meta.env.VITE_API_URL
+    || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:5000'
+      : 'https://coderizzengineers12.onrender.com');
+  const API_URL = `${backendURL.replace(/\/$/, '')}/api/auth`;
 
   // Configure axios to include credentials
   axios.defaults.withCredentials = true;
