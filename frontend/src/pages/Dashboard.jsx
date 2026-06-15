@@ -60,6 +60,11 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.classList.add('dashboard-active');
+    return () => document.documentElement.classList.remove('dashboard-active');
+  }, []);
+
+  useEffect(() => {
     const fetchDashboard = async () => {
       try {
         const response = await fetch(`${API_BASE}/dashboard`, { credentials: 'include' });
@@ -213,6 +218,7 @@ function Dashboard() {
       }}
     >
       <style>{`
+        html.dashboard-active[data-theme='dark']::before { display: none; }
         .dashboard-page .dashboard-card {
           background-color: var(--dashboard-surface);
           border-color: var(--dashboard-border);
