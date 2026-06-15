@@ -101,6 +101,11 @@ function CourseDetail() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    document.documentElement.classList.add('course-detail-active');
+    return () => document.documentElement.classList.remove('course-detail-active');
+  }, []);
+
   if (!course) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-slate-50 text-slate-900 px-4 font-sans">
@@ -315,6 +320,7 @@ function CourseDetail() {
       style={courseTheme}
     >
       <style>{`
+        html.course-detail-active[data-theme='dark']::before { display: none; }
         .course-workspace { background: var(--course-page); color: var(--course-text); }
         .course-workspace .course-sidebar { background: var(--course-sidebar); border-color: var(--course-border); }
         .course-workspace .course-hero { background: linear-gradient(135deg, var(--course-hero-start), var(--course-hero-end)); }
