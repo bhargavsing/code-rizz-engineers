@@ -14,12 +14,19 @@ const OAuthSuccess = () => {
     useEffect(() => {
         const fetchUser = async () => {
             try {
+                const params = new URLSearchParams(window.location.hash.slice(1));
+                const token = params.get('token');
+                if (token) {
+                    localStorage.setItem('authToken', token);
+                    window.history.replaceState({}, document.title, '/oauth-success');
+                }
+
                 const response = await axios.get(`${API_URL}/me`, {
-                    withCredentials: true
+                    withCredentials: true,
+                    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
                 });
                 if (response.data.success) {
-                    // Force reload so AuthContext re-runs checkAuth with the new cookie
-                    window.location.href = '/';
+                    window.location.replace('/');
                 } else {
                     navigate('/auth');
                 }

@@ -33,11 +33,13 @@ const sendOAuthToken = (user, res) => {
 
 const getClientURL = (req) => {
   const requestedClientURL = req.query.state;
+  const requestOrigin = `${req.protocol}://${req.get('host')}`;
   if (
     requestedClientURL
     && (
       /^http:\/\/localhost:\d+$/.test(requestedClientURL)
       || /^http:\/\/127\.0\.0\.1:\d+$/.test(requestedClientURL)
+      || requestedClientURL === requestOrigin
       || requestedClientURL === process.env.CLIENT_URL
       || requestedClientURL === process.env.FRONTEND_URL
     )
@@ -47,7 +49,13 @@ const getClientURL = (req) => {
 
   if (configuredClientURL) return configuredClientURL.replace(/\/$/, '');
   if (process.env.NODE_ENV !== 'production') return 'http://localhost:5173';
-  return `${req.protocol}://${req.get('host')}`;
+  return requestOrigin;
+};
+
+const completeOAuthLogin = (req, res) => {
+  const token = sendOAuthToken(req.user, res);
+  const destination = `${getClientURL(req)}/oauth-success#token=${encodeURIComponent(token)}`;
+  res.redirect(destination);
 };
 
 // Google
@@ -61,10 +69,7 @@ router.get('/google', (req, res, next) => {
 
 router.get('/google/callback',
   passport.authenticate('google', { session: false, failureRedirect: oauthFailureURL }),
-  (req, res) => {
-    sendOAuthToken(req.user, res);
-    res.redirect(`${getClientURL(req)}/oauth-success`);
-  }
+  completeOAuthLogin
 );
 
 // GitHub
@@ -78,10 +83,7 @@ router.get('/github', (req, res, next) => {
 
 router.get('/github/callback',
   passport.authenticate('github', { session: false, failureRedirect: oauthFailureURL }),
-  (req, res) => {
-    sendOAuthToken(req.user, res);
-    res.redirect(`${getClientURL(req)}/oauth-success`);
-  }
+  completeOAuthLogin
 );
 
 export default router;

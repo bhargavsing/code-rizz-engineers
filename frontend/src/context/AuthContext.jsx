@@ -15,6 +15,12 @@ export const AuthProvider = ({ children }) => {
 
   // Configure axios to include credentials
   axios.defaults.withCredentials = true;
+  const storedToken = localStorage.getItem('authToken');
+  if (storedToken) {
+    axios.defaults.headers.common.Authorization = `Bearer ${storedToken}`;
+  } else {
+    delete axios.defaults.headers.common.Authorization;
+  }
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -75,6 +81,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    localStorage.removeItem('authToken');
+    delete axios.defaults.headers.common.Authorization;
     try {
       await axios.post(`${API_URL}/logout`);
       setUser(null);
