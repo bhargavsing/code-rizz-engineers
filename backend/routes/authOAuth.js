@@ -7,11 +7,25 @@ dotenv.config();
 
 const router = express.Router();
 const configuredClientURL = process.env.CLIENT_URL || process.env.FRONTEND_URL;
-const oauthFailureURL = `${configuredClientURL || (
-  process.env.NODE_ENV === 'production'
-    ? process.env.BACKEND_URL || 'http://localhost:5000'
-    : 'http://localhost:5173'
-)}/auth?oauth=failed`;
+const isProduction = process.env.NODE_ENV === 'production';
+
+const isAllowedClientURL = (value, requestOrigin) => {
+  if (!value) return false;
+
+  if (isProduction) {
+    return value === requestOrigin
+      || (
+        /^https:\/\//.test(value)
+        && (value === process.env.CLIENT_URL || value === process.env.FRONTEND_URL)
+      );
+  }
+
+  return /^http:\/\/localhost:\d+$/.test(value)
+    || /^http:\/\/127\.0\.0\.1:\d+$/.test(value)
+    || value === requestOrigin
+    || value === process.env.CLIENT_URL
+    || value === process.env.FRONTEND_URL;
+};
 
 const sendOAuthToken = (user, res) => {
   const token = jwt.sign(
@@ -34,23 +48,20 @@ const sendOAuthToken = (user, res) => {
 const getClientURL = (req) => {
   const requestedClientURL = req.query.state;
   const requestOrigin = `${req.protocol}://${req.get('host')}`;
-  if (
-    requestedClientURL
-    && (
-      /^http:\/\/localhost:\d+$/.test(requestedClientURL)
-      || /^http:\/\/127\.0\.0\.1:\d+$/.test(requestedClientURL)
-      || requestedClientURL === requestOrigin
-      || requestedClientURL === process.env.CLIENT_URL
-      || requestedClientURL === process.env.FRONTEND_URL
-    )
-  ) {
-    return requestedClientURL;
+
+  if (isAllowedClientURL(requestedClientURL, requestOrigin)) {
+    return requestedClientURL.replace(/\/$/, '');
   }
 
-  if (configuredClientURL) return configuredClientURL.replace(/\/$/, '');
-  if (process.env.NODE_ENV !== 'production') return 'http://localhost:5173';
+  if (isAllowedClientURL(configuredClientURL, requestOrigin)) {
+    return configuredClientURL.replace(/\/$/, '');
+  }
+
+  if (!isProduction) return 'http://localhost:5173';
   return requestOrigin;
 };
+
+const getOAuthFailureURL = (req) => `${getClientURL(req)}/auth?oauth=failed`;
 
 const completeOAuthLogin = (req, res) => {
   const token = sendOAuthToken(req.user, res);
@@ -68,7 +79,10 @@ router.get('/google', (req, res, next) => {
 });
 
 router.get('/google/callback',
-  passport.authenticate('google', { session: false, failureRedirect: oauthFailureURL }),
+  (req, res, next) => passport.authenticate('google', {
+    session: false,
+    failureRedirect: getOAuthFailureURL(req),
+  })(req, res, next),
   completeOAuthLogin
 );
 
@@ -82,7 +96,10 @@ router.get('/github', (req, res, next) => {
 });
 
 router.get('/github/callback',
-  passport.authenticate('github', { session: false, failureRedirect: oauthFailureURL }),
+  (req, res, next) => passport.authenticate('github', {
+    session: false,
+    failureRedirect: getOAuthFailureURL(req),
+  })(req, res, next),
   completeOAuthLogin
 );
 
