@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react';
 import {
   ArrowLeft, Play, Send, Terminal, CheckCircle, XCircle,
   Loader2, ChevronDown, Shield, ExternalLink, RotateCcw,
-  BookOpen, FlaskConical, Tag
+  BookOpen, FlaskConical, FileText
 } from 'lucide-react';
 import leetcodeData from '../data/leetcode';
 import codeforcesData from '../data/codeforces';
@@ -17,13 +17,13 @@ const API_URL =
 
 const LANGUAGE_OPTIONS = [
   { label: 'Python',     value: 'python',     monacoLang: 'python',
-    stub: '# Write your solution here\ndef solution():\n    pass\n' },
+    stub: '# Read from standard input and print your answer\nimport sys\n\ndef solve():\n    value = sys.stdin.read().strip()\n    print(value)\n\nif __name__ == "__main__":\n    solve()\n' },
   { label: 'JavaScript', value: 'javascript', monacoLang: 'javascript',
-    stub: '// Write your solution here\nfunction solution() {\n\n}\n' },
+    stub: "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\n\n// Write your solution here\nconsole.log(input);\n" },
   { label: 'C++',        value: 'cpp',        monacoLang: 'cpp',
-    stub: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n' },
+    stub: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string input;\n    getline(cin, input);\n\n    // Write your solution here\n    cout << input << "\\n";\n    return 0;\n}\n' },
   { label: 'Java',       value: 'java',       monacoLang: 'java',
-    stub: 'public class Solution {\n    public static void main(String[] args) {\n        \n    }\n}\n' },
+    stub: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        String input = scanner.hasNextLine() ? scanner.nextLine() : "";\n\n        // Write your solution here\n        System.out.println(input);\n    }\n}\n' },
 ];
 
 const DIFF = {
@@ -74,6 +74,17 @@ const parseExample = (exampleStr = '') => {
   });
 };
 
+const formatExecutionResult = (result) => {
+  const details = [
+    result.status,
+    result.time ? `${result.time}s` : null,
+    result.memory ? `${result.memory} KB` : null,
+  ].filter(Boolean).join(' | ');
+  const output = result.stdout || result.output || 'Program finished with no output.';
+
+  return details ? `${output.trimEnd()}\n\n[${details}]` : output;
+};
+
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 const DiffBadge = ({ difficulty }) => {
@@ -88,12 +99,50 @@ const DiffBadge = ({ difficulty }) => {
 
 // ── ProblemPanel ──────────────────────────────────────────────────────────────
 const ProblemPanel = ({ question }) => {
-  const [activeTab, setActiveTab] = useState('description');
+  const [activeTab, setActiveTab] = useState('problem');
+  const [problemHtml, setProblemHtml] = useState('');
+  const [problemSourceUrl, setProblemSourceUrl] = useState('');
+  const [problemError, setProblemError] = useState('');
+  const [isProblemLoading, setIsProblemLoading] = useState(true);
+
+  useEffect(() => {
+    if (!question?.url || activeTab !== 'problem') return undefined;
+    if (problemHtml && problemSourceUrl === question.url) return undefined;
+
+    const controller = new AbortController();
+    setIsProblemLoading(true);
+    setProblemError('');
+    setProblemHtml('');
+
+    fetch(`${API_URL}problems/details?url=${encodeURIComponent(question.url)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'Could not load problem');
+        setProblemHtml(data.html);
+        setProblemSourceUrl(question.url);
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setProblemError(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsProblemLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [activeTab, problemHtml, problemSourceUrl, question?.url]);
+
   if (!question) return null;
 
   const examples = parseExample(question.example);
 
   const tabs = [
+    {
+      id: 'problem',
+      icon: <FileText size={12} />,
+      label: question.platform === 'leetcode' ? 'LeetCode Question' : 'Codeforces Question',
+    },
     { id: 'description', icon: <BookOpen size={12} />,    label: 'Description' },
     { id: 'testcases',   icon: <FlaskConical size={12} />, label: `Test Cases${examples.length ? ` (${examples.length})` : ''}` },
   ];
@@ -126,7 +175,7 @@ const ProblemPanel = ({ question }) => {
       </div>
 
       {/* ── Tabs ── */}
-      <div className="flex border-b border-white/[0.06] shrink-0 bg-black/20">
+      <div className="flex overflow-x-auto border-b border-white/[0.06] shrink-0 bg-black/20">
         {tabs.map(tab => (
           <button
             key={tab.id}
@@ -143,7 +192,37 @@ const ProblemPanel = ({ question }) => {
       </div>
 
       {/* ── Tab Content ── */}
-      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+      <div className={`flex-1 min-h-0 ${activeTab === 'problem' ? 'overflow-hidden' : 'overflow-y-auto px-5 py-5 space-y-4'}`}>
+
+        {activeTab === 'problem' && (
+          <div className="h-full">
+            {isProblemLoading ? (
+              <div className="h-full flex flex-col items-center justify-center gap-3 opacity-40">
+                <Loader2 size={24} className="animate-spin text-emerald-400" />
+                <p className="text-[10px] uppercase tracking-widest font-bold">Loading full problem</p>
+              </div>
+            ) : problemHtml ? (
+              <iframe
+                title={`${question.name} full problem statement`}
+                srcDoc={problemHtml}
+                sandbox=""
+                loading="lazy"
+                className="w-full h-full border-0"
+              />
+            ) : (
+              <div className="h-full flex flex-col items-center justify-center gap-4 px-6 text-center">
+                <FileText size={28} className="opacity-25" />
+                <p className="text-xs opacity-50">{problemError || 'The full statement could not be loaded here.'}</p>
+                <a
+                  href={question.url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg border border-emerald-400/20 text-emerald-400"
+                >
+                  <ExternalLink size={11} /> Open full problem
+                </a>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── DESCRIPTION TAB ── */}
         {activeTab === 'description' && (
@@ -347,6 +426,7 @@ function SolvePage() {
   const [selectedLang, setSelectedLang]       = useState(LANGUAGE_OPTIONS[0]);
   const [code, setCode]                       = useState(LANGUAGE_OPTIONS[0].stub);
   const [consoleOutput, setConsoleOutput]     = useState('');
+  const [customInput, setCustomInput]         = useState('');
   const [isRunning, setIsRunning]             = useState(false);
   const [isSubmitting, setIsSubmitting]       = useState(false);
   const [executionStatus, setExecutionStatus] = useState(null);
@@ -389,14 +469,19 @@ function SolvePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ code, language: selectedLang.value, questionId }),
+        body: JSON.stringify({ code, language: selectedLang.value, questionId, stdin: customInput }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) throw new Error('Compiler API is not available');
       const data = await res.json();
       if (data.success) {
-        setConsoleOutput(data.stdout || data.output || 'No output returned.');
+        setConsoleOutput(formatExecutionResult(data));
         setExecutionStatus('success');
       } else {
-        setConsoleOutput(data.stderr || data.error || 'Execution failed.');
+        setConsoleOutput(formatExecutionResult({
+          ...data,
+          stdout: data.stderr || data.error || 'Execution failed.',
+        }));
         setExecutionStatus('error');
       }
     } catch (err) {
@@ -405,7 +490,7 @@ function SolvePage() {
     } finally {
       setIsRunning(false);
     }
-  }, [code, selectedLang, questionId, isRunning]);
+  }, [code, selectedLang, questionId, customInput, isRunning]);
 
   // ── Submit ───────────────────────────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
@@ -443,6 +528,29 @@ function SolvePage() {
       setIsSubmitting(false);
     }
   }, [code, selectedLang, questionId, isSubmitting, question]);
+
+  const handleMarkComplete = useCallback(async () => {
+    if (!questionId || !question?.platform || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`${API_URL}progress/toggle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ questionId, platform: question.platform }),
+      });
+      const data = await response.json();
+      if (!data.success) throw new Error(data.message || 'Unable to save progress');
+      setIsCompleted(data.isCompleted);
+      setConsoleOutput(data.isCompleted ? 'Question marked complete.' : 'Question marked incomplete.');
+      setExecutionStatus('success');
+    } catch (error) {
+      setConsoleOutput(`Could not update progress: ${error.message}`);
+      setExecutionStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [questionId, question, isSubmitting]);
 
   // ── Ctrl+Enter ───────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -556,22 +664,22 @@ function SolvePage() {
         <button
           onClick={handleRunCode}
           disabled={isRunning || isSubmitting}
-          title="Run (Ctrl+Enter)"
+          title="Run free in the browser workspace (Ctrl+Enter)"
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-widest transition-all active:scale-95 disabled:opacity-40 border border-emerald-500/30 shrink-0"
           style={{ backgroundColor: 'rgba(16,185,129,0.1)', color: '#10b981' }}
         >
           {isRunning ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} fill="currentColor" />}
-          Run
+          Run Free
         </button>
 
         <button
-          onClick={handleSubmit}
+          onClick={handleMarkComplete}
           disabled={isRunning || isSubmitting}
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-widest transition-all active:scale-95 disabled:opacity-40 shrink-0"
           style={{ backgroundColor: '#10b981', color: '#051a10' }}
         >
           {isSubmitting ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
-          Submit
+          {isCompleted ? 'Completed' : 'Mark Done'}
         </button>
       </header>
 
@@ -628,8 +736,22 @@ function SolvePage() {
             style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
           />
 
-          <div style={{ height: consoleHeight }} className="shrink-0 overflow-hidden">
-            <ConsolePanel output={consoleOutput} isRunning={isRunning || isSubmitting} executionStatus={executionStatus} />
+          <div style={{ height: consoleHeight }} className="shrink-0 overflow-hidden flex">
+            <div className="w-2/5 min-w-[150px] border-r border-white/[0.05] bg-black/40 p-3">
+              <label htmlFor="custom-input" className="block text-[10px] font-extrabold uppercase tracking-widest opacity-40">
+                Custom Input
+              </label>
+              <textarea
+                id="custom-input"
+                value={customInput}
+                onChange={(event) => setCustomInput(event.target.value)}
+                placeholder={'Optional stdin\nExample:\n5\n1 2 3 4 5'}
+                className="mt-2 h-[calc(100%-24px)] w-full resize-none rounded-lg border border-white/[0.06] bg-black/30 p-2 font-mono text-xs text-emerald-200 outline-none focus:border-emerald-500/40"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <ConsolePanel output={consoleOutput} isRunning={isRunning || isSubmitting} executionStatus={executionStatus} />
+            </div>
           </div>
         </div>
       </div>

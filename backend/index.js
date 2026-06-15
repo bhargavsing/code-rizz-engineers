@@ -16,6 +16,8 @@ import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
 import courseProgressRoutes from './routes/courseProgressRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import executeRoutes from './routes/executeRoutes.js';
+import problemRoutes from './routes/problemRoutes.js';
 import './config/passport.js';
 
 import githubRoutes from './routes/github.js';
@@ -171,6 +173,8 @@ app.use('/auth', oauthRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/course-progress', courseProgressRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/execute', executeRoutes);
+app.use('/api/problems', problemRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });

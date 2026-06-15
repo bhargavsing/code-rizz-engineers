@@ -42,6 +42,22 @@ function Dashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isDark, setIsDark] = useState(
+    () => document.documentElement.getAttribute('data-theme') !== 'light'
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -114,9 +130,42 @@ function Dashboard() {
     return scores[0].count ? scores[0].title : 'Start your first pattern';
   }, [dashboard]);
 
+  const theme = isDark
+    ? {
+        page: '#050c08',
+        surface: 'rgba(10, 18, 14, 0.72)',
+        border: 'rgba(255, 255, 255, 0.06)',
+        text: '#ffffff',
+        muted: 'rgba(255, 255, 255, 0.65)',
+        accent: '#10b981',
+        track: 'rgba(255, 255, 255, 0.08)',
+      }
+    : {
+        page: '#fff1f2',
+        surface: '#ffffff',
+        border: '#ffe4e6',
+        text: '#0f172a',
+        muted: '#475569',
+        accent: '#db2777',
+        track: '#ffe4e6',
+      };
+
+  const dashboardTheme = {
+    '--dashboard-page': theme.page,
+    '--dashboard-surface': theme.surface,
+    '--dashboard-border': theme.border,
+    '--dashboard-text': theme.text,
+    '--dashboard-muted': theme.muted,
+    '--dashboard-accent': theme.accent,
+    '--dashboard-track': theme.track,
+  };
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050c08] text-emerald-400">
+      <div
+        className="flex min-h-screen items-center justify-center transition-colors duration-300"
+        style={{ backgroundColor: theme.page, color: theme.accent }}
+      >
         <LoaderCircle className="animate-spin" size={32} />
       </div>
     );
@@ -124,13 +173,22 @@ function Dashboard() {
 
   if (error || !dashboard) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#050c08] px-6 text-white">
-        <div className="max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
+      <div
+        className="flex min-h-screen items-center justify-center px-6 transition-colors duration-300"
+        style={{ backgroundColor: theme.page, color: theme.text }}
+      >
+        <div
+          className="max-w-md rounded-3xl border p-8 text-center"
+          style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+        >
           <h1 className="text-2xl font-bold">Dashboard unavailable</h1>
-          <p className="mt-3 text-sm text-white/60">{error || 'Please try again shortly.'}</p>
+          <p className="mt-3 text-sm" style={{ color: theme.muted }}>
+            {error || 'Please try again shortly.'}
+          </p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-6 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950"
+            className="mt-6 rounded-full px-5 py-2.5 text-sm font-bold text-white"
+            style={{ backgroundColor: theme.accent }}
           >
             Try again
           </button>
@@ -147,39 +205,51 @@ function Dashboard() {
 
   return (
     <div
-      className="min-h-screen px-5 pb-20 pt-28 sm:px-8"
-      style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-main)' }}
+      className="dashboard-page min-h-screen px-5 pb-20 pt-28 transition-colors duration-300 sm:px-8"
+      style={{
+        ...dashboardTheme,
+        backgroundColor: 'var(--dashboard-page)',
+        color: 'var(--dashboard-text)',
+      }}
     >
+      <style>{`
+        .dashboard-page .dashboard-card {
+          background-color: var(--dashboard-surface);
+          border-color: var(--dashboard-border);
+        }
+        .dashboard-page .dashboard-accent { color: var(--dashboard-accent); }
+        .dashboard-page .dashboard-accent-bg { background-color: var(--dashboard-accent); }
+        .dashboard-page .dashboard-muted { color: var(--dashboard-muted); }
+        .dashboard-page .dashboard-track { background-color: var(--dashboard-track); }
+      `}</style>
       <main className="mx-auto max-w-7xl">
         <button
           onClick={() => navigate('/')}
-          className="mb-8 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold"
-          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+          className="dashboard-card mb-8 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition hover:opacity-80"
         >
-          <ArrowLeft size={16} /> Home
+          <ArrowLeft size={16} className="dashboard-accent" /> Home
         </button>
 
         <motion.header
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col justify-between gap-6 rounded-[28px] border p-6 sm:flex-row sm:items-center sm:p-8"
-          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+          className="dashboard-card flex flex-col justify-between gap-6 rounded-[28px] border p-6 sm:flex-row sm:items-center sm:p-8"
         >
           <div className="flex items-center gap-4">
             {user.avatar ? (
               <img src={user.avatar} alt="" className="h-16 w-16 rounded-2xl object-cover" />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 text-2xl font-black text-slate-950">
+              <div className="dashboard-accent-bg flex h-16 w-16 items-center justify-center rounded-2xl text-2xl font-black text-white">
                 {user.name?.charAt(0)?.toUpperCase()}
               </div>
             )}
             <div>
-              <p className="text-sm font-semibold text-emerald-500">Learner dashboard</p>
+              <p className="dashboard-accent text-sm font-semibold">Learner dashboard</p>
               <h1 className="mt-1 text-2xl font-black sm:text-3xl">Welcome back, {user.name}</h1>
-              <p className="mt-1 text-sm opacity-60">{user.email}</p>
+              <p className="dashboard-muted mt-1 text-sm">{user.email}</p>
             </div>
           </div>
-          <div className="rounded-2xl bg-emerald-500 px-5 py-4 text-slate-950">
+          <div className="dashboard-accent-bg rounded-2xl px-5 py-4 text-white">
             <p className="text-xs font-black uppercase tracking-wider">Level {dsa.level}</p>
             <p className="mt-1 text-lg font-black">{LEVEL_NAMES[dsa.level - 1]}</p>
           </div>
@@ -194,34 +264,32 @@ function Dashboard() {
           ].map(({ label, value, icon: Icon }) => (
             <div
               key={label}
-              className="rounded-3xl border p-5"
-              style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+              className="dashboard-card rounded-3xl border p-5"
             >
-              <Icon size={20} className="text-emerald-500" />
+              <Icon size={20} className="dashboard-accent" />
               <p className="mt-5 text-2xl font-black">{value}</p>
-              <p className="mt-1 text-sm opacity-60">{label}</p>
+              <p className="dashboard-muted mt-1 text-sm">{label}</p>
             </div>
           ))}
         </section>
 
         <section className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
           <div
-            className="rounded-[28px] border p-6 sm:p-8"
-            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+            className="dashboard-card rounded-[28px] border p-6 sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-bold text-emerald-500">DSA growth</p>
+                <p className="dashboard-accent text-sm font-bold">DSA growth</p>
                 <h2 className="mt-2 text-2xl font-black">Level {dsa.level} progress</h2>
               </div>
-              <span className="rounded-full border px-3 py-1 text-sm font-bold" style={{ borderColor: 'var(--border-color)' }}>
+              <span className="dashboard-card rounded-full border px-3 py-1 text-sm font-bold">
                 {overallDsaProgress}% overall
               </span>
             </div>
-            <div className="mt-7 h-3 overflow-hidden rounded-full bg-black/10">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${dsa.levelProgress}%` }} />
+            <div className="dashboard-track mt-7 h-3 overflow-hidden rounded-full">
+              <div className="dashboard-accent-bg h-full rounded-full" style={{ width: `${dsa.levelProgress}%` }} />
             </div>
-            <div className="mt-3 flex justify-between text-sm opacity-60">
+            <div className="dashboard-muted mt-3 flex justify-between text-sm">
               <span>{LEVEL_NAMES[dsa.level - 1]}</span>
               <span>
                 {dsa.level === dsa.maxLevel
@@ -230,13 +298,13 @@ function Dashboard() {
               </span>
             </div>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border p-4" style={{ borderColor: 'var(--border-color)' }}>
-                <p className="text-xs font-bold uppercase tracking-wider opacity-50">Strongest pattern</p>
+              <div className="dashboard-card rounded-2xl border p-4">
+                <p className="dashboard-muted text-xs font-bold uppercase tracking-wider">Strongest pattern</p>
                 <p className="mt-2 font-bold">{strongestPattern}</p>
               </div>
               <button
                 onClick={() => navigate('/practice')}
-                className="flex items-center justify-between rounded-2xl bg-emerald-500 p-4 text-left font-bold text-slate-950"
+                className="dashboard-accent-bg flex items-center justify-between rounded-2xl p-4 text-left font-bold text-white"
               >
                 Continue DSA practice <ArrowRight size={18} />
               </button>
@@ -244,12 +312,11 @@ function Dashboard() {
           </div>
 
           <div
-            className="rounded-[28px] border p-6 sm:p-8"
-            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+            className="dashboard-card rounded-[28px] border p-6 sm:p-8"
           >
-            <CalendarDays className="text-emerald-500" />
+            <CalendarDays className="dashboard-accent" />
             <h2 className="mt-5 text-2xl font-black">Book a call</h2>
-            <p className="mt-3 text-sm leading-6 opacity-60">
+            <p className="dashboard-muted mt-3 text-sm leading-6">
               Schedule a focused 30-minute mentoring session for course, career, or interview guidance.
             </p>
             <p className="mt-5 text-xl font-black">₹999 / 30 minutes</p>
@@ -258,21 +325,21 @@ function Dashboard() {
                 className="razorpay-embed-btn"
                 data-url="https://pages.razorpay.com/plink_Sna7fAKs175FKu"
                 data-text="Book a Call - ₹999"
-                data-color="#10B981"
+                data-color={theme.accent}
                 data-size="large"
               />
             </div>
-            <Phone size={18} className="mt-5 opacity-40" />
+            <Phone size={18} className="dashboard-muted mt-5" />
           </div>
         </section>
 
         <section className="mt-10">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-emerald-500">Your learning</p>
+              <p className="dashboard-accent text-sm font-bold">Your learning</p>
               <h2 className="mt-2 text-2xl font-black">Enrolled courses</h2>
             </div>
-            <button onClick={() => navigate('/courses')} className="text-sm font-bold text-emerald-500">
+            <button onClick={() => navigate('/courses')} className="dashboard-accent text-sm font-bold">
               Browse courses
             </button>
           </div>
@@ -283,30 +350,28 @@ function Dashboard() {
                 <button
                   key={course.id}
                   onClick={() => navigate(`/courses/${course.id}`)}
-                  className="rounded-[26px] border p-6 text-left transition hover:-translate-y-1"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+                  className="dashboard-card rounded-[26px] border p-6 text-left transition hover:-translate-y-1"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <BookOpen className="text-emerald-500" />
-                    <span className="text-sm font-black text-emerald-500">{course.percentage}%</span>
+                    <BookOpen className="dashboard-accent" />
+                    <span className="dashboard-accent text-sm font-black">{course.percentage}%</span>
                   </div>
                   <h3 className="mt-5 text-xl font-black">{course.name}</h3>
-                  <p className="mt-2 text-sm opacity-60">
+                  <p className="dashboard-muted mt-2 text-sm">
                     {course.completedLessons} of {course.totalLessons} lessons completed
                   </p>
-                  <div className="mt-5 h-2 overflow-hidden rounded-full bg-black/10">
-                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${course.percentage}%` }} />
+                  <div className="dashboard-track mt-5 h-2 overflow-hidden rounded-full">
+                    <div className="dashboard-accent-bg h-full rounded-full" style={{ width: `${course.percentage}%` }} />
                   </div>
                 </button>
               ))}
             </div>
           ) : (
             <div
-              className="mt-5 rounded-[26px] border p-7"
-              style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+              className="dashboard-card mt-5 rounded-[26px] border p-7"
             >
               <p className="font-bold">You have not enrolled in a paid course yet.</p>
-              <button onClick={() => navigate('/courses')} className="mt-4 text-sm font-bold text-emerald-500">
+              <button onClick={() => navigate('/courses')} className="dashboard-accent mt-4 text-sm font-bold">
                 Explore available courses
               </button>
             </div>
@@ -321,12 +386,11 @@ function Dashboard() {
                 <button
                   key={course.id}
                   onClick={() => navigate(`/courses/${course.id}`)}
-                  className="rounded-3xl border p-5 text-left"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--surface-color)' }}
+                  className="dashboard-card rounded-3xl border p-5 text-left transition hover:-translate-y-1"
                 >
-                  <p className="text-sm font-bold text-emerald-500">{course.price}</p>
+                  <p className="dashboard-accent text-sm font-bold">{course.price}</p>
                   <p className="mt-3 font-black">{course.name}</p>
-                  <p className="mt-2 text-xs opacity-55">{course.duration}</p>
+                  <p className="dashboard-muted mt-2 text-xs">{course.duration}</p>
                 </button>
               ))}
             </div>
