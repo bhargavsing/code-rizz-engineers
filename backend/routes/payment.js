@@ -202,6 +202,50 @@ router.post('/extend-validity', protect, async (req, res) => {
   }
 });
 
+// Verify payment and record a paid call booking for logged in users
+router.post('/confirm-call', protect, async (req, res) => {
+  const { paymentId } = req.body;
+
+  if (!paymentId) {
+    return res.status(400).json({ success: false, message: 'Payment ID is required' });
+  }
+
+  if (!razorpay) {
+    return res.status(500).json({ success: false, message: 'Razorpay is not configured' });
+  }
+
+  try {
+    const payment = await razorpay.payments.fetch(paymentId);
+    if (payment.status !== 'captured') {
+      return res.status(400).json({ success: false, message: 'Payment has not been captured yet' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const alreadyUsed = await User.exists({ 'callBookings.paymentId': paymentId });
+    if (alreadyUsed) {
+      return res.status(400).json({ success: false, message: 'This payment ID has already been used' });
+    }
+
+    user.callBookings.push({ paymentId, paidAt: new Date() });
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Call payment verified',
+      hasPaidCall: true,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || 'Unable to verify call payment',
+    });
+  }
+});
+
 // Function to send zip file
 const sendZipFile = async (email) => {
   if (!transporter) {

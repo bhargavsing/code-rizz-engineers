@@ -72,6 +72,21 @@ const userSchema = new mongoose.Schema(
       ],
       default: [],
     },
+    callBookings: {
+      type: [
+        {
+          paymentId: {
+            type: String,
+            required: true,
+          },
+          paidAt: {
+            type: Date,
+            default: Date.now,
+          },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

@@ -40,12 +40,17 @@ const getLessonCount = (course) =>
   course.syllabus?.reduce((total, module) => total + (module.lectures?.length || 0), 0) || 0;
 
 const EXTENSION_PAYMENT_URL = 'https://rzp.io/rzp/vbT9GuB';
+const BOOK_CALL_PAYMENT_URL = 'https://rzp.io/rzp/XAEdLrY';
+const CALL_WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/C5QlOLNzkA33PyZY809b3D';
 
 function Dashboard() {
   const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [callPaymentId, setCallPaymentId] = useState('');
+  const [callVerifyLoading, setCallVerifyLoading] = useState(false);
+  const [callVerifyMessage, setCallVerifyMessage] = useState('');
   const [isDark, setIsDark] = useState(
     () => document.documentElement.getAttribute('data-theme') !== 'light'
   );
@@ -93,19 +98,6 @@ function Dashboard() {
     fetchDashboard();
   }, []);
 
-  useEffect(() => {
-    const existingScript = document.getElementById('razorpay-embed-btn-js');
-    if (existingScript) return undefined;
-
-    const script = document.createElement('script');
-    script.defer = true;
-    script.id = 'razorpay-embed-btn-js';
-    script.src = 'https://cdn.razorpay.com/static/embed_btn/bundle.js';
-    document.body.appendChild(script);
-
-    return () => script.remove();
-  }, []);
-
   const enrolledCourses = useMemo(() => {
     if (!dashboard) return [];
 
@@ -138,6 +130,45 @@ function Dashboard() {
     scores.sort((a, b) => b.count - a.count);
     return scores[0].count ? scores[0].title : 'Start your first pattern';
   }, [dashboard]);
+
+  const verifyCallPayment = async () => {
+    const trimmedPaymentId = callPaymentId.trim();
+    if (!trimmedPaymentId) {
+      setCallVerifyMessage('Please enter your Razorpay payment ID.');
+      return;
+    }
+
+    try {
+      setCallVerifyLoading(true);
+      setCallVerifyMessage('');
+      const response = await fetch(`${API_BASE}/payment/confirm-call`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: trimmedPaymentId }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Unable to verify call payment');
+      }
+
+      setDashboard((currentDashboard) => ({
+        ...currentDashboard,
+        hasPaidCall: true,
+        callBookings: [
+          ...(currentDashboard?.callBookings || []),
+          { paymentId: trimmedPaymentId, paidAt: new Date().toISOString() },
+        ],
+      }));
+      setCallPaymentId('');
+      setCallVerifyMessage('Payment verified. You can join the WhatsApp group now.');
+    } catch (requestError) {
+      setCallVerifyMessage(requestError.message);
+    } finally {
+      setCallVerifyLoading(false);
+    }
+  };
 
   const theme = isDark
     ? {
@@ -333,14 +364,51 @@ function Dashboard() {
             </p>
             <p className="mt-5 text-xl font-black">₹999 / 30 minutes</p>
             <div className="mt-5">
-              <div
-                className="razorpay-embed-btn"
-                data-url="https://rzp.io/rzp/XAEdLrY"
-                data-text="Book a Call - ₹999"
-                data-color={theme.accent}
-                data-size="large"
-              />
+              <a
+                href={BOOK_CALL_PAYMENT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="dashboard-accent-bg inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:opacity-90"
+              >
+                Book a Call - ₹999 <ExternalLink size={15} />
+              </a>
             </div>
+            {dashboard.hasPaidCall ? (
+              <a
+                href={CALL_WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl border px-5 py-3 text-sm font-bold transition hover:opacity-80"
+                style={{ borderColor: theme.border, color: theme.accent }}
+              >
+                Join WhatsApp group <ExternalLink size={15} />
+              </a>
+            ) : (
+              <div className="mt-5 space-y-3">
+                <p className="dashboard-muted text-xs font-semibold">
+                  Paid already? Enter your Razorpay payment ID to unlock the WhatsApp group.
+                </p>
+                <input
+                  type="text"
+                  value={callPaymentId}
+                  onChange={(event) => setCallPaymentId(event.target.value)}
+                  placeholder="pay_..."
+                  className="dashboard-card w-full rounded-2xl border px-4 py-3 text-sm outline-none"
+                  style={{ borderColor: theme.border, color: theme.text }}
+                />
+                <button
+                  type="button"
+                  onClick={verifyCallPayment}
+                  disabled={callVerifyLoading}
+                  className="dashboard-accent-bg inline-flex w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {callVerifyLoading ? 'Verifying...' : 'Verify payment'}
+                </button>
+                {callVerifyMessage && (
+                  <p className="dashboard-muted text-xs leading-5">{callVerifyMessage}</p>
+                )}
+              </div>
+            )}
             <Phone size={18} className="dashboard-muted mt-5" />
           </div>
         </section>
@@ -426,6 +494,7 @@ function Dashboard() {
           </section>
         )}
       </main>
+
     </div>
   );
 }
