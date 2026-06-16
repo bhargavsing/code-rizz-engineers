@@ -43,7 +43,7 @@ export const getDashboard = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user.id);
     const user = await User.findById(userId).select(
-      'name email avatar purchasedCourses createdAt'
+      'name email avatar purchasedCourses courseAccess createdAt'
     );
 
     if (!user) {
@@ -94,6 +94,7 @@ export const getDashboard = async (req, res) => {
           records: dsaRecords,
         },
         enrolledCourseIds: user.purchasedCourses || [],
+        courseAccess: user.courseAccess || [],
         courseProgress,
       },
     });

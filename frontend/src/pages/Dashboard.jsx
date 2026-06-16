@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  ExternalLink,
   Flame,
   GraduationCap,
   LoaderCircle,
@@ -37,6 +38,8 @@ const LEVEL_NAMES = [
 
 const getLessonCount = (course) =>
   course.syllabus?.reduce((total, module) => total + (module.lectures?.length || 0), 0) || 0;
+
+const EXTENSION_PAYMENT_URL = 'https://rzp.io/rzp/vbT9GuB';
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -356,9 +359,8 @@ function Dashboard() {
           {enrolledCourses.length ? (
             <div className="mt-5 grid gap-5 md:grid-cols-2">
               {enrolledCourses.map((course) => (
-                <button
+                <article
                   key={course.id}
-                  onClick={() => navigate(`/courses/${course.id}`)}
                   className="dashboard-card rounded-[26px] border p-6 text-left transition hover:-translate-y-1"
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -372,7 +374,25 @@ function Dashboard() {
                   <div className="dashboard-track mt-5 h-2 overflow-hidden rounded-full">
                     <div className="dashboard-accent-bg h-full rounded-full" style={{ width: `${course.percentage}%` }} />
                   </div>
-                </button>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/courses/${course.id}`)}
+                      className="dashboard-accent-bg inline-flex flex-1 items-center justify-center rounded-2xl px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                    >
+                      Open course
+                    </button>
+                    <a
+                      href={EXTENSION_PAYMENT_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition hover:opacity-80"
+                      style={{ borderColor: theme.border, color: theme.accent }}
+                    >
+                      Extend validity <ExternalLink size={15} />
+                    </a>
+                  </div>
+                </article>
               ))}
             </div>
           ) : (

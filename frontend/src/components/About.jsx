@@ -207,6 +207,20 @@ export default function About() {
                 Explore Courses
               </button>
 
+              <a
+                href="https://razorpay.me/@coderizzengineers"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center rounded-2xl border px-5 py-3 text-sm font-bold transition-all duration-300 hover:scale-105"
+                style={{
+                  backgroundColor: 'var(--card-bg)',
+                  borderColor: 'var(--border-color)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                Want to contribute to us?
+              </a>
+
             </div>
 
             {/* Stats */}

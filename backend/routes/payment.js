@@ -34,6 +34,54 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
   });
 }
 
+const addMonths = (date, months) => {
+  const result = new Date(date);
+  const originalDay = result.getDate();
+  result.setMonth(result.getMonth() + months);
+
+  if (result.getDate() !== originalDay) {
+    result.setDate(0);
+  }
+
+  return result;
+};
+
+const extendCourseAccess = (user, courseId, paymentId, months = 6) => {
+  if (!user.purchasedCourses.includes(courseId)) {
+    user.purchasedCourses.push(courseId);
+  }
+
+  const now = new Date();
+  const access = user.courseAccess.find((item) => item.courseId === courseId);
+  if (paymentId && access?.paymentIds?.includes(paymentId)) {
+    const error = new Error('This payment has already been used for this course');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const baseDate = access?.validUntil && access.validUntil > now ? access.validUntil : now;
+  const validUntil = addMonths(baseDate, months);
+
+  if (access) {
+    access.validUntil = validUntil;
+    access.lastPaymentId = paymentId;
+    if (paymentId) {
+      access.paymentIds = [...new Set([...(access.paymentIds || []), paymentId])];
+    }
+    access.updatedAt = now;
+  } else {
+    user.courseAccess.push({
+      courseId,
+      validUntil,
+      lastPaymentId: paymentId,
+      paymentIds: paymentId ? [paymentId] : [],
+      updatedAt: now,
+    });
+  }
+
+  return validUntil;
+};
+
 // Webhook endpoint
 router.post('/webhook', async (req, res) => {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -57,8 +105,8 @@ router.post('/webhook', async (req, res) => {
     if (email && courseId) {
       try {
         const user = await User.findOne({ email });
-        if (user && !user.purchasedCourses.includes(courseId)) {
-          user.purchasedCourses.push(courseId);
+        if (user) {
+          extendCourseAccess(user, courseId, paymentEntity.id);
           await user.save();
         }
       } catch (err) {
@@ -97,14 +145,60 @@ router.post('/confirm', protect, async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    if (!user.purchasedCourses.includes(courseId)) {
-      user.purchasedCourses.push(courseId);
-      await user.save();
+    const validUntil = extendCourseAccess(user, courseId, paymentId);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Course access verified',
+      purchasedCourses: user.purchasedCourses,
+      validUntil,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message || 'Unable to verify payment' });
+  }
+});
+
+// Verify payment and extend validity for a specific logged-in user's course
+router.post('/extend-validity', protect, async (req, res) => {
+  const { courseId, paymentId } = req.body;
+
+  if (!courseId || !paymentId) {
+    return res.status(400).json({ success: false, message: 'Course ID and payment ID are required' });
+  }
+
+  if (!razorpay) {
+    return res.status(500).json({ success: false, message: 'Razorpay is not configured' });
+  }
+
+  try {
+    const payment = await razorpay.payments.fetch(paymentId);
+    if (payment.status !== 'captured') {
+      return res.status(400).json({ success: false, message: 'Payment has not been captured yet' });
     }
 
-    return res.status(200).json({ success: true, message: 'Course access verified', purchasedCourses: user.purchasedCourses });
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (!user.purchasedCourses.includes(courseId)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Purchase this course before extending validity',
+      });
+    }
+
+    const validUntil = extendCourseAccess(user, courseId, paymentId);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Course validity extended by 6 months',
+      validUntil,
+    });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message || 'Unable to verify payment' });
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message || 'Unable to extend validity' });
   }
 });
 

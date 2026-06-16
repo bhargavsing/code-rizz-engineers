@@ -11,8 +11,7 @@ import LoadingScreen from './LoadingScreen';
 import { recordCourseView } from '../services/activityService';
 
 function CourseDetail() {
-  // Replace this placeholder with the Razorpay extension payment link when available.
-  const extensionPaymentUrl = 'https://rzp.io/rzp/REPLACE_WITH_EXTENSION_LINK';
+  const extensionPaymentUrl = 'https://rzp.io/rzp/vbT9GuB';
   const { courseId } = useParams();
   const navigate = useNavigate();
   const course = coursesData.find(c => c.id === courseId);
@@ -22,8 +21,12 @@ function CourseDetail() {
   const [accessLoading, setAccessLoading] = useState(true);
   const [accessError, setAccessError] = useState('');
   const [paymentId, setPaymentId] = useState('');
+  const [extensionPaymentId, setExtensionPaymentId] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
+  const [extensionMessage, setExtensionMessage] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const [extending, setExtending] = useState(false);
+  const [validUntil, setValidUntil] = useState(null);
   const [completedLessons, setCompletedLessons] = useState([]);
   const [activeSection, setActiveSection] = useState('overview');
 
@@ -52,12 +55,15 @@ function CourseDetail() {
         const response = await axios.get(`${API_AUTH_URL}/purchases/${courseId}`);
         if (response.data.success) {
           setHasAccess(response.data.hasAccess);
+          setValidUntil(response.data.validUntil || null);
         } else {
           setHasAccess(false);
+          setValidUntil(null);
           setAccessError(response.data.message || 'Unable to verify course access');
         }
       } catch (err) {
         setHasAccess(false);
+        setValidUntil(null);
         setAccessError(err.response?.data?.message || 'Access denied. Please purchase the course to continue.');
       } finally {
         setAccessLoading(false);
@@ -106,6 +112,18 @@ function CourseDetail() {
     document.documentElement.classList.add('course-detail-active');
     return () => document.documentElement.classList.remove('course-detail-active');
   }, []);
+
+  useEffect(() => {
+    if (accessLoading || hasAccess) return undefined;
+
+    document.documentElement.setAttribute('data-navbar-theme', 'light');
+
+    return () => {
+      if (document.documentElement.getAttribute('data-navbar-theme') === 'light') {
+        document.documentElement.removeAttribute('data-navbar-theme');
+      }
+    };
+  }, [accessLoading, hasAccess]);
 
   useEffect(() => {
     if (hasAccess && courseId && activeSection === 'overview') {
@@ -201,6 +219,7 @@ function CourseDetail() {
                       );
                       if (response.data.success) {
                         setHasAccess(true);
+                        setValidUntil(response.data.validUntil || null);
                         setVerifyMessage('Purchase verified successfully. You now have access.');
                       } else {
                         setVerifyMessage(response.data.message || 'Unable to verify payment.');
@@ -284,6 +303,46 @@ function CourseDetail() {
         block: 'center',
       });
     }, 150);
+  };
+
+  const formatValidityDate = (value) => {
+    if (!value) return '6 Months';
+
+    return new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(value));
+  };
+
+  const handleExtendValidity = async () => {
+    if (!extensionPaymentId) {
+      setExtensionMessage('Please enter your Razorpay payment ID first.');
+      return;
+    }
+
+    setExtending(true);
+    setExtensionMessage('');
+
+    try {
+      const response = await axios.post(
+        `${API_PAYMENT_URL}/extend-validity`,
+        { courseId, paymentId: extensionPaymentId },
+        { withCredentials: true },
+      );
+
+      if (response.data.success) {
+        setValidUntil(response.data.validUntil || null);
+        setExtensionPaymentId('');
+        setExtensionMessage(response.data.message || 'Course validity extended by 6 months.');
+      } else {
+        setExtensionMessage(response.data.message || 'Unable to extend validity.');
+      }
+    } catch (error) {
+      setExtensionMessage(error.response?.data?.message || 'Unable to extend validity.');
+    } finally {
+      setExtending(false);
+    }
   };
 
   const navItems = [
@@ -407,15 +466,7 @@ function CourseDetail() {
               <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
                 <div><p className="text-xs text-slate-400">Progress</p><p className="mt-1 font-bold">{courseProgressPercentage}% complete</p></div>
                 <div><p className="text-xs text-slate-400">Curriculum</p><p className="mt-1 font-bold">{course.syllabus?.length || 0} modules · {totalLessons} lessons</p></div>
-                <div><p className="text-xs text-white/60">Validity</p><p className="mt-1 font-bold">6 Months</p></div>
-                <a
-                  href={extensionPaymentUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-                >
-                  Extend validity <ExternalLink size={15} />
-                </a>
+                <div><p className="text-xs text-white/60">Validity</p><p className="mt-1 font-bold">{formatValidityDate(validUntil)}</p></div>
               </div>
             </header>
 
@@ -425,7 +476,7 @@ function CourseDetail() {
                   <CalendarClock size={20} />
                 </span>
                 <div>
-                  <h2 className="course-text font-bold">Course access validity: 6 Months</h2>
+                  <h2 className="course-text font-bold">Course access validity: {formatValidityDate(validUntil)}</h2>
                   <p className="course-muted mt-1 text-sm leading-6">Need more time? Extend your course access securely through Razorpay.</p>
                 </div>
               </div>
@@ -437,6 +488,31 @@ function CourseDetail() {
               >
                 Extend validity <ExternalLink size={15} />
               </a>
+            </section>
+
+            <section className="course-card mt-4 rounded-xl border p-5 shadow-sm">
+              <p className="course-text font-bold">Already paid for extension?</p>
+              <p className="course-muted mt-1 text-sm leading-6">
+                Enter your Razorpay payment ID to add 6 more months to this course for your account.
+              </p>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <input
+                  type="text"
+                  value={extensionPaymentId}
+                  onChange={(event) => setExtensionPaymentId(event.target.value)}
+                  placeholder="Enter Razorpay Payment ID"
+                  className="course-card w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--course-accent)]"
+                />
+                <button
+                  type="button"
+                  onClick={handleExtendValidity}
+                  disabled={extending}
+                  className="course-accent-bg inline-flex shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {extending ? 'Extending...' : 'Confirm extension'}
+                </button>
+              </div>
+              {extensionMessage && <p className="course-muted mt-3 text-sm">{extensionMessage}</p>}
             </section>
 
             {activeSection === 'overview' && (

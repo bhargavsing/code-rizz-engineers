@@ -29,11 +29,15 @@ export const toggleLessonProgress = async (req, res) => {
       });
     }
 
-    const user = await User.findById(req.user.id).select('purchasedCourses');
-    if (!user?.purchasedCourses.includes(courseId)) {
+    const user = await User.findById(req.user.id).select('purchasedCourses courseAccess');
+    const access = user?.courseAccess.find((item) => item.courseId === courseId);
+    const hasTimedAccess = Boolean(access?.validUntil && access.validUntil >= new Date());
+    const hasLegacyAccess = Boolean(user?.purchasedCourses.includes(courseId) && !access);
+
+    if (!hasTimedAccess && !hasLegacyAccess) {
       return res.status(403).json({
         success: false,
-        message: 'Enroll in this course before tracking lesson progress',
+        message: 'Enroll in this course or extend validity before tracking lesson progress',
       });
     }
 

@@ -45,6 +45,33 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    courseAccess: {
+      type: [
+        {
+          courseId: {
+            type: String,
+            required: true,
+          },
+          validUntil: {
+            type: Date,
+            required: true,
+          },
+          lastPaymentId: {
+            type: String,
+            default: null,
+          },
+          paymentIds: {
+            type: [String],
+            default: [],
+          },
+          updatedAt: {
+            type: Date,
+            default: Date.now,
+          },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

@@ -24,8 +24,43 @@ const sendTokenResponse = (user, statusCode, res) => {
       role: user.role,
       avatar: user.avatar,
       purchasedCourses: user.purchasedCourses || [],
+      courseAccess: user.courseAccess || [],
     },
   });
+};
+
+const addMonths = (date, months) => {
+  const result = new Date(date);
+  const originalDay = result.getDate();
+  result.setMonth(result.getMonth() + months);
+
+  if (result.getDate() !== originalDay) {
+    result.setDate(0);
+  }
+
+  return result;
+};
+
+const ensureCourseAccess = (user, courseId, months = 6) => {
+  if (!user.purchasedCourses.includes(courseId)) {
+    user.purchasedCourses.push(courseId);
+  }
+
+  const now = new Date();
+  const existingAccess = user.courseAccess.find((item) => item.courseId === courseId);
+  const baseDate = existingAccess?.validUntil && existingAccess.validUntil > now
+    ? existingAccess.validUntil
+    : now;
+  const validUntil = addMonths(baseDate, months);
+
+  if (existingAccess) {
+    existingAccess.validUntil = validUntil;
+    existingAccess.updatedAt = now;
+  } else {
+    user.courseAccess.push({ courseId, validUntil, updatedAt: now });
+  }
+
+  return validUntil;
 };
 
 // Helper to check if DB connection is ready
@@ -147,6 +182,7 @@ export const getCurrentUser = async (req, res) => {
         role: user.role,
         avatar: user.avatar,
         purchasedCourses: user.purchasedCourses || [],
+        courseAccess: user.courseAccess || [],
       },
     });
   } catch (error) {
@@ -171,6 +207,7 @@ export const getPurchasedCourses = async (req, res) => {
     res.status(200).json({
       success: true,
       purchasedCourses: user.purchasedCourses || [],
+      courseAccess: user.courseAccess || [],
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -192,8 +229,18 @@ export const checkCourseAccess = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const hasAccess = user.purchasedCourses.includes(courseId);
-    res.status(200).json({ success: true, hasAccess });
+    const now = new Date();
+    const access = user.courseAccess.find((item) => item.courseId === courseId);
+    const hasTimedAccess = Boolean(access?.validUntil && access.validUntil >= now);
+    const hasLegacyAccess = user.purchasedCourses.includes(courseId) && !access;
+    const hasAccess = hasTimedAccess || hasLegacyAccess;
+
+    res.status(200).json({
+      success: true,
+      hasAccess,
+      validUntil: access?.validUntil || null,
+      isLegacyAccess: hasLegacyAccess,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -218,15 +265,14 @@ export const markCourseAsPurchased = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    if (!user.purchasedCourses.includes(courseId)) {
-      user.purchasedCourses.push(courseId);
-      await user.save();
-    }
+    const validUntil = ensureCourseAccess(user, courseId);
+    await user.save();
 
     res.status(200).json({
       success: true,
       message: 'Course purchase recorded successfully',
       purchasedCourses: user.purchasedCourses,
+      validUntil,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
