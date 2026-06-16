@@ -335,7 +335,7 @@ function Dashboard() {
             <div className="mt-5">
               <div
                 className="razorpay-embed-btn"
-                data-url="https://pages.razorpay.com/plink_Sna7fAKs175FKu"
+                data-url="https://rzp.io/rzp/XAEdLrY"
                 data-text="Book a Call - ₹999"
                 data-color={theme.accent}
                 data-size="large"

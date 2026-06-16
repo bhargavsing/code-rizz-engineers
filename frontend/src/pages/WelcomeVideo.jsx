@@ -43,37 +43,40 @@ const course = {
   ],
 };
 
-const getCourseModules = () => [
+const freeCourses = [course];
+
+const getCourseModules = (selectedCourse) => [
   {
     title: 'Module 1: Spring Core Foundations',
     subtitle: 'Beans, DI, framework basics, and MVC structure',
-    lectures: course.lectures.slice(0, 4),
+    lectures: selectedCourse.lectures.slice(0, 4),
   },
   {
     title: 'Module 2: Persistence and Querying',
     subtitle: 'JPA, MySQL, dynamic queries, and pagination',
-    lectures: course.lectures.slice(4, 7),
+    lectures: selectedCourse.lectures.slice(4, 7),
   },
   {
     title: 'Module 3: Validation Layer',
     subtitle: 'Input validation, custom annotations, and API contracts',
-    lectures: course.lectures.slice(7, 9),
+    lectures: selectedCourse.lectures.slice(7, 9),
   },
   {
     title: 'Module 4: Production Readiness',
     subtitle: 'Production features, dev tools, auditing, clients, and logs',
-    lectures: course.lectures.slice(9, 14),
+    lectures: selectedCourse.lectures.slice(9, 14),
   },
   {
     title: 'Module 5: Security and JWT',
     subtitle: 'Spring Security flow and token authentication',
-    lectures: course.lectures.slice(14),
+    lectures: selectedCourse.lectures.slice(14),
   },
 ];
 
 function WelcomeVideo() {
   const navigate = useNavigate();
-  const [selectedLecture, setSelectedLecture] = useState(course.lectures[0]);
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [selectedLecture, setSelectedLecture] = useState(null);
   const [openModule, setOpenModule] = useState(0);
   const [activeSection, setActiveSection] = useState('overview');
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -101,12 +104,14 @@ function WelcomeVideo() {
     return () => document.documentElement.classList.remove('welcome-video-active');
   }, []);
 
-  const modules = getCourseModules();
+  const modules = selectedCourse ? getCourseModules(selectedCourse) : [];
   const allLectures = modules.flatMap((module) => module.lectures);
-  const selectedLectureIndex = allLectures.indexOf(selectedLecture);
-  const activeModuleIndex = modules.findIndex((module) => module.lectures.includes(selectedLecture));
-  const courseProgressPercentage = Math.round(((selectedLectureIndex + 1) / allLectures.length) * 100);
-  const iframeSrc = selectedLecture.videoId
+  const selectedLectureIndex = selectedLecture ? allLectures.indexOf(selectedLecture) : -1;
+  const activeModuleIndex = selectedLecture ? modules.findIndex((module) => module.lectures.includes(selectedLecture)) : -1;
+  const courseProgressPercentage = allLectures.length && selectedLectureIndex >= 0
+    ? Math.round(((selectedLectureIndex + 1) / allLectures.length) * 100)
+    : 0;
+  const iframeSrc = selectedLecture?.videoId
     ? `https://www.youtube.com/embed/${selectedLecture.videoId}?rel=0`
     : '';
 
@@ -159,7 +164,15 @@ function WelcomeVideo() {
     }, 100);
   };
 
+  const openCourse = (nextCourse) => {
+    setSelectedCourse(nextCourse);
+    setSelectedLecture(nextCourse.lectures.find((lecture) => lecture.videoId) || nextCourse.lectures[0]);
+    setOpenModule(0);
+    setActiveSection('overview');
+  };
+
   const resumeLearning = () => {
+    if (!selectedCourse) return;
     setActiveSection('overview');
     setOpenModule(activeModuleIndex >= 0 ? activeModuleIndex : 0);
     setTimeout(() => {
@@ -187,19 +200,106 @@ function WelcomeVideo() {
         .course-workspace .course-accent-soft { background: var(--course-accent-soft); color: var(--course-accent); }
       `}</style>
 
-      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-[100rem] lg:grid-cols-[260px_1fr]">
-        <aside className="course-sidebar border-b px-4 py-5 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+      {!selectedCourse ? (
+        <main className="mx-auto min-h-[calc(100vh-6rem)] max-w-7xl px-4 py-8 sm:px-7 lg:px-10 lg:py-12">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="course-muted mb-6 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
+            className="course-muted mb-8 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
           >
             <ArrowLeft size={16} /> Home
           </button>
 
+          <section className="course-hero rounded-xl p-6 text-white shadow-xl sm:p-8">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
+              <Award size={14} /> Free learning library
+            </span>
+            <h1 className="mt-5 max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
+              Choose a free course to start learning
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+              Select a course first. After that, the full module list, lectures, and video player will open for that course.
+            </p>
+          </section>
+
+          <section className="mt-8">
+            <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <p className="course-accent text-xs font-bold uppercase tracking-[0.16em]">Available courses</p>
+                <h2 className="course-text mt-2 text-2xl font-bold">Free courses</h2>
+              </div>
+              <p className="course-muted text-sm">{freeCourses.length} course available</p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {freeCourses.map((courseItem) => {
+                const courseModules = getCourseModules(courseItem);
+                const lectureCount = courseModules.reduce((total, module) => total + module.lectures.length, 0);
+                const videoCount = courseItem.lectures.filter((lecture) => lecture.videoId).length;
+
+                return (
+                  <article key={courseItem.id} className="course-card rounded-xl border p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="course-accent-soft grid h-12 w-12 shrink-0 place-items-center rounded-xl">
+                        <BookOpen size={22} />
+                      </span>
+                      <span className="course-accent-soft rounded-full px-3 py-1 text-xs font-bold">FREE</span>
+                    </div>
+                    <h3 className="course-text mt-5 text-xl font-bold leading-7">{courseItem.title}</h3>
+                    <p className="course-muted mt-2 text-sm leading-6">{courseItem.description}</p>
+
+                    <div className="course-soft mt-5 grid grid-cols-2 gap-3 rounded-xl p-3">
+                      <div>
+                        <p className="course-muted text-xs">Modules</p>
+                        <p className="course-text mt-1 font-bold">{courseModules.length}</p>
+                      </div>
+                      <div>
+                        <p className="course-muted text-xs">Lectures</p>
+                        <p className="course-text mt-1 font-bold">{lectureCount}</p>
+                      </div>
+                      <div>
+                        <p className="course-muted text-xs">Videos ready</p>
+                        <p className="course-text mt-1 font-bold">{videoCount}</p>
+                      </div>
+                      <div>
+                        <p className="course-muted text-xs">Access</p>
+                        <p className="course-text mt-1 font-bold">Free</p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openCourse(courseItem)}
+                      className="course-accent-bg mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold shadow-lg transition hover:opacity-90"
+                    >
+                      <Play size={16} fill="currentColor" />
+                      Open course
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </main>
+      ) : (
+      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-[100rem] lg:grid-cols-[260px_1fr]">
+        <aside className="course-sidebar border-b px-4 py-5 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCourse(null);
+              setSelectedLecture(null);
+              setOpenModule(0);
+              setActiveSection('overview');
+            }}
+            className="course-muted mb-6 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
+          >
+            <ArrowLeft size={16} /> Free courses
+          </button>
+
           <div className="mb-7 hidden lg:block">
             <p className="course-accent text-xs font-bold uppercase tracking-[0.18em]">Learning workspace</p>
-            <p className="course-text mt-3 line-clamp-2 text-base font-bold leading-6">{course.title}</p>
+            <p className="course-text mt-3 line-clamp-2 text-base font-bold leading-6">{selectedCourse.title}</p>
           </div>
 
           <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Course navigation">
@@ -228,7 +328,7 @@ function WelcomeVideo() {
               <div className="course-accent-bg h-full rounded-full" style={{ width: `${courseProgressPercentage}%` }} />
             </div>
             <p className="course-muted mt-3 text-xs leading-5">
-              Lecture {selectedLecture.number} of {allLectures.length}
+              Lecture {selectedLecture?.number} of {allLectures.length}
             </p>
           </div>
         </aside>
@@ -241,8 +341,8 @@ function WelcomeVideo() {
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
                     <Award size={14} /> Free course
                   </span>
-                  <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{course.title}</h1>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{course.description}</p>
+                  <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{selectedCourse.title}</h1>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{selectedCourse.description}</p>
                 </div>
                 <button
                   type="button"
@@ -269,7 +369,7 @@ function WelcomeVideo() {
                       <BookOpen size={20} />
                     </span>
                     <div>
-                      <h2 className="course-text font-bold">Now playing: {selectedLecture.title}</h2>
+                      <h2 className="course-text font-bold">Now playing: {selectedLecture?.title}</h2>
                       <p className="course-muted mt-1 text-sm leading-6">Use the YouTube player controls for fullscreen viewing.</p>
                     </div>
                   </div>
@@ -281,7 +381,7 @@ function WelcomeVideo() {
                       <iframe
                         className="absolute inset-0 h-full w-full"
                         src={iframeSrc}
-                        title={selectedLecture.title}
+                        title={selectedLecture?.title}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowFullScreen
                       />
@@ -419,6 +519,7 @@ function WelcomeVideo() {
           </div>
         </main>
       </div>
+      )}
     </div>
   );
 }
