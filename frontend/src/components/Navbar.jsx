@@ -8,7 +8,8 @@ const navItems = [
   { name: 'Home', path: '/' },
   { name: 'Dashboard', path: '/dashboard' },
   { name: 'Courses', path: '/courses' },
-  { name: 'Practice', path: '/practice' }
+  { name: 'Practice', path: '/practice' },
+  { name: 'FREE', path: '/welcome-video' }
 ];
 
 function Navbar() {

@@ -6,119 +6,77 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
-  Clock3,
-  GraduationCap,
+  Clock,
+  FileText,
+  LayoutDashboard,
   ListVideo,
+  MessageCircle,
   Play,
-  ShieldCheck,
-  Sparkles,
-  Star,
   Users,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const lessons = [
-  {
-    id: 'spring-boot-basic-to-pro',
-    number: '01',
-    title: 'Spring Boot Basic to Pro Course',
-    course: 'Spring Boot Basic to Pro',
-    description:
-      'Go lecture by lecture through Spring Boot fundamentals, data access, validation, production features, security, and JWT authentication.',
-    duration: '17 lectures',
-    lectures: [
-      { number: '01', title: 'What are beans and how to use them', videoId: '1Len_pINxso' },
-      { number: '02', title: 'Dependency injection', videoId: 'SFlQhDUDo0M' },
-      { number: '03', title: 'Spring framework vs Spring Boot', videoId: '3qNAn74PlqA' },
-      { number: '04', title: 'Spring Boot MVC architecture', videoId: '06FR2Xlcbaw' },
-      { number: '05', title: 'Spring Data JPA with MySQL and DBeaver', videoId: '9hmeCEpVsA4' },
-      { number: '06', title: 'Dynamic queries', videoId: 'ruF9fzePrsw' },
-      { number: '07', title: 'Pagination', videoId: '' },
-      { number: '08', title: 'Input validation', videoId: 'LAgaenMS-pI' },
-      { number: '09', title: 'Custom validations and annotation', videoId: 'gw1syoSNbfU' },
-      { number: '10', title: 'Production ready features', videoId: 'AW2ZBZiW7pc' },
-      { number: '11', title: 'Dev tools', videoId: 'LWrFzOK8Q_g' },
-      { number: '12', title: 'Auditing', videoId: 'jb-j26qyuXM' },
-      { number: '13', title: 'Rest Client', videoId: 'FegNG9aIB9I' },
-      { number: '14', title: 'Logging', videoId: 'JA6RMCzHX0E' },
-      { number: '15', title: 'Spring security', videoId: 'AOAY9jUecFU' },
-      { number: '16', title: 'Spring security part 2', videoId: 'vDjpa9mPEZE' },
-      { number: '17', title: 'JWT Authentication', videoId: 'CfVhNzCSryc' },
-    ],
-  },
-];
-
-const getCourseModules = (lesson) => {
-  if (lesson.id !== 'spring-boot-basic-to-pro') {
-    return [
-      {
-        title: lesson.title,
-        subtitle: lesson.duration,
-        lectures: lesson.lectures,
-      },
-    ];
-  }
-
-  return [
-    {
-      title: 'Module 1: Spring Core Foundations',
-      subtitle: 'Beans, DI, framework basics, and MVC structure',
-      lectures: lesson.lectures.slice(0, 4),
-    },
-    {
-      title: 'Module 2: Persistence and Querying',
-      subtitle: 'JPA, MySQL, dynamic queries, and pagination',
-      lectures: lesson.lectures.slice(4, 7),
-    },
-    {
-      title: 'Module 3: Validation Layer',
-      subtitle: 'Input validation, custom annotations, and API contracts',
-      lectures: lesson.lectures.slice(7, 9),
-    },
-    {
-      title: 'Module 4: Production Readiness',
-      subtitle: 'Production features, dev tools, auditing, clients, and logs',
-      lectures: lesson.lectures.slice(9, 14),
-    },
-    {
-      title: 'Module 5: Security and JWT',
-      subtitle: 'Spring Security flow and token authentication',
-      lectures: lesson.lectures.slice(14),
-    },
-  ];
+const course = {
+  id: 'spring-boot-basic-to-pro',
+  title: 'Spring Boot Basic to Pro Course',
+  course: 'Spring Boot Basic to Pro',
+  description:
+    'Go lecture by lecture through Spring Boot fundamentals, data access, validation, production features, security, and JWT authentication.',
+  lectures: [
+    { number: '01', title: 'What are beans and how to use them', videoId: '1Len_pINxso' },
+    { number: '02', title: 'Dependency injection', videoId: 'SFlQhDUDo0M' },
+    { number: '03', title: 'Spring framework vs Spring Boot', videoId: '3qNAn74PlqA' },
+    { number: '04', title: 'Spring Boot MVC architecture', videoId: '06FR2Xlcbaw' },
+    { number: '05', title: 'Spring Data JPA with MySQL and DBeaver', videoId: '9hmeCEpVsA4' },
+    { number: '06', title: 'Dynamic queries', videoId: 'ruF9fzePrsw' },
+    { number: '07', title: 'Pagination', videoId: '' },
+    { number: '08', title: 'Input validation', videoId: 'LAgaenMS-pI' },
+    { number: '09', title: 'Custom validations and annotation', videoId: 'gw1syoSNbfU' },
+    { number: '10', title: 'Production ready features', videoId: 'AW2ZBZiW7pc' },
+    { number: '11', title: 'Dev tools', videoId: 'LWrFzOK8Q_g' },
+    { number: '12', title: 'Auditing', videoId: 'jb-j26qyuXM' },
+    { number: '13', title: 'Rest Client', videoId: 'FegNG9aIB9I' },
+    { number: '14', title: 'Logging', videoId: 'JA6RMCzHX0E' },
+    { number: '15', title: 'Spring security', videoId: 'AOAY9jUecFU' },
+    { number: '16', title: 'Spring security part 2', videoId: 'vDjpa9mPEZE' },
+    { number: '17', title: 'JWT Authentication', videoId: 'CfVhNzCSryc' },
+  ],
 };
 
-const courseHighlights = [
-  { label: '17 focused lessons', detail: 'Lecture-wise Spring Boot roadmap', icon: ListVideo },
-  { label: 'Beginner to backend', detail: 'Beans, JPA, validation, security, JWT', icon: GraduationCap },
-  { label: 'Certificate ready path', detail: 'Structured like a premium program', icon: Award },
-  { label: 'Project-grade skills', detail: 'Production features and clean APIs', icon: ShieldCheck },
-];
-
-const testimonials = [
+const getCourseModules = () => [
   {
-    name: 'Ananya Sharma',
-    role: 'Backend learner',
-    quote: 'The module flow makes Spring Boot feel organized instead of overwhelming.',
+    title: 'Module 1: Spring Core Foundations',
+    subtitle: 'Beans, DI, framework basics, and MVC structure',
+    lectures: course.lectures.slice(0, 4),
   },
   {
-    name: 'Rohit Verma',
-    role: 'Final year student',
-    quote: 'I could jump from JPA to security without losing track of the full roadmap.',
+    title: 'Module 2: Persistence and Querying',
+    subtitle: 'JPA, MySQL, dynamic queries, and pagination',
+    lectures: course.lectures.slice(4, 7),
   },
   {
-    name: 'Meera Iyer',
-    role: 'Java developer',
-    quote: 'Clean explanations, focused lessons, and a workspace that feels premium.',
+    title: 'Module 3: Validation Layer',
+    subtitle: 'Input validation, custom annotations, and API contracts',
+    lectures: course.lectures.slice(7, 9),
+  },
+  {
+    title: 'Module 4: Production Readiness',
+    subtitle: 'Production features, dev tools, auditing, clients, and logs',
+    lectures: course.lectures.slice(9, 14),
+  },
+  {
+    title: 'Module 5: Security and JWT',
+    subtitle: 'Spring Security flow and token authentication',
+    lectures: course.lectures.slice(14),
   },
 ];
 
 function WelcomeVideo() {
   const navigate = useNavigate();
-  const [selectedLesson] = useState(lessons[0]);
-  const [selectedLecture, setSelectedLecture] = useState(lessons[0].lectures[0]);
+  const [selectedLecture, setSelectedLecture] = useState(course.lectures[0]);
   const [openModule, setOpenModule] = useState(0);
-  const [isDark, setIsDark] = useState(() => {
+  const [activeSection, setActiveSection] = useState('overview');
+  const [isDarkMode, setIsDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       return (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
     }
@@ -127,7 +85,7 @@ function WelcomeVideo() {
 
   useEffect(() => {
     const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
+      setIsDarkMode(document.documentElement.getAttribute('data-theme') === 'dark');
     });
 
     observer.observe(document.documentElement, {
@@ -143,457 +101,324 @@ function WelcomeVideo() {
     return () => document.documentElement.classList.remove('welcome-video-active');
   }, []);
 
-  const selectedModules = getCourseModules(selectedLesson);
-  const allLectures = selectedModules.flatMap((module) => module.lectures);
+  const modules = getCourseModules();
+  const allLectures = modules.flatMap((module) => module.lectures);
   const selectedLectureIndex = allLectures.indexOf(selectedLecture);
-  const activeModuleIndex = selectedModules.findIndex((module) =>
-    module.lectures.includes(selectedLecture)
-  );
+  const activeModuleIndex = modules.findIndex((module) => module.lectures.includes(selectedLecture));
+  const courseProgressPercentage = Math.round(((selectedLectureIndex + 1) / allLectures.length) * 100);
   const iframeSrc = selectedLecture.videoId
     ? `https://www.youtube.com/embed/${selectedLecture.videoId}?rel=0`
-    : selectedLecture.playlistId
-      ? `https://www.youtube.com/embed/videoseries?list=${selectedLecture.playlistId}&rel=0`
-      : '';
-  const theme = isDark
+    : '';
+
+  const navItems = [
+    { id: 'overview', label: 'Course overview', icon: LayoutDashboard },
+    { id: 'materials', label: 'Materials', icon: FileText },
+    { id: 'community', label: 'Community forums', icon: Users },
+  ];
+
+  const courseTheme = isDarkMode
     ? {
-        page: '#040806',
-        panel: 'rgba(9, 17, 13, 0.9)',
-        soft: 'rgba(255, 255, 255, 0.045)',
-        softStrong: 'rgba(255, 255, 255, 0.07)',
-        border: 'rgba(255, 255, 255, 0.1)',
-        text: '#ffffff',
-        muted: '#94a3b8',
-        subtle: '#64748b',
-        accent: '#34d399',
-        accentText: '#022c22',
+        '--course-page': '#050d0a',
+        '--course-sidebar': '#0b1a14',
+        '--course-hero-start': '#0b1a14',
+        '--course-hero-end': '#123d2c',
+        '--course-surface': '#0f2119',
+        '--course-soft': '#142b20',
+        '--course-border': '#1b4332',
+        '--course-text': '#e0f2f1',
+        '--course-muted': '#88a096',
+        '--course-accent': '#34d399',
+        '--course-accent-strong': '#10b981',
+        '--course-accent-soft': 'rgba(52, 211, 153, 0.12)',
       }
     : {
-        page: '#fff1f2',
-        panel: 'rgba(255, 255, 255, 0.92)',
-        soft: '#fff7f8',
-        softStrong: '#ffe4e6',
-        border: '#ffe4e6',
-        text: '#0f172a',
-        muted: '#475569',
-        subtle: '#64748b',
-        accent: '#db2777',
-        accentText: '#ffffff',
+        '--course-page': '#fff1f2',
+        '--course-sidebar': '#ffffff',
+        '--course-hero-start': '#831843',
+        '--course-hero-end': '#be185d',
+        '--course-surface': '#ffffff',
+        '--course-soft': '#fff1f2',
+        '--course-border': '#ffe4e6',
+        '--course-text': '#0f172a',
+        '--course-muted': '#64748b',
+        '--course-accent': '#db2777',
+        '--course-accent-strong': '#be185d',
+        '--course-accent-soft': '#fce7f3',
       };
 
+  const playLecture = (lecture, moduleIndex) => {
+    if (!lecture.videoId) return;
+    setSelectedLecture(lecture);
+    setOpenModule(moduleIndex);
+    setActiveSection('overview');
+    setTimeout(() => {
+      document.getElementById('course-player')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 100);
+  };
+
+  const resumeLearning = () => {
+    setActiveSection('overview');
+    setOpenModule(activeModuleIndex >= 0 ? activeModuleIndex : 0);
+    setTimeout(() => {
+      document.getElementById('course-player')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 100);
+  };
+
   return (
-    <div
-      className="welcome-page relative min-h-screen overflow-hidden px-4 pb-20 pt-28 transition-colors duration-300 sm:px-6 lg:px-10"
-      style={{
-        '--welcome-page': theme.page,
-        '--welcome-panel': theme.panel,
-        '--welcome-soft': theme.soft,
-        '--welcome-soft-strong': theme.softStrong,
-        '--welcome-border': theme.border,
-        '--welcome-text': theme.text,
-        '--welcome-muted': theme.muted,
-        '--welcome-subtle': theme.subtle,
-        '--welcome-accent': theme.accent,
-        '--welcome-accent-text': theme.accentText,
-        backgroundColor: theme.page,
-        color: theme.text,
-      }}
-    >
+    <div className="course-workspace min-h-screen pt-24 font-sans" style={courseTheme}>
       <style>{`
         html.welcome-video-active[data-theme='dark']::before { display: none; }
-        .welcome-page .welcome-panel { background: var(--welcome-panel) !important; border-color: var(--welcome-border) !important; color: var(--welcome-text); }
-        .welcome-page .welcome-soft { background: var(--welcome-soft) !important; border-color: var(--welcome-border) !important; }
-        .welcome-page .welcome-soft-strong { background: var(--welcome-soft-strong) !important; }
-        .welcome-page .text-white { color: var(--welcome-text) !important; }
-        .welcome-page .text-slate-200,
-        .welcome-page .text-slate-400 { color: var(--welcome-muted) !important; }
-        .welcome-page .text-slate-500 { color: var(--welcome-subtle) !important; }
-        .welcome-page .text-emerald-400,
-        .welcome-page .text-emerald-300 { color: var(--welcome-accent) !important; }
-        .welcome-page .bg-emerald-400 { background: var(--welcome-accent) !important; }
-        .welcome-page .text-emerald-950 { color: var(--welcome-accent-text) !important; }
-        .welcome-page .border-white\\/10,
-        .welcome-page .border-white\\/5 { border-color: var(--welcome-border) !important; }
-        .welcome-page .bg-white\\/5,
-        .welcome-page .bg-white\\/\\[0\\.025\\],
-        .welcome-page .bg-white\\/\\[0\\.035\\],
-        .welcome-page .bg-white\\/\\[0\\.045\\],
-        .welcome-page .bg-white\\/10 { background: var(--welcome-soft) !important; }
-        .welcome-page .hover\\:bg-white\\/\\[0\\.055\\]:hover,
-        .welcome-page .hover\\:bg-emerald-400\\/10:hover { background: var(--welcome-soft-strong) !important; }
+        .course-workspace { background: var(--course-page); color: var(--course-text); }
+        .course-workspace .course-sidebar { background: var(--course-sidebar); border-color: var(--course-border); }
+        .course-workspace .course-hero { background: linear-gradient(135deg, var(--course-hero-start), var(--course-hero-end)); }
+        .course-workspace .course-card { background: var(--course-surface); border-color: var(--course-border); color: var(--course-text); }
+        .course-workspace .course-soft { background: var(--course-soft); }
+        .course-workspace .course-border { border-color: var(--course-border); }
+        .course-workspace .course-text { color: var(--course-text); }
+        .course-workspace .course-muted { color: var(--course-muted); }
+        .course-workspace .course-accent { color: var(--course-accent); }
+        .course-workspace .course-accent-bg { background: var(--course-accent-strong); color: white; }
+        .course-workspace .course-accent-soft { background: var(--course-accent-soft); color: var(--course-accent); }
       `}</style>
 
-      <main className="relative mx-auto max-w-[100rem]">
-        <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="welcome-panel mb-8 grid gap-8 rounded-[2rem] border p-6 shadow-[0_24px_90px_rgba(0,0,0,0.10)] lg:grid-cols-[1fr_360px] lg:items-center lg:p-8"
-        >
-          <div>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="welcome-soft mb-7 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-xl transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-white"
-            >
-              <ArrowLeft size={16} />
-              Back to Home
-            </button>
+      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-[100rem] lg:grid-cols-[260px_1fr]">
+        <aside className="course-sidebar border-b px-4 py-5 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="course-muted mb-6 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
+          >
+            <ArrowLeft size={16} /> Home
+          </button>
 
-            <div className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-[0.28em] text-emerald-400">
-              <Sparkles size={15} />
-              Premium free learning path
-            </div>
-            <h1 className="max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Master Spring Boot through a structured course workspace.
-            </h1>
-            <p className="mt-5 max-w-3xl text-base leading-7 text-slate-400 sm:text-lg">
-              Learn backend engineering with module-wise videos, a focused curriculum,
-              production-ready topics, and a clean player built for serious practice.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => document.getElementById('course-player')?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-6 py-3 text-sm font-black text-emerald-950 transition hover:opacity-90"
-              >
-                <Play size={16} fill="currentColor" />
-                Enroll Now
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpenModule(activeModuleIndex >= 0 ? activeModuleIndex : 0)}
-                className="welcome-soft inline-flex items-center justify-center gap-2 rounded-xl border px-6 py-3 text-sm font-black transition hover:opacity-80"
-              >
-                <ListVideo size={16} />
-                View Curriculum
-              </button>
-            </div>
+          <div className="mb-7 hidden lg:block">
+            <p className="course-accent text-xs font-bold uppercase tracking-[0.18em]">Learning workspace</p>
+            <p className="course-text mt-3 line-clamp-2 text-base font-bold leading-6">{course.title}</p>
           </div>
 
-          <div className="welcome-soft rounded-2xl border p-4">
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {[
-              ['1', 'Course'],
-              ['100%', 'Free'],
-              ['Self', 'Paced'],
-            ].map(([value, label]) => (
-              <div key={label} className="welcome-soft min-w-20 rounded-2xl px-4 py-3 text-center">
-                <p className="text-lg font-black text-emerald-400">{value}</p>
-                <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  {label}
-                </p>
-              </div>
+          <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Course navigation">
+            {navItems.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveSection(id)}
+                className={`flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
+                  activeSection === id
+                    ? 'course-accent-bg shadow-lg'
+                    : 'course-muted hover:opacity-70'
+                }`}
+              >
+                <Icon size={17} /> {label}
+              </button>
             ))}
+          </nav>
+
+          <div className="course-card mt-8 hidden rounded-xl border p-4 lg:block">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="course-muted">Course progress</span>
+              <span className="course-accent">{courseProgressPercentage}%</span>
             </div>
+            <div className="course-soft mt-3 h-1.5 overflow-hidden rounded-full">
+              <div className="course-accent-bg h-full rounded-full" style={{ width: `${courseProgressPercentage}%` }} />
+            </div>
+            <p className="course-muted mt-3 text-xs leading-5">
+              Lecture {selectedLecture.number} of {allLectures.length}
+            </p>
           </div>
-        </motion.header>
+        </aside>
 
-        <section className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Course highlights">
-          {courseHighlights.map(({ label, detail, icon: Icon }) => (
-            <div
-              key={label}
-              className="welcome-panel rounded-2xl border p-5 shadow-[0_16px_50px_rgba(0,0,0,0.07)]"
-            >
-              <span className="welcome-soft mb-5 grid h-11 w-11 place-items-center rounded-xl border text-emerald-400">
-                <Icon size={20} />
-              </span>
-              <h2 className="text-base font-black">{label}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{detail}</p>
-            </div>
-          ))}
-        </section>
-
-        <div id="course-player" className="grid scroll-mt-28 gap-6 xl:grid-cols-[minmax(0,1fr)_430px]">
-          <motion.aside
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="welcome-panel self-start rounded-[2rem] border p-4 shadow-2xl backdrop-blur-xl"
-          >
-            <div className="px-2 pb-5 pt-2">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="welcome-soft flex h-10 w-10 items-center justify-center rounded-xl text-emerald-400">
-                    <BookOpen size={20} />
+        <main className="min-w-0 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-6xl">
+            <header className="course-hero rounded-xl p-6 text-white shadow-xl sm:p-8">
+              <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+                <div className="max-w-3xl">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
+                    <Award size={14} /> Free course
                   </span>
-                  <div>
-                    <h2 className="font-black">Courses Available</h2>
-                    <p className="text-xs text-slate-500">Spring Boot course</p>
-                  </div>
+                  <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{course.title}</h1>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{course.description}</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={resumeLearning}
+                  className="course-accent-bg inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-lg transition hover:opacity-90"
+                >
+                  <Play size={17} fill="currentColor" />
+                  Resume learning
+                </button>
               </div>
-              <div className="welcome-soft-strong h-1.5 overflow-hidden rounded-full">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
-                  style={{ width: '100%' }}
-                />
+
+              <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+                <div><p className="text-xs text-slate-400">Progress</p><p className="mt-1 font-bold">{courseProgressPercentage}% complete</p></div>
+                <div><p className="text-xs text-slate-400">Curriculum</p><p className="mt-1 font-bold">{modules.length} modules · {allLectures.length} lessons</p></div>
+                <div><p className="text-xs text-white/60">Access</p><p className="mt-1 font-bold">Free</p></div>
               </div>
-            </div>
+            </header>
 
-            <div className="mb-3 border-t px-2 pt-4" style={{ borderColor: theme.border }}>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
-                Learning modules
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                {selectedModules.length} modules · {allLectures.length} lectures
-              </p>
-            </div>
+            {activeSection === 'overview' && (
+              <>
+                <section className="course-card mt-6 flex flex-col justify-between gap-5 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-4">
+                    <span className="course-accent-soft grid h-11 w-11 shrink-0 place-items-center rounded-xl">
+                      <BookOpen size={20} />
+                    </span>
+                    <div>
+                      <h2 className="course-text font-bold">Now playing: {selectedLecture.title}</h2>
+                      <p className="course-muted mt-1 text-sm leading-6">Use the YouTube player controls for fullscreen viewing.</p>
+                    </div>
+                  </div>
+                </section>
 
-            <div className="grid max-h-[760px] gap-3 overflow-y-auto pr-1">
-              {selectedModules.map((module, moduleIndex) => {
-                const isExpanded = openModule === moduleIndex;
-                const isActiveModule = activeModuleIndex === moduleIndex;
-                const moduleVideoCount = module.lectures.filter(
-                  (lecture) => lecture.videoId || lecture.playlistId
-                ).length;
-
-                return (
-                  <article
-                    key={`${selectedLesson.id}-${module.title}`}
-                    className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
-                      isActiveModule
-                        ? 'border-emerald-400/50 bg-emerald-400/10 shadow-[0_15px_40px_rgba(16,185,129,0.12)]'
-                        : 'border-white/5 bg-white/[0.025]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenModule(isExpanded ? null : moduleIndex)}
-                      className="w-full p-4 text-left"
-                      aria-expanded={isExpanded}
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex min-w-0 gap-3">
-                          <span
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-black ${
-                              isActiveModule ? 'bg-emerald-400 text-emerald-950' : 'bg-white/5 text-slate-400'
-                            }`}
-                          >
-                            {String(moduleIndex + 1).padStart(2, '0')}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block font-black leading-snug text-white">
-                              {module.title}
-                            </span>
-                            <span className="mt-1 block text-xs leading-5 text-slate-500">
-                              {module.subtitle}
-                            </span>
-                            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                              <ListVideo size={13} />
-                              {moduleVideoCount}/{module.lectures.length} ready
-                            </span>
-                          </span>
-                        </div>
-                        <ChevronDown
-                          size={18}
-                          className={`mt-2 shrink-0 text-slate-500 transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
-                        />
+                <section id="course-player" className="course-card mt-4 overflow-hidden rounded-xl border shadow-sm">
+                  <div className="relative aspect-video bg-black">
+                    {iframeSrc ? (
+                      <iframe
+                        className="absolute inset-0 h-full w-full"
+                        src={iframeSrc}
+                        title={selectedLecture.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                        <ListVideo size={34} className="course-accent" />
+                        <p className="course-text mt-4 text-lg font-black">Video coming soon</p>
+                        <p className="course-muted mt-2 max-w-md text-sm leading-6">
+                          This lecture is listed in the course, but its YouTube link has not been added yet.
+                        </p>
                       </div>
-                    </button>
+                    )}
+                  </div>
+                </section>
 
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22 }}
-                          className="border-t"
-                          style={{ borderColor: theme.border }}
-                        >
-                          {module.lectures.map((lecture) => {
-                            const isActive = selectedLecture === lecture;
-                            const hasVideo = Boolean(lecture.videoId || lecture.playlistId);
+                <section className="mt-8">
+                  <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                    <div>
+                      <p className="course-accent text-xs font-bold uppercase tracking-[0.16em]">Course curriculum</p>
+                      <h2 className="course-text mt-2 text-2xl font-bold">Continue your learning path</h2>
+                    </div>
+                    <p className="course-muted text-sm">Open a module and choose a lecture to play it above.</p>
+                  </div>
 
-                            return (
-                              <button
-                                key={`${selectedLesson.id}-${module.title}-${lecture.number}`}
-                                type="button"
-                                onClick={() => hasVideo && setSelectedLecture(lecture)}
-                                disabled={!hasVideo}
-                                className={`flex w-full items-center gap-3 px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                                  isActive
-                                    ? 'bg-emerald-400/10'
-                                    : 'hover:bg-white/[0.055]'
-                                }`}
+                  <div className="space-y-4">
+                    {modules.map((module, moduleIndex) => {
+                      const isExpanded = openModule === moduleIndex;
+                      const isActiveModule = activeModuleIndex === moduleIndex;
+                      const moduleVideoCount = module.lectures.filter((lecture) => lecture.videoId).length;
+
+                      return (
+                        <article key={module.title} className="course-card overflow-hidden rounded-xl border shadow-sm">
+                          <button
+                            type="button"
+                            onClick={() => setOpenModule(isExpanded ? null : moduleIndex)}
+                            className="w-full p-5 text-left sm:p-6"
+                            aria-expanded={isExpanded}
+                          >
+                            <div className="flex items-start justify-between gap-5">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-3">
+                                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold ${
+                                    isActiveModule ? 'course-accent-bg' : 'course-soft course-muted'
+                                  }`}>
+                                    {String(moduleIndex + 1).padStart(2, '0')}
+                                  </span>
+                                  <div>
+                                    <h3 className="course-text font-bold">{module.title}</h3>
+                                    <p className="course-muted mt-1 text-xs">{module.subtitle}</p>
+                                  </div>
+                                </div>
+                                <div className="course-soft mt-5 h-1.5 overflow-hidden rounded-full">
+                                  <div className="course-accent-bg h-full rounded-full transition-all" style={{ width: `${(moduleVideoCount / module.lectures.length) * 100}%` }} />
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-3">
+                                <span className="course-accent hidden text-sm font-bold sm:inline">{moduleVideoCount}/{module.lectures.length}</span>
+                                <ChevronDown size={20} className={`course-muted transition ${isExpanded ? 'rotate-180' : ''}`} />
+                              </div>
+                            </div>
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {isExpanded && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                className="course-border border-t"
                               >
-                                <span
-                                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
-                                    isActive
-                                      ? 'bg-emerald-400 text-emerald-950'
-                                      : 'bg-white/5 text-slate-400'
-                                  }`}
-                                >
-                                  {isActive ? <Play size={15} fill="currentColor" /> : lecture.number}
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-black text-white">
-                                    {lecture.title}
-                                  </span>
-                                  <span className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                                    <Clock3 size={12} />
-                                    {hasVideo ? lecture.duration || 'Video lesson' : 'Coming soon'}
-                                  </span>
-                                </span>
-                                {hasVideo && (
-                                  <span className="hidden rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 sm:inline">
-                                    Watch
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </article>
-                );
-              })}
-            </div>
+                                {module.lectures.map((lecture) => {
+                                  const isActive = selectedLecture === lecture;
+                                  const hasVideo = Boolean(lecture.videoId);
 
-            <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-400/10 to-cyan-400/5 p-5">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
-                Keep Building
-              </p>
-              <p className="mt-2 text-sm leading-6 text-slate-400">
-                Choose a course, watch each lesson in order, and apply it in your own project.
-              </p>
-            </div>
-          </motion.aside>
+                                  return (
+                                    <div
+                                      key={`${module.title}-${lecture.number}`}
+                                      className={`course-border flex flex-col gap-4 border-b px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
+                                        isActive ? 'course-accent-soft' : ''
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => playLecture(lecture, moduleIndex)}
+                                        disabled={!hasVideo}
+                                        className="flex min-w-0 items-center gap-4 text-left disabled:cursor-not-allowed disabled:opacity-60"
+                                      >
+                                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                                          isActive ? 'course-accent-bg' : 'course-soft course-muted'
+                                        }`}>
+                                          {isActive ? <Play size={16} fill="currentColor" /> : lecture.number}
+                                        </span>
+                                        <span className="min-w-0">
+                                          <span className="course-text block truncate text-sm font-semibold">{lecture.title}</span>
+                                          <span className="course-muted mt-1 flex items-center gap-1.5 text-xs"><Clock size={12} /> {hasVideo ? lecture.duration || 'Video lesson' : 'Coming soon'}</span>
+                                        </span>
+                                      </button>
 
-          <motion.section
-            key={`${selectedLesson.id}-${selectedLecture.number}`}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="welcome-panel overflow-hidden rounded-[2rem] border shadow-[0_30px_100px_rgba(0,0,0,0.18)] xl:sticky xl:top-28 xl:self-start"
-          >
-            <div className="relative aspect-video bg-black">
-              {iframeSrc ? (
-                <iframe
-                  className="absolute inset-0 h-full w-full"
-                  src={iframeSrc}
-                  title={selectedLecture.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                  <ListVideo size={34} className="text-emerald-400" />
-                  <p className="mt-4 text-lg font-black">Video coming soon</p>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                    This lecture is listed in the course, but its YouTube link has not been added yet.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="p-5">
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-emerald-950">
-                  Now Playing
-                </span>
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400">
-                  <Clock3 size={14} />
-                  {selectedLecture.duration || `Lecture ${selectedLecture.number}`}
-                </span>
-              </div>
-
-              <h2 className="text-xl font-black tracking-tight">
-                {selectedLecture.title}
-              </h2>
-              <p className="mt-2 text-sm font-semibold text-emerald-400">{selectedLesson.course}</p>
-              <p className="mt-4 text-sm leading-6 text-slate-400">
-                Use the YouTube fullscreen control to watch this lecture in full size.
-              </p>
-
-              <div className="welcome-soft mt-5 rounded-2xl border p-4">
-                <div className="mb-3 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 size={18} className="text-emerald-400" />
-                    <span className="text-sm font-bold">Progress</span>
+                                      <span className={`ml-14 w-max rounded-full px-3 py-1 text-xs font-bold sm:ml-0 ${
+                                        isActive || hasVideo ? 'course-accent-soft' : 'course-soft course-muted'
+                                      }`}>{isActive ? 'Playing' : hasVideo ? 'Ready' : 'Coming soon'}</span>
+                                    </div>
+                                  );
+                                })}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </article>
+                      );
+                    })}
                   </div>
-                  <span className="text-xs font-bold text-slate-500">
-                    {selectedLecture.number}/{String(allLectures.length).padStart(2, '0')}
-                  </span>
-                </div>
-                <div className="welcome-soft-strong h-2 overflow-hidden rounded-full">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: `${((selectedLectureIndex + 1) / allLectures.length) * 100}%`,
-                    }}
-                    transition={{ duration: 0.7 }}
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
-                  />
-                </div>
-              </div>
-            </div>
-          </motion.section>
-        </div>
+                </section>
+              </>
+            )}
 
-        <section className="mt-8 grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="welcome-panel rounded-[2rem] border p-6 shadow-[0_18px_60px_rgba(0,0,0,0.08)]">
-            <div className="flex items-start gap-4">
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-400 text-lg font-black text-emerald-950">
-                CR
-              </div>
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
-                  Instructor Bio
-                </p>
-                <h2 className="mt-2 text-2xl font-black">CodeRizz Engineering Team</h2>
-                <p className="mt-3 text-sm leading-7 text-slate-400">
-                  Practical Java and backend educators focused on helping learners move
-                  from framework basics to production-grade APIs, security, and clean
-                  application design.
-                </p>
-              </div>
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              {[
-                ['Backend', 'Specialization'],
-                ['Hands-on', 'Teaching style'],
-              ].map(([value, label]) => (
-                <div key={label} className="welcome-soft rounded-2xl border p-4">
-                  <p className="font-black text-emerald-400">{value}</p>
-                  <p className="mt-1 text-xs font-bold text-slate-500">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+            {activeSection === 'materials' && (
+              <section className="course-card mt-8 rounded-xl border p-6 shadow-sm sm:p-8">
+                <FileText className="course-accent" size={28} />
+                <h2 className="course-text mt-5 text-2xl font-bold">Course materials</h2>
+                <p className="course-muted mt-2 max-w-2xl text-sm leading-6">Downloadable notes, source code, assignments, and reference guides will appear here as they are added to the course.</p>
+                <div className="course-soft course-muted course-border mt-7 rounded-xl border border-dashed p-8 text-center text-sm">No downloadable materials have been published yet.</div>
+              </section>
+            )}
 
-          <div className="welcome-panel rounded-[2rem] border p-6 shadow-[0_18px_60px_rgba(0,0,0,0.08)]">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
-                  Social Proof
-                </p>
-                <h2 className="mt-2 text-2xl font-black">Learners like the guided flow</h2>
-              </div>
-              <span className="welcome-soft hidden items-center gap-2 rounded-xl border px-3 py-2 text-sm font-black text-emerald-400 sm:inline-flex">
-                <Users size={16} />
-                4.9 rating
-              </span>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {testimonials.map((testimonial) => (
-                <article key={testimonial.name} className="welcome-soft rounded-2xl border p-4">
-                  <div className="mb-4 flex gap-1 text-emerald-400">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star key={index} size={14} fill="currentColor" />
-                    ))}
-                  </div>
-                  <p className="text-sm leading-6 text-slate-400">"{testimonial.quote}"</p>
-                  <p className="mt-4 font-black">{testimonial.name}</p>
-                  <p className="mt-1 text-xs font-bold text-slate-500">{testimonial.role}</p>
-                </article>
-              ))}
-            </div>
+            {activeSection === 'community' && (
+              <section className="course-card mt-8 rounded-xl border p-6 shadow-sm sm:p-8">
+                <MessageCircle className="course-accent" size={28} />
+                <h2 className="course-text mt-5 text-2xl font-bold">Community forums</h2>
+                <p className="course-muted mt-2 max-w-2xl text-sm leading-6">Discuss lessons, share progress, and get support from fellow learners and instructors.</p>
+                <a href="https://t.me/Code_Riz" target="_blank" rel="noreferrer" className="course-accent-bg mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90">
+                  <Users size={17} /> Open learner community
+                </a>
+              </section>
+            )}
           </div>
-        </section>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
