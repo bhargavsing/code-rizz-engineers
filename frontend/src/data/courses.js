@@ -81,7 +81,7 @@ const coursesData = [
     tagline: 'Absolute Beginner to Production-Ready Enterprise Backend Engineer',
     duration: 'Lifetime Validity',
     totalModules: '18 Comprehensive Modules',
-    features: ['Starting from 21 May', 'Complete Spring Boot journey from basics to advanced', '🔥 Key Highlights',
+    features: ['Starting from 15 July', 'Complete Spring Boot journey from basics to advanced', '🔥 Key Highlights',
       '• Ultimate Backend Roadmap: Absolute beginner to production-ready enterprise developer.',
       '• Modern Tech Stack: Deep dive into Spring Boot 3.x, Spring Security 6, OAuth2, and JPA/Hibernate.',
       '• Real-World Architecture: Microservices development using Spring Cloud, Docker, and Kubernetes.',
@@ -149,7 +149,7 @@ const coursesData = [
   {
     id: 'lovable-clone-project',
     name: 'Buy Lovable Project',
-    price: '₹499',
+    price: '₹299',
     isPopular: false,
     tagline: 'Get Complete Production Ready Source Code Architecture',
     duration: 'Instant ZIP File Delivery',
