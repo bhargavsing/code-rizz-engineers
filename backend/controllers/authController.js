@@ -3,9 +3,13 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
 const sendTokenResponse = (user, statusCode, res) => {
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-    expiresIn: '7d',
-  });
+
+  // change this in sendTokenResponse
+  const token = jwt.sign(
+    { id: user._id, role: user.role }, // ← add role here
+    process.env.JWT_SECRET,
+    { expiresIn: '7d' }
+  );
 
   const options = {
     expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),

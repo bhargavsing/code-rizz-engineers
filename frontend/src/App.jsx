@@ -14,11 +14,14 @@ import LoadingScreen from './components/LoadingScreen';
 import OAuthSuccess from './pages/OAuthSuccess';
 import Practice from './pages/Practice';
 import SolvePage from './pages/SolvePage';
-
+import ProfilePage from './pages/ProfilePage.jsx';
 import Navbar from './components/Navbar';
 import AssistantBot from './components/AssistantBot';
-
+import ContestsPage from './pages/ContestsPage.jsx';
+import ContestRoomPage from './pages/ContestRoomPage.jsx';
 import { useState, useEffect } from 'react';
+import LeaderboardPage from './pages/LeaderboardPage.jsx';
+import AdminCreateContest from './pages/AdminCreateContest.jsx';
 
 function AppContent() {
   const location = useLocation();
@@ -40,7 +43,11 @@ function AppContent() {
         <Route path="/auth" element={<Auth />} />
         <Route path="/welcome-video" element={<WelcomeVideo />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
-
+        <Route path="/contests" element={<ContestsPage />} />
+        <Route path="/contests/:id" element={<ContestRoomPage />} />
+        <Route path="/contests/:id/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/admin/create-contest" element={<AdminCreateContest />} />
         {/* Protected Routes */}
         <Route
           path="/dashboard"

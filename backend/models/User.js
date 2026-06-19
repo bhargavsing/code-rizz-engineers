@@ -45,6 +45,7 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+<<<<<<< HEAD
     courseAccess: {
       type: [
         {
@@ -87,6 +88,13 @@ const userSchema = new mongoose.Schema(
       ],
       default: [],
     },
+=======
+    codeforcesHandle: {
+  type: String,
+  default: null,
+  trim: true,
+},
+>>>>>>> origin/varun-changes
   },
   { timestamps: true }
 );
