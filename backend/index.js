@@ -6,20 +6,30 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import session from 'express-session';
 import passport from 'passport';
-import fs from 'fs'; 
-import { GoogleGenAI } from '@google/genai'; // 🤖 1. Imported official Google Gen AI SDK
+import fs from 'fs';
+import { GoogleGenAI } from '@google/genai'; 
+import profileRoutes from './routes/profileRoutes.js';
+// 1. Initialize environment variables immediately after core imports
+dotenv.config();
 
+// Connect configurations & hooks
 import connectDB from './config/db.js';
+import './utils/contestCron.js';
+import './config/passport.js';
+
+// Route Imports
 import authRoutes from './routes/authRoutes.js';
 import paymentRoutes from './routes/payment.js';
 import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
-import './config/passport.js';
-
 import githubRoutes from './routes/github.js';
+import contestRoutes from './routes/contestRoutes.js';
 
-dotenv.config();
+// ⚠️ Crucial Fix: Ensure your errorHandler middleware is imported so it doesn't throw an undefined error
+// Update this path if your errorHandler is located elsewhere!
+import errorHandler from './middleware/errorHandler.js'; 
 
+// 2. Initialize the Express App instance
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -35,27 +45,27 @@ app.enable('trust proxy');
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Middleware (Ensuring body parsers are defined BEFORE the routes)
+// 3. Apply Global Middleware BEFORE defining any routes
 app.use(cors({
   origin: true,
   credentials: true,
 }));
-
 app.use(express.json());
 app.use(cookieParser());
 
 // Session middleware (required for passport)
 app.use(session({
-  secret: process.env.SESSION_SECRET,
+  secret: process.env.SESSION_SECRET || 'fallback_secret',
   resave: false,
   saveUninitialized: false,
 }));
 
 // Passport middleware
+app.use('/api/profile', profileRoutes);
 app.use(passport.initialize());
 app.use(passport.session());
 
-// 🧠 2. YOUR GLOBAL SYSTEM KNOWLEDGE BASE CONTEXT
+// 🧠 SYSTEM KNOWLEDGE BASE CONTEXT FOR GEMINI
 const SYSTEM_KNOWLEDGE_BASE = `
 You are the elite AI platform assistant ("RizzAI") for our premium backend engineering academy.
 Your job is to answer questions about the courses, the instructor, and general career advice based strictly on the context below.
@@ -78,9 +88,10 @@ BEHAVIORAL DIRECTIVES:
 - Never invent details or add fake lectures that are not specified in the track details above.
 `;
 
-// API Routes
+// 4. API Endpoints and Custom Routes
+app.use('/api/contests', contestRoutes);
 
-// 🚀 3. MOUNTED INTERACTIVE AI WIDGET CHAT ROUTE USING GEMINI WITH 300 WORD CONSTRAINT
+// 🚀 MOUNTED INTERACTIVE AI WIDGET CHAT ROUTE USING GEMINI WITH 300 WORD CONSTRAINT
 app.post('/api/chat', async (req, res) => {
   try {
     const { message, chatHistory } = req.body;
@@ -102,15 +113,14 @@ app.post('/api/chat', async (req, res) => {
       model: 'gemini-2.5-flash',
       contents: contents,
       config: {
-        // Appending explicit brevity directives dynamically to your primary instructions
         systemInstruction: SYSTEM_KNOWLEDGE_BASE + `
         \nSTRICT LENGTH CONSTRAINT:
         - Provide highly precise, compact, and dense answers.
         - Your total output MUST NOT exceed 300 words under any circumstance.
         - Cut out unnecessary conversational filler. Get straight to the facts.`,
-        
-        temperature: 0.2, // Lowered to optimize precision and exactness
-        maxOutputTokens: 400 // Hard token ceiling setting limits output to roughly 280-300 words max
+
+        temperature: 0.2, 
+        maxOutputTokens: 400 
       }
     });
 
@@ -122,7 +132,7 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
-// Mount your new routes onto your base API path
+// Mount other application routes
 app.use('/api', githubRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
@@ -137,33 +147,31 @@ app.post('/api/theme', (req, res) => {
 if (process.env.NODE_ENV === 'production') {
   const pathOne = path.resolve(__dirname, '../frontend/dist');
   const pathTwo = path.resolve(__dirname, '../../frontend/dist');
-  
-  // Choose the path that contains index.html dynamically
+
   const finalStaticPath = fs.existsSync(path.join(pathOne, 'index.html')) ? pathOne : pathTwo;
 
   console.log(`✨ Express serving production assets from: ${finalStaticPath}`);
 
-  // Serve static assets from the verified build directory
   app.use(express.static(finalStaticPath));
 
-  // Fallback handler for client-side single page application routing
   app.get('*', (req, res) => {
     res.sendFile(path.join(finalStaticPath, 'index.html'));
   });
 } else {
-  // Development Mode Fallback
   console.log('🛠️ Running server in DEVELOPMENT mode.');
-  
+
   app.get('/', (req, res) => {
     res.send('API running successfully in Development mode. Run Vite dev server for the frontend!');
   });
 }
 
-// Start Server
+// 5. Global Error Handling Middleware (Must be attached AFTER all routes)
+app.use(errorHandler);
+
+// 6. Start Server Function
 const startServer = async () => {
   try {
     await connectDB();
-
     console.log('✅ Database connected successfully');
 
     app.listen(PORT, '0.0.0.0', () => {

@@ -8,14 +8,16 @@ const navItems = [
   { name: 'Home', path: '/' },
   { name: 'Dashboard', path: '/dashboard' },
   { name: 'Courses', path: '/courses' },
-  { name: 'Practice', path: '/practice' }
+  { name: 'Practice', path: '/practice' },
+  { name: 'Contests', path: '/contests' }, // ← add this
+
 ];
 
 function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation(); 
-  
+  const location = useLocation();
+
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
       const theme = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -56,11 +58,11 @@ function Navbar() {
 
   // Translucent background configurations to support clean overlay visibility blending
   const navBgColor = isDark ? 'rgba(5, 12, 8, 0.45)' : 'rgba(255, 241, 242, 0.45)';
-  const navTextColor = isDark ? '#ffffff' : '#0f172a'; 
+  const navTextColor = isDark ? '#ffffff' : '#0f172a';
   const navSubTextColor = isDark ? 'rgba(255, 255, 255, 0.7)' : '#475569';
   const logoBgColor = isDark ? 'rgba(20, 30, 24, 0.4)' : 'rgba(255, 255, 255, 0.6)';
   const navBorderColor = isDark ? 'rgba(210, 205, 208, 0.05)' : '#ffe4e6';
-  const dynamicAccent = isDark ? '#10b981' : '#db2777'; 
+  const dynamicAccent = isDark ? '#10b981' : '#db2777';
 
   const UserAvatar = () => (
     user?.avatar ? (
@@ -96,15 +98,15 @@ function Navbar() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
         className="fixed inset-x-0 top-0 z-50 w-full backdrop-blur-md transition-all duration-300"
-        style={{ 
+        style={{
           backgroundColor: navBgColor,
-          boxShadow: 'none',                  
-          outline: '1px solid transparent',   
-          border: 'none'                      
+          boxShadow: 'none',
+          outline: '1px solid transparent',
+          border: 'none'
         }}
       >
         <div className="mx-auto flex max-w-[100rem] items-center justify-between px-4 py-4 sm:px-8 lg:px-12">
-          
+
           {/* Brand/Logo Section */}
           <Link
             to="/"
@@ -132,8 +134,8 @@ function Navbar() {
                   key={item.name}
                   to={item.path}
                   className="text-sm font-bold transition-all px-4 py-2 rounded-lg relative"
-                  style={{ 
-                    color: isActive ? dynamicAccent : navSubTextColor 
+                  style={{
+                    color: isActive ? dynamicAccent : navSubTextColor
                   }}
                   onMouseEnter={(e) => {
                     if (!isActive) e.target.style.color = navTextColor;
@@ -144,7 +146,7 @@ function Navbar() {
                 >
                   {item.name}
                   {isActive && (
-                    <motion.div 
+                    <motion.div
                       layoutId="activeNavIndicator"
                       className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full"
                       style={{ backgroundColor: dynamicAccent }}
@@ -153,11 +155,22 @@ function Navbar() {
                 </Link>
               );
             })}
+
+            {/* Admin only link — add AFTER the map */}
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin/create-contest"
+                className="text-sm font-bold px-4 py-2 rounded-lg"
+                style={{ color: dynamicAccent }}
+              >
+                + Create Contest
+              </Link>
+            )}
           </nav>
 
           {/* Action Blocks */}
           <div className="flex items-center gap-3 flex-shrink-0">
-            
+
             {/* Theme Toggle Button */}
             <button
               type="button"
@@ -176,12 +189,15 @@ function Navbar() {
             {/* Auth Conditional Checks */}
             {user ? (
               <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/profile"
+                  className="hidden sm:flex items-center gap-2 hover:opacity-80 transition"
+                >
                   <UserAvatar />
                   <span className="text-sm font-bold transition-colors" style={{ color: navTextColor }}>
                     {user.name}
                   </span>
-                </div>
+                </Link>
 
                 <button
                   type="button"
@@ -230,9 +246,8 @@ function Navbar() {
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: mobileMenuOpen ? 1 : 0, y: mobileMenuOpen ? 0 : -8 }}
         transition={{ duration: 0.2 }}
-        className={`fixed inset-x-0 top-[73px] z-40 md:hidden overflow-hidden shadow-xl ${
-          mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
+        className={`fixed inset-x-0 top-[73px] z-40 md:hidden overflow-hidden shadow-xl ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
         style={{
           backgroundColor: isDark ? 'rgba(5, 12, 8, 0.95)' : 'rgba(255, 241, 242, 0.95)',
           borderBottom: `1px solid ${navBorderColor}`,
@@ -241,15 +256,22 @@ function Navbar() {
       >
         <div className="flex flex-col gap-3 px-4 py-6 max-w-md mx-auto">
           {user && (
-            <div 
-              className="flex items-center gap-3 px-4 py-3 rounded-xl border shadow-sm"
+            <Link
+              to="/profile"
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl border shadow-sm hover:opacity-80 transition"
               style={{ backgroundColor: logoBgColor, borderColor: navBorderColor }}
             >
               <UserAvatar />
-              <span className="text-sm font-bold" style={{ color: navTextColor }}>
-                {user.name}
-              </span>
-            </div>
+              <div>
+                <span className="text-sm font-bold block" style={{ color: navTextColor }}>
+                  {user.name}
+                </span>
+                <span className="text-xs" style={{ color: navSubTextColor }}>
+                  View Profile →
+                </span>
+              </div>
+            </Link>
           )}
 
           {navItems.map(item => {
@@ -271,6 +293,22 @@ function Navbar() {
               </Link>
             );
           })}
+
+          {/* Admin link — OUTSIDE the map, AFTER it */}
+          {user?.role === 'admin' && (
+            <Link
+              to="/admin/create-contest"
+              onClick={closeMobileMenu}
+              className="text-sm font-bold transition px-4 py-3 rounded-xl border shadow-sm flex items-center justify-between"
+              style={{
+                color: dynamicAccent,
+                backgroundColor: logoBgColor,
+                borderColor: dynamicAccent,
+              }}
+            >
+              <span>+ Create Contest</span>
+            </Link>
+          )}
 
           {user ? (
             <button

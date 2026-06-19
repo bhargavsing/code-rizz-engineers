@@ -44,6 +44,11 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    codeforcesHandle: {
+  type: String,
+  default: null,
+  trim: true,
+},
   },
   { timestamps: true }
 );
