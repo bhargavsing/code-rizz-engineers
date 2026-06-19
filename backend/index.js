@@ -24,6 +24,11 @@ import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
 import githubRoutes from './routes/github.js';
 import contestRoutes from './routes/contestRoutes.js';
+import courseProgressRoutes from './routes/courseProgressRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import executeRoutes from './routes/executeRoutes.js';
+import problemRoutes from './routes/problemRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
 
 // ⚠️ Crucial Fix: Ensure your errorHandler middleware is imported so it doesn't throw an undefined error
 // Update this path if your errorHandler is located elsewhere!
