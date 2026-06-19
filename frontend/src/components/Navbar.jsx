@@ -8,6 +8,7 @@ const navItems = [
   { name: 'Home', path: '/' },
   { name: 'Dashboard', path: '/dashboard' },
   { name: 'Courses', path: '/courses' },
+  { name: 'Free', path: '/welcome-video' },
   { name: 'Practice', path: '/practice' },
   { name: 'Contests', path: '/contests' }, // ← add this
 

@@ -184,7 +184,7 @@ function WelcomeVideo() {
   };
 
   return (
-    <div className="course-workspace min-h-screen pt-24 font-sans" style={courseTheme}>
+    <div className="course-workspace min-h-screen overflow-x-hidden pt-20 font-sans sm:pt-24" style={courseTheme}>
       <style>{`
         html.welcome-video-active[data-theme='dark']::before { display: none; }
         .course-workspace { background: var(--course-page); color: var(--course-text); }
@@ -198,10 +198,12 @@ function WelcomeVideo() {
         .course-workspace .course-accent { color: var(--course-accent); }
         .course-workspace .course-accent-bg { background: var(--course-accent-strong); color: white; }
         .course-workspace .course-accent-soft { background: var(--course-accent-soft); color: var(--course-accent); }
+        .course-workspace * { min-width: 0; }
+        .course-tabs::-webkit-scrollbar { display: none; }
       `}</style>
 
       {!selectedCourse ? (
-        <main className="mx-auto min-h-[calc(100vh-6rem)] max-w-7xl px-4 py-8 sm:px-7 lg:px-10 lg:py-12">
+        <main className="mx-auto min-h-[calc(100vh-5rem)] max-w-7xl px-4 py-6 sm:min-h-[calc(100vh-6rem)] sm:px-7 sm:py-8 lg:px-10 lg:py-12">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -210,11 +212,11 @@ function WelcomeVideo() {
             <ArrowLeft size={16} /> Home
           </button>
 
-          <section className="course-hero rounded-xl p-6 text-white shadow-xl sm:p-8">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
+          <section className="course-hero rounded-xl p-5 text-white shadow-xl sm:p-8">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white/80 sm:tracking-[0.16em]">
               <Award size={14} /> Free learning library
             </span>
-            <h1 className="mt-5 max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="mt-5 max-w-3xl text-2xl font-bold tracking-tight sm:text-4xl">
               Choose a free course to start learning
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
@@ -225,8 +227,8 @@ function WelcomeVideo() {
           <section className="mt-8">
             <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
-                <p className="course-accent text-xs font-bold uppercase tracking-[0.16em]">Available courses</p>
-                <h2 className="course-text mt-2 text-2xl font-bold">Free courses</h2>
+                <p className="course-accent text-xs font-bold uppercase tracking-wide sm:tracking-[0.16em]">Available courses</p>
+                <h2 className="course-text mt-2 text-xl font-bold sm:text-2xl">Free courses</h2>
               </div>
               <p className="course-muted text-sm">{freeCourses.length} course available</p>
             </div>
@@ -238,7 +240,7 @@ function WelcomeVideo() {
                 const videoCount = courseItem.lectures.filter((lecture) => lecture.videoId).length;
 
                 return (
-                  <article key={courseItem.id} className="course-card rounded-xl border p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                  <article key={courseItem.id} className="course-card rounded-xl border p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-5">
                     <div className="flex items-start justify-between gap-4">
                       <span className="course-accent-soft grid h-12 w-12 shrink-0 place-items-center rounded-xl">
                         <BookOpen size={22} />
@@ -282,8 +284,8 @@ function WelcomeVideo() {
           </section>
         </main>
       ) : (
-      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-[100rem] lg:grid-cols-[260px_1fr]">
-        <aside className="course-sidebar border-b px-4 py-5 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-[100rem] sm:min-h-[calc(100vh-6rem)] lg:grid-cols-[260px_1fr]">
+        <aside className="course-sidebar border-b px-4 py-4 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
           <button
             type="button"
             onClick={() => {
@@ -292,7 +294,7 @@ function WelcomeVideo() {
               setOpenModule(0);
               setActiveSection('overview');
             }}
-            className="course-muted mb-6 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
+            className="course-muted mb-4 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70 lg:mb-6"
           >
             <ArrowLeft size={16} /> Free courses
           </button>
@@ -302,13 +304,13 @@ function WelcomeVideo() {
             <p className="course-text mt-3 line-clamp-2 text-base font-bold leading-6">{selectedCourse.title}</p>
           </div>
 
-          <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Course navigation">
+          <nav className="course-tabs -mx-1 flex gap-2 overflow-x-auto px-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0" aria-label="Course navigation">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveSection(id)}
-                className={`flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
+                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition sm:gap-3 sm:px-4 sm:py-3 lg:w-full ${
                   activeSection === id
                     ? 'course-accent-bg shadow-lg'
                     : 'course-muted hover:opacity-70'
@@ -333,28 +335,28 @@ function WelcomeVideo() {
           </div>
         </aside>
 
-        <main className="min-w-0 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
+        <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-10 lg:py-10">
           <div className="mx-auto max-w-6xl">
-            <header className="course-hero rounded-xl p-6 text-white shadow-xl sm:p-8">
-              <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+            <header className="course-hero rounded-xl p-5 text-white shadow-xl sm:p-8">
+              <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                 <div className="max-w-3xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
+                  <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white/80 sm:tracking-[0.16em]">
                     <Award size={14} /> Free course
                   </span>
-                  <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{selectedCourse.title}</h1>
+                  <h1 className="mt-5 text-2xl font-bold tracking-tight sm:text-4xl">{selectedCourse.title}</h1>
                   <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{selectedCourse.description}</p>
                 </div>
                 <button
                   type="button"
                   onClick={resumeLearning}
-                  className="course-accent-bg inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-lg transition hover:opacity-90"
+                  className="course-accent-bg inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-lg transition hover:opacity-90 sm:w-auto"
                 >
                   <Play size={17} fill="currentColor" />
                   Resume learning
                 </button>
               </div>
 
-              <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
+              <div className="mt-7 grid gap-4 border-t border-white/10 pt-5 sm:mt-8 sm:grid-cols-3 sm:pt-6">
                 <div><p className="text-xs text-slate-400">Progress</p><p className="mt-1 font-bold">{courseProgressPercentage}% complete</p></div>
                 <div><p className="text-xs text-slate-400">Curriculum</p><p className="mt-1 font-bold">{modules.length} modules · {allLectures.length} lessons</p></div>
                 <div><p className="text-xs text-white/60">Access</p><p className="mt-1 font-bold">Free</p></div>
@@ -363,7 +365,7 @@ function WelcomeVideo() {
 
             {activeSection === 'overview' && (
               <>
-                <section className="course-card mt-6 flex flex-col justify-between gap-5 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center">
+                <section className="course-card mt-6 flex flex-col justify-between gap-4 rounded-xl border p-4 shadow-sm sm:flex-row sm:items-center sm:p-5">
                   <div className="flex items-start gap-4">
                     <span className="course-accent-soft grid h-11 w-11 shrink-0 place-items-center rounded-xl">
                       <BookOpen size={20} />
@@ -400,8 +402,8 @@ function WelcomeVideo() {
                 <section className="mt-8">
                   <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                     <div>
-                      <p className="course-accent text-xs font-bold uppercase tracking-[0.16em]">Course curriculum</p>
-                      <h2 className="course-text mt-2 text-2xl font-bold">Continue your learning path</h2>
+                      <p className="course-accent text-xs font-bold uppercase tracking-wide sm:tracking-[0.16em]">Course curriculum</p>
+                      <h2 className="course-text mt-2 text-xl font-bold sm:text-2xl">Continue your learning path</h2>
                     </div>
                     <p className="course-muted text-sm">Open a module and choose a lecture to play it above.</p>
                   </div>
@@ -417,18 +419,18 @@ function WelcomeVideo() {
                           <button
                             type="button"
                             onClick={() => setOpenModule(isExpanded ? null : moduleIndex)}
-                            className="w-full p-5 text-left sm:p-6"
+                            className="w-full p-4 text-left sm:p-6"
                             aria-expanded={isExpanded}
                           >
-                            <div className="flex items-start justify-between gap-5">
+                            <div className="flex items-start justify-between gap-3 sm:gap-5">
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-start gap-3">
                                   <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold ${
                                     isActiveModule ? 'course-accent-bg' : 'course-soft course-muted'
                                   }`}>
                                     {String(moduleIndex + 1).padStart(2, '0')}
                                   </span>
-                                  <div>
+                                  <div className="min-w-0">
                                     <h3 className="course-text font-bold">{module.title}</h3>
                                     <p className="course-muted mt-1 text-xs">{module.subtitle}</p>
                                   </div>
@@ -459,7 +461,7 @@ function WelcomeVideo() {
                                   return (
                                     <div
                                       key={`${module.title}-${lecture.number}`}
-                                      className={`course-border flex flex-col gap-4 border-b px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
+                                      className={`course-border flex flex-col gap-3 border-b px-4 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 ${
                                         isActive ? 'course-accent-soft' : ''
                                       }`}
                                     >
@@ -475,7 +477,7 @@ function WelcomeVideo() {
                                           {isActive ? <Play size={16} fill="currentColor" /> : lecture.number}
                                         </span>
                                         <span className="min-w-0">
-                                          <span className="course-text block truncate text-sm font-semibold">{lecture.title}</span>
+                                          <span className="course-text block text-sm font-semibold leading-5 sm:truncate">{lecture.title}</span>
                                           <span className="course-muted mt-1 flex items-center gap-1.5 text-xs"><Clock size={12} /> {hasVideo ? lecture.duration || 'Video lesson' : 'Coming soon'}</span>
                                         </span>
                                       </button>

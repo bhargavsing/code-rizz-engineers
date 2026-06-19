@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'; 
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen, PlayCircle } from 'lucide-react';
 import coursesData from '../data/courses';
 
 function Courses() {
@@ -210,6 +210,45 @@ function Courses() {
               </motion.div>
             ))}
           </div>
+
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: coursesData.length * 0.1 }}
+            className="rounded-[32px] border p-8 shadow-md backdrop-blur-sm"
+            style={{
+              borderColor: borderPalette,
+              backgroundColor: cardBg,
+              boxShadow: 'rgba(0, 0, 0, 0.02) 0px 4px 12px',
+            }}
+          >
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-3xl">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider"
+                  style={{ backgroundColor: accentBadgeBg, borderColor: borderPalette, color: accentColor }}
+                >
+                  <BookOpen size={14} /> Free learning
+                </span>
+                <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl" style={{ color: textPrimary }}>
+                  Start with free Spring Boot lessons
+                </h2>
+                <p className="mt-3 text-base font-medium leading-relaxed" style={{ color: textSecondary }}>
+                  Watch the free course library before choosing a premium track.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate('/welcome-video')}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-xs font-black uppercase tracking-widest text-white shadow-md transition-all hover:opacity-90 active:scale-95 sm:w-auto"
+                style={{ backgroundColor: accentColor, border: 'none' }}
+              >
+                <PlayCircle size={16} />
+                Open Free Section
+              </button>
+            </div>
+          </motion.section>
         </div>
       </div>
     </>

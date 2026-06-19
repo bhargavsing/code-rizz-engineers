@@ -9,8 +9,15 @@ const router = express.Router();
 const configuredClientURL = process.env.CLIENT_URL || process.env.FRONTEND_URL;
 const isProduction = process.env.NODE_ENV === 'production';
 
+const isLocalClientURL = (value) => (
+  /^http:\/\/localhost:\d+$/.test(value)
+  || /^http:\/\/127\.0\.0\.1:\d+$/.test(value)
+);
+
 const isAllowedClientURL = (value, requestOrigin) => {
   if (!value) return false;
+
+  if (isLocalClientURL(value)) return true;
 
   if (isProduction) {
     return value === requestOrigin
@@ -20,8 +27,7 @@ const isAllowedClientURL = (value, requestOrigin) => {
       );
   }
 
-  return /^http:\/\/localhost:\d+$/.test(value)
-    || /^http:\/\/127\.0\.0\.1:\d+$/.test(value)
+  return isLocalClientURL(value)
     || value === requestOrigin
     || value === process.env.CLIENT_URL
     || value === process.env.FRONTEND_URL;
