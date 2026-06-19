@@ -102,7 +102,7 @@ const coursesData = [
       '• Flexible Learning: 24/7 lifetime/validity access on both mobile and desktop screens.'
     ],
     buttonText: 'Pay Now',
-    link: 'https://rzp.io/rzp/SpringBootCourse_0to100',
+    link: 'https://rzp.io/rzp/SpringBootCourse0to100',
     syllabus: [
       {
         title: "Module 1: Spring Framework Foundation",
@@ -175,7 +175,7 @@ const coursesData = [
       '• Upgrade Path: Community forum access for tracking visual iterations and engine patches.',
       '• Lifetime File Access: Unlimited lifetime access to the zip codebase package with future build fixes.'],
     buttonText: 'Pay Now',
-    link: 'https://rzp.io/rzp/SpringBootCourse_0to100',
+    link: 'https://rzp.io/rzp/lovableCode',
     syllabus: [
       {
         title: "Section 1: Frontend Engine Structure",
