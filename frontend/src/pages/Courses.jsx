@@ -1,4 +1,4 @@
-﻿import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom'; 
 import { ArrowLeft } from 'lucide-react';
@@ -177,7 +177,7 @@ function Courses() {
                           style={{ color: textSecondary }}
                           className="leading-relaxed"
                         >
-                          {feature.startsWith('ðŸ”¥') || feature.startsWith('ðŸ“š') || feature.startsWith('ðŸ’»') ? (
+                          {feature.startsWith('🔥') || feature.startsWith('📚') || feature.startsWith('💻') ? (
                             <span 
                               className="font-black block mt-4 mb-1.5 tracking-wide text-[11px] uppercase transition-colors duration-300"
                               style={{ color: accentColor }}

@@ -1,17 +1,15 @@
-﻿import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom'; 
 import {
-  ArrowLeft, Award, CalendarClock, CheckCircle2, ChevronDown, Clock,
-  ExternalLink, FileText, LayoutDashboard, Lock, MessageCircle, Play, Users
+  ArrowLeft, BookOpen, Layers, Clock, ShieldCheck,
+  CheckCircle2, Play, ChevronDown, MonitorPlay
 } from 'lucide-react';
 import coursesData from '../data/courses'; 
 import LoadingScreen from './LoadingScreen';
-import { recordCourseView } from '../services/activityService';
 
 function CourseDetail() {
-  const extensionPaymentUrl = 'https://rzp.io/rzp/vbT9GuB';
   const { courseId } = useParams();
   const navigate = useNavigate();
   const course = coursesData.find(c => c.id === courseId);
@@ -21,14 +19,9 @@ function CourseDetail() {
   const [accessLoading, setAccessLoading] = useState(true);
   const [accessError, setAccessError] = useState('');
   const [paymentId, setPaymentId] = useState('');
-  const [extensionPaymentId, setExtensionPaymentId] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
-  const [extensionMessage, setExtensionMessage] = useState('');
   const [verifying, setVerifying] = useState(false);
-  const [extending, setExtending] = useState(false);
-  const [validUntil, setValidUntil] = useState(null);
   const [completedLessons, setCompletedLessons] = useState([]);
-  const [activeSection, setActiveSection] = useState('overview');
 
   const API_AUTH_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5000/api/auth'
@@ -55,15 +48,12 @@ function CourseDetail() {
         const response = await axios.get(`${API_AUTH_URL}/purchases/${courseId}`);
         if (response.data.success) {
           setHasAccess(response.data.hasAccess);
-          setValidUntil(response.data.validUntil || null);
         } else {
           setHasAccess(false);
-          setValidUntil(null);
           setAccessError(response.data.message || 'Unable to verify course access');
         }
       } catch (err) {
         setHasAccess(false);
-        setValidUntil(null);
         setAccessError(err.response?.data?.message || 'Access denied. Please purchase the course to continue.');
       } finally {
         setAccessLoading(false);
@@ -107,29 +97,6 @@ function CourseDetail() {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.add('course-detail-active');
-    return () => document.documentElement.classList.remove('course-detail-active');
-  }, []);
-
-  useEffect(() => {
-    if (accessLoading || hasAccess) return undefined;
-
-    document.documentElement.setAttribute('data-navbar-theme', 'light');
-
-    return () => {
-      if (document.documentElement.getAttribute('data-navbar-theme') === 'light') {
-        document.documentElement.removeAttribute('data-navbar-theme');
-      }
-    };
-  }, [accessLoading, hasAccess]);
-
-  useEffect(() => {
-    if (hasAccess && courseId && activeSection === 'overview') {
-      recordCourseView(courseId, openModule).catch(() => {});
-    }
-  }, [activeSection, courseId, hasAccess, openModule]);
 
   if (!course) {
     return (
@@ -219,7 +186,6 @@ function CourseDetail() {
                       );
                       if (response.data.success) {
                         setHasAccess(true);
-                        setValidUntil(response.data.validUntil || null);
                         setVerifyMessage('Purchase verified successfully. You now have access.');
                       } else {
                         setVerifyMessage(response.data.message || 'Unable to verify payment.');
@@ -232,7 +198,7 @@ function CourseDetail() {
                   }}
                   className="inline-flex justify-center rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
                 >
-                  {verifying ? 'Verifyingâ€¦' : 'Verify purchase'}
+                  {verifying ? 'Verifying…' : 'Verify purchase'}
                 </button>
               </div>
               {verifyMessage && <p className="mt-3 text-sm text-slate-600">{verifyMessage}</p>}
@@ -280,376 +246,245 @@ function CourseDetail() {
   const courseProgressPercentage = totalLessons
     ? Math.round((completedLessons.length / totalLessons) * 100)
     : 0;
-  const lessons = course.syllabus?.flatMap((module, moduleIndex) =>
-    (module.lectures || []).map((lecture, lessonIndex) => ({
-      ...lecture,
-      moduleIndex,
-      lessonIndex,
-      lessonId: `${moduleIndex}-${lessonIndex}`,
-    }))
-  ) || [];
-  const currentLesson = lessons.find((lesson) => !completedLessons.includes(lesson.lessonId));
 
-  const resumeLearning = () => {
-    setActiveSection('overview');
-    if (!currentLesson) {
-      setOpenModule(0);
-      return;
-    }
-    setOpenModule(currentLesson.moduleIndex);
-    setTimeout(() => {
-      document.getElementById(`lesson-${currentLesson.lessonId}`)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }, 150);
+  // Re-mappable system configurations bound automatically onto reactive local CSS attributes
+  const themeStyles = isDarkMode ? {
+    '--page-bg': '#050a07',         // Pure deep blackish jade void
+    '--card-bg': '#0b140f',         // Slightly elevated dark green-tinted card surface
+    '--card-hover': '#112219',      // Elevated active item hover layer
+    '--border-color': '#162e22',    // Tactical dark green borders
+    '--text-primary': '#f2fcf7',    // Crisp minty-white text
+    '--text-secondary': '#7fa392',  // Soft muted sage text
+    '--accent-color': '#10b981',    // Vibrant emerald/matrix green accent
+    '--accent-bg': 'rgba(16, 185, 129, 0.1)',
+    '--row-hover': 'rgba(16, 185, 129, 0.04)',
+    '--glow-color': 'rgba(16, 185, 129, 0.07)'
+  } : {
+    '--page-bg': '#fff1f2',         // Warm pinkish rose layout background view
+    '--card-bg': '#ffffff',         // Clean white sheet card layer
+    '--card-hover': '#fff1f2',      
+    '--border-color': '#ffe4e6',    
+    '--text-primary': '#0f172a',    
+    '--text-secondary': '#475569',  
+    '--accent-color': '#db2777',    // Deep pink accent for light mode canvas
+    '--accent-bg': '#fce7f3',       
+    '--row-hover': 'rgba(219, 39, 119, 0.04)',
+    '--glow-color': 'rgba(244, 63, 94, 0.08)'
   };
-
-  const formatValidityDate = (value) => {
-    if (!value) return '6 Months';
-
-    return new Intl.DateTimeFormat('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(value));
-  };
-
-  const handleExtendValidity = async () => {
-    if (!extensionPaymentId) {
-      setExtensionMessage('Please enter your Razorpay payment ID first.');
-      return;
-    }
-
-    setExtending(true);
-    setExtensionMessage('');
-
-    try {
-      const response = await axios.post(
-        `${API_PAYMENT_URL}/extend-validity`,
-        { courseId, paymentId: extensionPaymentId },
-        { withCredentials: true },
-      );
-
-      if (response.data.success) {
-        setValidUntil(response.data.validUntil || null);
-        setExtensionPaymentId('');
-        setExtensionMessage(response.data.message || 'Course validity extended by 6 months.');
-      } else {
-        setExtensionMessage(response.data.message || 'Unable to extend validity.');
-      }
-    } catch (error) {
-      setExtensionMessage(error.response?.data?.message || 'Unable to extend validity.');
-    } finally {
-      setExtending(false);
-    }
-  };
-
-  const navItems = [
-    { id: 'overview', label: 'Course overview', icon: LayoutDashboard },
-    { id: 'materials', label: 'Materials', icon: FileText },
-    { id: 'community', label: 'Community forums', icon: Users },
-  ];
-  const courseTheme = isDarkMode
-    ? {
-        '--course-page': '#050d0a',
-        '--course-sidebar': '#0b1a14',
-        '--course-hero-start': '#0b1a14',
-        '--course-hero-end': '#123d2c',
-        '--course-surface': '#0f2119',
-        '--course-soft': '#142b20',
-        '--course-border': '#1b4332',
-        '--course-text': '#e0f2f1',
-        '--course-muted': '#88a096',
-        '--course-accent': '#34d399',
-        '--course-accent-strong': '#10b981',
-        '--course-accent-soft': 'rgba(52, 211, 153, 0.12)',
-      }
-    : {
-        '--course-page': '#fff1f2',
-        '--course-sidebar': '#ffffff',
-        '--course-hero-start': '#831843',
-        '--course-hero-end': '#be185d',
-        '--course-surface': '#ffffff',
-        '--course-soft': '#fff1f2',
-        '--course-border': '#ffe4e6',
-        '--course-text': '#0f172a',
-        '--course-muted': '#64748b',
-        '--course-accent': '#db2777',
-        '--course-accent-strong': '#be185d',
-        '--course-accent-soft': '#fce7f3',
-      };
 
   return (
-    <div
-      className="course-workspace min-h-screen pt-24 font-sans"
-      style={courseTheme}
+    <div 
+      className="min-h-screen pt-28 pb-24 transition-colors duration-300 font-sans"
+      style={{ backgroundColor: 'var(--page-bg)', color: 'var(--text-primary)', ...themeStyles }}
     >
-      <style>{`
-        html.course-detail-active[data-theme='dark']::before { display: none; }
-        .course-workspace { background: var(--course-page); color: var(--course-text); }
-        .course-workspace .course-sidebar { background: var(--course-sidebar); border-color: var(--course-border); }
-        .course-workspace .course-hero { background: linear-gradient(135deg, var(--course-hero-start), var(--course-hero-end)); }
-        .course-workspace .course-card { background: var(--course-surface); border-color: var(--course-border); color: var(--course-text); }
-        .course-workspace .course-soft { background: var(--course-soft); }
-        .course-workspace .course-border { border-color: var(--course-border); }
-        .course-workspace .course-text { color: var(--course-text); }
-        .course-workspace .course-muted { color: var(--course-muted); }
-        .course-workspace .course-accent { color: var(--course-accent); }
-        .course-workspace .course-accent-bg { background: var(--course-accent-strong); color: white; }
-        .course-workspace .course-accent-soft { background: var(--course-accent-soft); color: var(--course-accent); }
-      `}</style>
-      <div className="mx-auto grid min-h-[calc(100vh-6rem)] max-w-[100rem] lg:grid-cols-[260px_1fr]">
-        <aside className="course-sidebar border-b px-4 py-5 lg:sticky lg:top-24 lg:h-[calc(100vh-6rem)] lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
-          <button
-            onClick={() => navigate('/courses')}
-            className="course-muted mb-6 flex items-center gap-2 text-sm font-semibold transition hover:opacity-70"
-          >
-            <ArrowLeft size={16} /> All courses
-          </button>
+      <main className="relative min-h-screen">
+        
+        {/* Background Ambient Aura Glow */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0" aria-hidden="true">
+          <div 
+            className="absolute top-[-15%] right-[-5%] w-[900px] h-[900px] rounded-full blur-[160px] transition-colors duration-500" 
+            style={{ backgroundColor: 'var(--glow-color)' }}
+          />
+        </div>
 
-          <div className="mb-7 hidden lg:block">
-            <p className="course-accent text-xs font-bold uppercase tracking-[0.18em]">Learning workspace</p>
-            <p className="course-text mt-3 line-clamp-2 text-base font-bold leading-6">{course.name}</p>
-          </div>
-
-          <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Course navigation">
-            {navItems.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setActiveSection(id)}
-                className={`flex min-w-max items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
-                  activeSection === id
-                    ? 'course-accent-bg shadow-lg'
-                    : 'course-muted hover:opacity-70'
-                }`}
-              >
-                <Icon size={17} /> {label}
-              </button>
-            ))}
+        {/* Ultra-Wide Frame Container */}
+        <div className="relative mx-auto max-w-[100rem] px-4 sm:px-8 lg:px-12 pt-8 space-y-12 z-10">
+          
+          {/* Top Bar Utilities */}
+          <nav className="flex justify-between items-center" aria-label="Interface Navigation">
+            <button
+              onClick={() => navigate('/courses')}
+              style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+              className="group flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold border shadow-sm transition-all duration-200 hover:opacity-90"
+            >
+              <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" style={{ color: 'var(--accent-color)' }} /> 
+              <span style={{ color: 'var(--text-primary)' }}>Back to Pathways</span>
+            </button>
           </nav>
 
-          <div className="course-card mt-8 hidden rounded-xl border p-4 lg:block">
-            <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="course-muted">Course progress</span>
-              <span className="course-accent">{courseProgressPercentage}%</span>
-            </div>
-            <div className="course-soft mt-3 h-1.5 overflow-hidden rounded-full">
-              <div className="course-accent-bg h-full rounded-full" style={{ width: `${courseProgressPercentage}%` }} />
-            </div>
-            <p className="course-muted mt-3 text-xs leading-5">
-              {completedLessons.length} of {totalLessons} lessons completed
+          {/* Heading Blocks */}
+          <header className="space-y-6">
+            <span 
+              style={{ backgroundColor: 'var(--accent-bg)', borderColor: 'var(--border-color)', color: 'var(--accent-color)' }}
+              className="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider"
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--accent-color)' }} />
+              Verified Learning Syllabus
+            </span>
+            <h1 className="text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl leading-none" style={{ color: 'var(--text-primary)' }}>
+              {course.name}
+            </h1>
+            <p className="text-lg sm:text-xl max-w-5xl font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              {course.tagline}
             </p>
-          </div>
-        </aside>
+          </header>
 
-        <main className="min-w-0 px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
-          <div className="mx-auto max-w-6xl">
-            <header className="course-hero rounded-xl p-6 text-white shadow-xl sm:p-8">
-              <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-                <div className="max-w-3xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white/80">
-                    <Award size={14} /> Enrolled course
-                  </span>
-                  <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{course.name}</h1>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{course.tagline}</p>
-                </div>
-                <button
-                  onClick={resumeLearning}
-                  className="course-accent-bg inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-lg transition hover:opacity-90"
-                >
-                  <Play size={17} fill="currentColor" />
-                  {courseProgressPercentage === 100 ? 'Review course' : 'Resume learning'}
-                </button>
+          {/* Core Analytics Cards */}
+          <section aria-label="Course Metadata Overview" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border flex items-center gap-5 shadow-sm">
+              <div style={{ backgroundColor: 'var(--page-bg)', borderColor: 'var(--border-color)', color: 'var(--accent-color)' }} className="p-4 rounded-xl border">
+                <Clock size={24} />
               </div>
-
-              <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-4">
-                <div><p className="text-xs text-slate-400">Progress</p><p className="mt-1 font-bold">{courseProgressPercentage}% complete</p></div>
-                <div><p className="text-xs text-slate-400">Curriculum</p><p className="mt-1 font-bold">{course.syllabus?.length || 0} modules · {totalLessons} lessons</p></div>
-                <div><p className="text-xs text-white/60">Validity</p><p className="mt-1 font-bold">{formatValidityDate(validUntil)}</p></div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider opacity-60">Estimated Time</p>
+                <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{course.duration}</p>
               </div>
-            </header>
+            </div>
 
-            <section className="course-card mt-6 flex flex-col justify-between gap-5 rounded-xl border p-5 shadow-sm sm:flex-row sm:items-center">
-              <div className="flex items-start gap-4">
-                <span className="course-accent-soft grid h-11 w-11 shrink-0 place-items-center rounded-xl">
-                  <CalendarClock size={20} />
-                </span>
-                <div>
-                  <h2 className="course-text font-bold">Course access validity: {formatValidityDate(validUntil)}</h2>
-                  <p className="course-muted mt-1 text-sm leading-6">Need more time? Extend your course access securely through Razorpay.</p>
-                </div>
+            <div style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border flex items-center gap-5 shadow-sm">
+              <div style={{ backgroundColor: 'var(--page-bg)', borderColor: 'var(--border-color)', color: 'var(--accent-color)' }} className="p-4 rounded-xl border">
+                <Layers size={24} />
               </div>
-              <a
-                href={extensionPaymentUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="course-accent-bg inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90"
-              >
-                Extend validity <ExternalLink size={15} />
-              </a>
-            </section>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider opacity-60">Course Density</p>
+                <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>{course.totalModules} Blocks</p>
+              </div>
+            </div>
 
-            <section className="course-card mt-4 rounded-xl border p-5 shadow-sm">
-              <p className="course-text font-bold">Already paid for extension?</p>
-              <p className="course-muted mt-1 text-sm leading-6">
-                Enter your Razorpay payment ID to add 6 more months to this course for your account.
+            <div style={{ backgroundColor: 'var(--accent-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border flex items-center gap-5 shadow-sm">
+              <div style={{ backgroundColor: 'var(--card-bg)', color: 'var(--accent-color)' }} className="p-4 rounded-xl">
+                <ShieldCheck size={24} />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-color)' }}>Platform Guard</p>
+                <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>Full Lifetime Access</p>
+              </div>
+            </div>
+
+            <div style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-wider opacity-60">Your Progress</p>
+                <p className="font-bold" style={{ color: 'var(--accent-color)' }}>{courseProgressPercentage}%</p>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--page-bg)' }}>
+                <div className="h-full rounded-full" style={{ width: `${courseProgressPercentage}%`, backgroundColor: 'var(--accent-color)' }} />
+              </div>
+              <p className="mt-3 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {completedLessons.length} of {totalLessons} lessons complete
               </p>
-              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                  type="text"
-                  value={extensionPaymentId}
-                  onChange={(event) => setExtensionPaymentId(event.target.value)}
-                  placeholder="Enter Razorpay Payment ID"
-                  className="course-card w-full rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[var(--course-accent)]"
-                />
-                <button
-                  type="button"
-                  onClick={handleExtendValidity}
-                  disabled={extending}
-                  className="course-accent-bg inline-flex shrink-0 items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {extending ? 'Extending...' : 'Confirm extension'}
-                </button>
-              </div>
-              {extensionMessage && <p className="course-muted mt-3 text-sm">{extensionMessage}</p>}
-            </section>
+            </div>
+          </section>
 
-            {activeSection === 'overview' && (
-              <section className="mt-8">
-                <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                  <div>
-                    <p className="course-accent text-xs font-bold uppercase tracking-[0.16em]">Course curriculum</p>
-                    <h2 className="course-text mt-2 text-2xl font-bold">Continue your learning path</h2>
-                  </div>
-                  <p className="course-muted text-sm">Complete lessons to unlock your next milestone.</p>
-                </div>
+          {/* Main Syllabus Interactive Panel */}
+          <section className="space-y-6 pt-4">
+            <div className="flex items-center justify-between border-b pb-5" style={{ borderColor: 'var(--border-color)' }}>
+              <h2 className="text-2xl font-bold tracking-tight flex items-center gap-3" style={{ color: 'var(--text-primary)' }}>
+                <BookOpen size={24} style={{ color: 'var(--accent-color)' }} /> Complete Training Curriculum
+              </h2>
+              <span className="text-sm font-bold px-3.5 py-1.5 rounded-md" style={{ backgroundColor: 'var(--accent-bg)', color: 'var(--accent-color)' }}>
+                {course.syllabus?.length || 0} Modules Available
+              </span>
+            </div>
 
-                <div className="space-y-4">
-                  {course.syllabus?.map((module, index) => {
-                    const isExpanded = openModule === index;
-                    const moduleLessonIds = (module.lectures || []).map((_, i) => `${index}-${i}`);
-                    const moduleCompleted = moduleLessonIds.filter((id) => completedLessons.includes(id)).length;
-                    const moduleProgress = moduleLessonIds.length
-                      ? Math.round((moduleCompleted / moduleLessonIds.length) * 100)
-                      : 0;
+            {/* Modules Expansion Section */}
+            <div className="space-y-4">
+              {course.syllabus?.map((module, index) => {
+                const isExpanded = openModule === index;
+                return (
+                  <article 
+                    key={index} 
+                    style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }}
+                    className="overflow-hidden rounded-2xl border shadow-sm transition-all duration-200"
+                  >
+                    {/* Generous Padding Module Accordion Trigger */}
+                    <button
+                      onClick={() => setOpenModule(isExpanded ? null : index)}
+                      aria-expanded={isExpanded}
+                      className="w-full px-8 py-6 flex justify-between items-center text-left transition duration-150 group"
+                    >
+                      <div className="pr-4 space-y-1">
+                        <h3 className="text-lg font-bold transition-colors group-hover:opacity-80" style={{ color: 'var(--text-primary)' }}>
+                          {module.title}
+                        </h3>
+                        <p className="text-xs flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                          <span className="font-semibold">{module.lectures?.length || 0} Lessons</span>
+                          <span>•</span>
+                          <span className="font-medium transition-colors" style={{ color: 'var(--accent-color)' }}>
+                            {isExpanded ? 'Collapse section' : 'Expand details'}
+                          </span>
+                        </p>
+                      </div>
+                      <ChevronDown 
+                        size={20} 
+                        style={{ color: isExpanded ? 'var(--accent-color)' : 'var(--text-secondary)' }}
+                        className={`transition-transform duration-200 flex-shrink-0 ${isExpanded ? 'rotate-180' : ''}`} 
+                      />
+                    </button>
 
-                    return (
-                      <article key={module.title} className="course-card overflow-hidden rounded-xl border shadow-sm">
-                        <button
-                          onClick={() => setOpenModule(isExpanded ? null : index)}
-                          className="w-full p-5 text-left sm:p-6"
-                          aria-expanded={isExpanded}
+                    {/* Collapsible Lecture Drawer */}
+                    <AnimatePresence initial={false}>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: "easeInOut" }}
+                          className="border-t"
+                          style={{ borderColor: 'var(--border-color)' }}
                         >
-                          <div className="flex items-start justify-between gap-5">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-3">
-                                <span className="course-soft course-muted grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-bold">
-                                  {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <div>
-                                  <h3 className="course-text font-bold">{module.title}</h3>
-                                  <p className="course-muted mt-1 text-xs">{moduleCompleted} of {moduleLessonIds.length} lessons completed</p>
+                          <div className="divide-y" style={{ borderColor: 'var(--border-color)' }} role="list">
+                            {module.lectures?.map((lecture, i) => {
+                              const lessonId = `${index}-${i}`;
+                              const isLessonCompleted = completedLessons.includes(lessonId);
+                              return (
+                              
+                              /* Height-Optimized Clickable Lesson Row */
+                              <div
+                                key={i}
+                                role="listitem"
+                                onClick={() => handleLectureClick(lecture)}
+                                className="w-full flex cursor-pointer items-center justify-between px-8 py-5 text-left group/item active:scale-[0.998] focus:outline-none transition-all hover:bg-[var(--row-hover)] focus:bg-[var(--row-hover)]"
+                              >
+                                <div className="flex items-center gap-4 min-w-0 pr-4">
+                                  <button
+                                    type="button"
+                                    onClick={(event) => toggleLessonCompletion(event, lessonId)}
+                                    aria-label={isLessonCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
+                                    title={isLessonCompleted ? 'Mark incomplete' : 'Mark complete'}
+                                    className="flex-shrink-0 transition-transform hover:scale-110"
+                                  >
+                                    <CheckCircle2
+                                      size={19}
+                                      style={{ color: isLessonCompleted ? 'var(--accent-color)' : 'var(--text-secondary)' }}
+                                      className={isLessonCompleted ? 'fill-current' : 'opacity-40'}
+                                    />
+                                  </button>
+                                  <span className="font-semibold text-base transition-colors block truncate group-hover/item:opacity-90" style={{ color: 'var(--text-primary)' }}>
+                                    {lecture.title}
+                                  </span>
+                                </div>
+                                
+                                <div className="flex items-center gap-6 flex-shrink-0 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+                                  {/* Interaction Prompt Link */}
+                                  <div className="flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transform translate-x-1 group-hover/item:translate-x-0 transition-all duration-150" style={{ color: 'var(--accent-color)' }}>
+                                    <Play size={12} className="fill-current" />
+                                    <span className="font-bold uppercase tracking-wider text-[10px]">Launch</span>
+                                  </div>
+                                  
+                                  {/* Badge Metadata Container */}
+                                  <div 
+                                    style={{ backgroundColor: 'var(--page-bg)', color: 'var(--text-secondary)' }} 
+                                    className="flex items-center gap-1.5 px-3 py-1 rounded-md font-mono text-xs font-bold transition-colors group-hover/item:!bg-[var(--accent-bg)] group-hover/item:!text-[var(--accent-color)]"
+                                  >
+                                    <MonitorPlay size={13} />
+                                    <span>{lecture.duration || 'Video'}</span>
+                                  </div>
                                 </div>
                               </div>
-                              <div className="course-soft mt-5 h-1.5 overflow-hidden rounded-full">
-                                <div className="course-accent-bg h-full rounded-full transition-all" style={{ width: `${moduleProgress}%` }} />
-                              </div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-3">
-                              <span className="course-accent hidden text-sm font-bold sm:inline">{moduleProgress}%</span>
-                              <ChevronDown size={20} className={`course-muted transition ${isExpanded ? 'rotate-180' : ''}`} />
-                            </div>
+
+                            )})}
                           </div>
-                        </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
 
-                        <AnimatePresence initial={false}>
-                          {isExpanded && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: 'auto', opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              className="course-border border-t"
-                            >
-                              {(module.lectures || []).map((lecture, i) => {
-                                const lessonId = `${index}-${i}`;
-                                const isCompleted = completedLessons.includes(lessonId);
-                                const isCurrent = currentLesson?.lessonId === lessonId;
-                                const isLocked = !isCompleted && !isCurrent;
-                                const status = isCompleted ? 'Completed' : isCurrent ? 'In progress' : 'Locked';
-
-                                return (
-                                  <div
-                                    id={`lesson-${lessonId}`}
-                                    key={lessonId}
-                                    className={`course-border flex flex-col gap-4 border-b px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
-                                      isCurrent ? 'course-accent-soft' : ''
-                                    }`}
-                                  >
-                                    <button
-                                      onClick={() => !isLocked && handleLectureClick(lecture)}
-                                      disabled={isLocked}
-                                      className="flex min-w-0 items-center gap-4 text-left disabled:cursor-not-allowed"
-                                    >
-                                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                                        isCompleted ? 'course-accent-soft' : isCurrent ? 'course-accent-bg' : 'course-soft course-muted'
-                                      }`}>
-                                        {isCompleted ? <CheckCircle2 size={18} /> : isLocked ? <Lock size={16} /> : <Play size={16} fill="currentColor" />}
-                                      </span>
-                                      <span className="min-w-0">
-                                        <span className={`block truncate text-sm font-semibold ${isLocked ? 'course-muted' : 'course-text'}`}>{lecture.title}</span>
-                                        <span className="course-muted mt-1 flex items-center gap-1.5 text-xs"><Clock size={12} /> {lecture.duration || 'Video lesson'}</span>
-                                      </span>
-                                    </button>
-
-                                    <div className="flex items-center justify-between gap-4 pl-14 sm:justify-end sm:pl-0">
-                                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                                        isCompleted || isCurrent ? 'course-accent-soft' : 'course-soft course-muted'
-                                      }`}>{status}</span>
-                                      {!isLocked && (
-                                        <button
-                                          onClick={(event) => toggleLessonCompletion(event, lessonId)}
-                                          className="course-muted text-xs font-bold transition hover:opacity-70"
-                                        >
-                                          {isCompleted ? 'Mark incomplete' : 'Mark complete'}
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {activeSection === 'materials' && (
-              <section className="course-card mt-8 rounded-xl border p-6 shadow-sm sm:p-8">
-                <FileText className="course-accent" size={28} />
-                <h2 className="course-text mt-5 text-2xl font-bold">Course materials</h2>
-                <p className="course-muted mt-2 max-w-2xl text-sm leading-6">Downloadable notes, source code, assignments, and reference guides will appear here as they are added to the course.</p>
-                <div className="course-soft course-muted course-border mt-7 rounded-xl border border-dashed p-8 text-center text-sm">No downloadable materials have been published yet.</div>
-              </section>
-            )}
-
-            {activeSection === 'community' && (
-              <section className="course-card mt-8 rounded-xl border p-6 shadow-sm sm:p-8">
-                <MessageCircle className="course-accent" size={28} />
-                <h2 className="course-text mt-5 text-2xl font-bold">Community forums</h2>
-                <p className="course-muted mt-2 max-w-2xl text-sm leading-6">Discuss lessons, share progress, and get support from fellow learners and instructors.</p>
-                <a href="https://t.me/Code_Riz" target="_blank" rel="noreferrer" className="course-accent-bg mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition hover:opacity-90">
-                  <Users size={17} /> Open learner community
-                </a>
-              </section>
-            )}
-          </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
