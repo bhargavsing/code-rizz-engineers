@@ -29,6 +29,8 @@ const API_URL =
     ? 'http://localhost:5000/api/'
     : 'https://coderizzengineers12.onrender.com/api/';
 
+const WHITEBOARD_URL = 'https://excalidraw.com/';
+
 function Practice() {
   const navigate = useNavigate();
 
@@ -257,6 +259,10 @@ function Practice() {
       '_blank',
       'noopener,noreferrer'
     );
+  };
+
+  const openWhiteboardFullPage = () => {
+    window.open(WHITEBOARD_URL, '_blank', 'noopener,noreferrer');
   };
 
   const getDifficultyColor = (difficulty) => {
@@ -536,13 +542,47 @@ function Practice() {
           </div>
 
           {showWhiteboard && (
-            <div className="w-full h-[600px] rounded-2xl border overflow-hidden shadow-2xl">
+            <div
+              className="w-full overflow-hidden rounded-2xl border shadow-2xl"
+              style={{
+                borderColor: borderPalette,
+                backgroundColor: cardBg,
+              }}
+            >
+              <div
+                className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                style={{ borderColor: borderPalette }}
+              >
+                <div className="flex items-center gap-2">
+                  <Pencil size={16} style={{ color: accentColor }} />
+                  <span className="text-sm font-black uppercase tracking-wider">
+                    Whiteboard
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={openWhiteboardFullPage}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider transition active:scale-95 sm:w-auto"
+                  style={{
+                    borderColor: borderPalette,
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff',
+                    color: accentColor,
+                  }}
+                >
+                  <ExternalLink size={14} />
+                  Open Full Page
+                </button>
+              </div>
+
+              <div className="h-[600px]">
               <iframe
-                src="https://excalidraw.com/"
+                src={WHITEBOARD_URL}
                 title="Whiteboard"
                 className="w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               />
+              </div>
             </div>
           )}
 
