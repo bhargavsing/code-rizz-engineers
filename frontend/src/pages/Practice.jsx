@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -22,6 +22,20 @@ import codeforcesData from "../data/codeforces";
 // Helper to count total questions
 const getTotalQuestionsCount = (data) =>
   data.reduce((acc, topic) => acc + topic.questions.length, 0);
+
+const difficultyOrder = {
+  easy: 0,
+  medium: 1,
+  hard: 2,
+};
+
+const sortQuestionsByDifficulty = (questions) =>
+  [...questions].sort((a, b) => {
+    const aRank = difficultyOrder[a.difficulty?.toLowerCase()] ?? 99;
+    const bRank = difficultyOrder[b.difficulty?.toLowerCase()] ?? 99;
+
+    return aRank - bRank;
+  });
 
 const API_URL =
   window.location.hostname === 'localhost' ||
@@ -361,9 +375,18 @@ function Practice() {
     );
   };
 
+  const sortedLeetcodeData = useMemo(
+    () =>
+      leetcodeData.map((topic) => ({
+        ...topic,
+        questions: sortQuestionsByDifficulty(topic.questions),
+      })),
+    []
+  );
+
   const currentData =
     activePlatform === 'leetcode'
-      ? leetcodeData
+      ? sortedLeetcodeData
       : codeforcesData;
 
   return (
