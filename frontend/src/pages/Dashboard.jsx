@@ -81,7 +81,7 @@ function Dashboard() {
             className="text-4xl font-black tracking-[-0.04em] sm:text-5xl"
             style={{ color: 'var(--text-main)' }}
           >
-            Your learning engine in one premium control center
+            Your learning engine in one premium control center.
           </h1>
           <p 
             className="mt-5 max-w-3xl text-base leading-8 sm:text-lg"
