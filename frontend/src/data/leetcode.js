@@ -30,6 +30,8 @@ const leetcodeData = [
     'Maximum Subarray|maximum-subarray|Medium',
     'Majority Element|majority-element|Easy',
     'Merge Sorted Array|merge-sorted-array|Easy',
+    'Find Lucky Integer in an Array|find-lucky-integer-in-an-array|Easy',
+    'Monotonic Array|monotonic-array|Easy',
     'Set Matrix Zeroes|set-matrix-zeroes|Medium',
     'First Missing Positive|first-missing-positive|Hard',
     'Count Number of Bad Pairs|count-number-of-bad-pairs|Medium',
