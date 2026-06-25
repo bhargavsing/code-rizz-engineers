@@ -8,6 +8,7 @@ import {
     startVirtualContest,
     getUpcomingContest,
     submitSolution,
+    getMySubmissions,
 } from '../controllers/contestController.js';
 
 import { protect, adminOnly } from '../middleware/authMiddleware.js';
@@ -22,6 +23,7 @@ router.get('/', getAllContests);
 router.get('/upcoming', getUpcomingContest);
 router.get('/:id', getContestById);
 router.get('/:id/leaderboard', getLeaderboard);
+router.get('/:id/my-submissions', protect, getMySubmissions);
 
 // Protected
 router.post('/:id/register', protect, registerForContest);

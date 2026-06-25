@@ -77,7 +77,7 @@ const ContestsPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gray-950 text-white px-6 py-24 max-w-6xl mx-auto">
 
       {/* Upcoming Contest Banner */}
       {upcoming && (

@@ -17,7 +17,9 @@ const ContestRoomPage = () => {
   const [isVirtual, setIsVirtual] = useState(false);
   const [virtualSession, setVirtualSession] = useState(null);
   const [registered, setRegistered] = useState(false);
-  const [checkMessage, setCheckMessage] = useState('');useEffect(() => {
+  const [checkMessage, setCheckMessage] = useState('');
+  
+  useEffect(() => {
     const fetchContest = async () => {
       try {
         const res = await api.get(`/contests/${id}`);
@@ -31,6 +33,29 @@ const ContestRoomPage = () => {
         if (data.status === 'ended' && data.isVirtualAvailable) {
           setIsVirtual(true);
         }
+
+        // ← Fetch existing submissions to restore score on reload
+        if (isAuthenticated) {
+          const subRes = await api.get(`/contests/${id}/my-submissions`, {
+            params: { isVirtual: data.status === 'ended' },
+          });
+
+          const existingSubs = subRes.data.data;
+
+          // Map questionId to index
+          const solvedMap = {};
+          existingSubs.forEach((sub) => {
+            const index = data.questions.findIndex(
+              (q) => q._id.toString() === sub.questionId.toString()
+            );
+            if (index !== -1) {
+              solvedMap[index] = 'accepted';
+            }
+          });
+
+          setSubmissions(solvedMap);
+        }
+
       } catch (err) {
         console.error('Failed to fetch contest', err);
       } finally {
@@ -39,7 +64,9 @@ const ContestRoomPage = () => {
     };
 
     fetchContest();
-  }, [id]);const handleRegister = async () => {
+  }, [id]);
+
+  const handleRegister = async () => {
     try {
       await api.post(`/contests/${id}/register`);
       setRegistered(true);
@@ -84,7 +111,7 @@ const ContestRoomPage = () => {
     } finally {
       setChecking(false);
     }
-  };if (loading) return (
+  }; if (loading) return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">
       <p className="text-white text-xl">Loading contest...</p>
     </div>
@@ -139,11 +166,11 @@ const ContestRoomPage = () => {
         </button>
       </div>
     );
-  }const endTime = isVirtual ? virtualSession?.endTime : contest.endTime;
+  } const endTime = isVirtual ? virtualSession?.endTime : contest.endTime;
   const currentQuestion = contest.questions[activeQuestion];
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col">
+    <div className="min-h-screen bg-gray-950 text-white flex flex-col pt-16">
 
       {/* Top Bar */}
       <div className="bg-gray-900 border-b border-gray-700 px-6 py-3 flex justify-between items-center">
@@ -173,30 +200,27 @@ const ContestRoomPage = () => {
                 setActiveQuestion(index);
                 setCheckMessage('');
               }}
-              className={`flex items-center gap-3 px-4 py-4 text-left border-b border-gray-800 transition ${
-                activeQuestion === index
+              className={`flex items-center gap-3 px-4 py-4 text-left border-b border-gray-800 transition ${activeQuestion === index
                   ? 'bg-gray-800 border-l-2 border-l-blue-500'
                   : 'hover:bg-gray-800'
-              }`}
+                }`}
             >
-              <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                submissions[index] === 'accepted'
+              <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${submissions[index] === 'accepted'
                   ? 'bg-green-500 text-white'
                   : 'bg-gray-700 text-gray-300'
-              }`}>
+                }`}>
                 {submissions[index] === 'accepted' ? '✓' : index + 1}
               </span>
               <div>
                 <p className="text-sm font-semibold text-white truncate w-40">
                   {q.title}
                 </p>
-                <p className={`text-xs ${
-                  q.difficulty === 'easy'
+                <p className={`text-xs ${q.difficulty === 'easy'
                     ? 'text-green-400'
                     : q.difficulty === 'medium'
-                    ? 'text-yellow-400'
-                    : 'text-red-400'
-                }`}>
+                      ? 'text-yellow-400'
+                      : 'text-red-400'
+                  }`}>
                   {q.difficulty} · {q.score}pts
                 </p>
               </div>
@@ -209,8 +233,8 @@ const ContestRoomPage = () => {
             <p className="text-2xl font-bold text-green-400">
               {Object.keys(submissions).length > 0
                 ? contest.questions
-                    .filter((_, i) => submissions[i] === 'accepted')
-                    .reduce((sum, q) => sum + q.score, 0)
+                  .filter((_, i) => submissions[i] === 'accepted')
+                  .reduce((sum, q) => sum + q.score, 0)
                 : 0}
               <span className="text-gray-500 text-sm font-normal"> / 1000</span>
             </p>
@@ -230,13 +254,12 @@ const ContestRoomPage = () => {
                 {currentQuestion.title}
               </h2>
               <div className="flex gap-3">
-                <span className={`text-xs px-3 py-1 rounded-full font-semibold ${
-                  currentQuestion.difficulty === 'easy'
+                <span className={`text-xs px-3 py-1 rounded-full font-semibold ${currentQuestion.difficulty === 'easy'
                     ? 'text-green-400 bg-green-400/10'
                     : currentQuestion.difficulty === 'medium'
-                    ? 'text-yellow-400 bg-yellow-400/10'
-                    : 'text-red-400 bg-red-400/10'
-                }`}>
+                      ? 'text-yellow-400 bg-yellow-400/10'
+                      : 'text-red-400 bg-red-400/10'
+                  }`}>
                   {currentQuestion.difficulty.toUpperCase()}
                 </span>
                 <span className="text-xs px-3 py-1 rounded-full text-blue-400 bg-blue-400/10 font-semibold">
@@ -297,11 +320,10 @@ const ContestRoomPage = () => {
 
               {/* Result Message */}
               {checkMessage && (
-                <div className={`rounded-xl p-4 text-sm font-semibold ${
-                  checkMessage.startsWith('✅')
+                <div className={`rounded-xl p-4 text-sm font-semibold ${checkMessage.startsWith('✅')
                     ? 'bg-green-500/10 border border-green-500/30 text-green-400'
                     : 'bg-red-500/10 border border-red-500/30 text-red-400'
-                }`}>
+                  }`}>
                   {checkMessage}
                 </div>
               )}

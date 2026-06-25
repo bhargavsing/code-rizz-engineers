@@ -32,7 +32,7 @@ const ProfilePage = () => {
       setLoading(false);
     }
   };return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 max-w-3xl mx-auto">
+    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 pt-24 max-w-3xl mx-auto">
 
       {/* Header */}
       <h1 className="text-3xl font-bold mb-8">Profile Settings</h1>

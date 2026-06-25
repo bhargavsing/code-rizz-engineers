@@ -30,7 +30,7 @@ const AdminCreateContest = () => {
   ]);// Guard — admin only
   if (user?.role !== 'admin') {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-950  flex items-center justify-center">
         <p className="text-red-400 text-xl">Access Denied — Admins Only</p>
       </div>
     );
@@ -94,7 +94,7 @@ const AdminCreateContest = () => {
       setLoading(false);
     }
   };return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 pt-24 max-w-4xl mx-auto">
 
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
