@@ -69,7 +69,7 @@ const LeaderboardPage = () => {
   const rest = leaderboard.slice(3);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 pt-24 max-w-4xl mx-auto">
 
       {/* Header */}
       <div className="flex justify-between items-center mb-8">

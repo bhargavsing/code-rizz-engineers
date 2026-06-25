@@ -15,7 +15,7 @@ const sendTokenResponse = (user, statusCode, res) => {
     expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'Lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
   };
 
   res.status(statusCode).cookie('token', token, options).json({
@@ -28,8 +28,43 @@ const sendTokenResponse = (user, statusCode, res) => {
       role: user.role,
       avatar: user.avatar,
       purchasedCourses: user.purchasedCourses || [],
+      courseAccess: user.courseAccess || [],
     },
   });
+};
+
+const addMonths = (date, months) => {
+  const result = new Date(date);
+  const originalDay = result.getDate();
+  result.setMonth(result.getMonth() + months);
+
+  if (result.getDate() !== originalDay) {
+    result.setDate(0);
+  }
+
+  return result;
+};
+
+const ensureCourseAccess = (user, courseId, months = 6) => {
+  if (!user.purchasedCourses.includes(courseId)) {
+    user.purchasedCourses.push(courseId);
+  }
+
+  const now = new Date();
+  const existingAccess = user.courseAccess.find((item) => item.courseId === courseId);
+  const baseDate = existingAccess?.validUntil && existingAccess.validUntil > now
+    ? existingAccess.validUntil
+    : now;
+  const validUntil = addMonths(baseDate, months);
+
+  if (existingAccess) {
+    existingAccess.validUntil = validUntil;
+    existingAccess.updatedAt = now;
+  } else {
+    user.courseAccess.push({ courseId, validUntil, updatedAt: now });
+  }
+
+  return validUntil;
 };
 
 // Helper to check if DB connection is ready
@@ -59,14 +94,15 @@ export const register = async (req, res) => {
       });
     }
 
-    const userExists = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+    const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
       return res.status(400).json({ success: false, message: 'Email already in use' });
     }
 
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password,
     });
 
@@ -92,7 +128,8 @@ export const login = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email }).select('+password');
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
@@ -115,6 +152,8 @@ export const logout = async (req, res) => {
     res.cookie('token', 'none', {
       expires: new Date(Date.now() + 10 * 1000),
       httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     });
 
     res.status(200).json({ success: true, message: 'Logged out successfully' });
@@ -147,6 +186,7 @@ export const getCurrentUser = async (req, res) => {
         role: user.role,
         avatar: user.avatar,
         purchasedCourses: user.purchasedCourses || [],
+        courseAccess: user.courseAccess || [],
       },
     });
   } catch (error) {
@@ -171,6 +211,7 @@ export const getPurchasedCourses = async (req, res) => {
     res.status(200).json({
       success: true,
       purchasedCourses: user.purchasedCourses || [],
+      courseAccess: user.courseAccess || [],
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -192,8 +233,18 @@ export const checkCourseAccess = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const hasAccess = user.purchasedCourses.includes(courseId);
-    res.status(200).json({ success: true, hasAccess });
+    const now = new Date();
+    const access = user.courseAccess.find((item) => item.courseId === courseId);
+    const hasTimedAccess = Boolean(access?.validUntil && access.validUntil >= now);
+    const hasLegacyAccess = user.purchasedCourses.includes(courseId) && !access;
+    const hasAccess = hasTimedAccess || hasLegacyAccess;
+
+    res.status(200).json({
+      success: true,
+      hasAccess,
+      validUntil: access?.validUntil || null,
+      isLegacyAccess: hasLegacyAccess,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -218,15 +269,14 @@ export const markCourseAsPurchased = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    if (!user.purchasedCourses.includes(courseId)) {
-      user.purchasedCourses.push(courseId);
-      await user.save();
-    }
+    const validUntil = ensureCourseAccess(user, courseId);
+    await user.save();
 
     res.status(200).json({
       success: true,
       message: 'Course purchase recorded successfully',
       purchasedCourses: user.purchasedCourses,
+      validUntil,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

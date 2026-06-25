@@ -73,6 +73,27 @@ export const getUpcomingContest = async (req, res, next) => {
     }
 };
 
+// GET /api/contests/:id/my-submissions
+export const getMySubmissions = async (req, res, next) => {
+    try {
+        const { isVirtual } = req.query;
+
+        const submissions = await Submission.find({
+            userId: req.user.id,
+            contestId: req.params.id,
+            status: 'accepted',
+            isVirtual: isVirtual === 'true',
+        });
+
+        res.status(200).json({
+            success: true,
+            data: submissions,
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
 export const getContestById = async (req, res, next) => {
     try {
         const contest = await Contest.findById(req.params.id)

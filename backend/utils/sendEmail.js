@@ -1,13 +1,5 @@
 import nodemailer from 'nodemailer';
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
 const contestReminderTemplate = ({ name, contestTitle, startTime }) => {
   const formattedTime = new Date(startTime).toLocaleString('en-IN', {
     weekday: 'long',
@@ -67,6 +59,15 @@ const contestReminderTemplate = ({ name, contestTitle, startTime }) => {
 
 export const sendContestReminderEmail = async ({ name, email, contestTitle, startTime }) => {
   try {
+    // ✅ Create transporter here — env vars are loaded by now
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
     const mailOptions = {
       from: `"Contest Platform" <${process.env.EMAIL_USER}>`,
       to: email,
@@ -77,7 +78,6 @@ export const sendContestReminderEmail = async ({ name, email, contestTitle, star
     await transporter.sendMail(mailOptions);
     console.log(`📧 Reminder email sent to ${email}`);
   } catch (err) {
-    // Don't crash the cron if one email fails
     console.error(`❌ Failed to send email to ${email}:`, err.message);
   }
 };

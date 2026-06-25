@@ -2,6 +2,8 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
+import Graph from './pages/Graph';
+
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Courses from './pages/Courses';
@@ -55,6 +57,12 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+
+        <Route path="/graph" element={
+          <ProtectedRoute>
+          <Graph />
+          </ProtectedRoute>
+          } />
 
         <Route
           path="/courses"

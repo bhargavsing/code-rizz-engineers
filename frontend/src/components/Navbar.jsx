@@ -8,6 +8,7 @@ const navItems = [
   { name: 'Home', path: '/' },
   { name: 'Dashboard', path: '/dashboard' },
   { name: 'Courses', path: '/courses' },
+  { name: 'Free', path: '/welcome-video' },
   { name: 'Practice', path: '/practice' },
   { name: 'Contests', path: '/contests' }, // ← add this
 
@@ -24,6 +25,12 @@ function Navbar() {
       return theme === 'dark';
     }
     return true;
+  });
+  const [navbarThemeOverride, setNavbarThemeOverride] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return document.documentElement.getAttribute('data-navbar-theme') || '';
+    }
+    return '';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -46,6 +53,19 @@ function Navbar() {
     sendThemeToBackend();
   }, [isDark]);
 
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setNavbarThemeOverride(document.documentElement.getAttribute('data-navbar-theme') || '');
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-navbar-theme'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   const toggleTheme = () => setIsDark(prev => !prev);
   const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
   const closeMobileMenu = () => setMobileMenuOpen(false);
@@ -56,13 +76,17 @@ function Navbar() {
     closeMobileMenu();
   };
 
+  const effectiveIsDark = navbarThemeOverride
+    ? navbarThemeOverride === 'dark'
+    : isDark;
+
   // Translucent background configurations to support clean overlay visibility blending
-  const navBgColor = isDark ? 'rgba(5, 12, 8, 0.45)' : 'rgba(255, 241, 242, 0.45)';
-  const navTextColor = isDark ? '#ffffff' : '#0f172a';
-  const navSubTextColor = isDark ? 'rgba(255, 255, 255, 0.7)' : '#475569';
-  const logoBgColor = isDark ? 'rgba(20, 30, 24, 0.4)' : 'rgba(255, 255, 255, 0.6)';
-  const navBorderColor = isDark ? 'rgba(210, 205, 208, 0.05)' : '#ffe4e6';
-  const dynamicAccent = isDark ? '#10b981' : '#db2777';
+  const navBgColor = effectiveIsDark ? 'rgba(5, 12, 8, 0.45)' : 'rgba(255, 241, 242, 0.45)';
+  const navTextColor = effectiveIsDark ? '#ffffff' : '#0f172a';
+  const navSubTextColor = effectiveIsDark ? 'rgba(255, 255, 255, 0.7)' : '#475569';
+  const logoBgColor = effectiveIsDark ? 'rgba(20, 30, 24, 0.4)' : 'rgba(255, 255, 255, 0.6)';
+  const navBorderColor = effectiveIsDark ? 'rgba(210, 205, 208, 0.05)' : '#ffe4e6';
+  const dynamicAccent = effectiveIsDark ? '#10b981' : '#db2777';
 
   const UserAvatar = () => (
     user?.avatar ? (
@@ -183,7 +207,7 @@ function Navbar() {
               }}
               aria-label="Toggle layout theme color system"
             >
-              {isDark ? <Sun size={16} className="fill-current" /> : <Moon size={16} className="fill-current" />}
+              {effectiveIsDark ? <Sun size={16} className="fill-current" /> : <Moon size={16} className="fill-current" />}
             </button>
 
             {/* Auth Conditional Checks */}
@@ -249,7 +273,7 @@ function Navbar() {
         className={`fixed inset-x-0 top-[73px] z-40 md:hidden overflow-hidden shadow-xl ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         style={{
-          backgroundColor: isDark ? 'rgba(5, 12, 8, 0.95)' : 'rgba(255, 241, 242, 0.95)',
+          backgroundColor: effectiveIsDark ? 'rgba(5, 12, 8, 0.95)' : 'rgba(255, 241, 242, 0.95)',
           borderBottom: `1px solid ${navBorderColor}`,
           backdropBlur: 'md'
         }}

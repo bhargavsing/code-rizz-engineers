@@ -1,640 +1,457 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, Play, Send, Terminal, CheckCircle, XCircle,
-  Loader2, ChevronDown, Shield, ExternalLink, RotateCcw,
-  BookOpen, FlaskConical, Tag
+  ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Code2, ExternalLink,
+  FileText, FlaskConical, Gauge, IndianRupee, Loader2, LockKeyhole, Maximize2, Minimize2, Moon,
+  PanelLeftClose, PanelLeftOpen, Play, RotateCcw, Sun, Terminal, XCircle,
 } from 'lucide-react';
 import leetcodeData from '../data/leetcode';
 import codeforcesData from '../data/codeforces';
-
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 const API_URL =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5000/api/'
     : 'https://coderizzengineers12.onrender.com/api/';
 
-const LANGUAGE_OPTIONS = [
-  { label: 'Python',     value: 'python',     monacoLang: 'python',
-    stub: '# Write your solution here\ndef solution():\n    pass\n' },
-  { label: 'JavaScript', value: 'javascript', monacoLang: 'javascript',
-    stub: '// Write your solution here\nfunction solution() {\n\n}\n' },
-  { label: 'C++',        value: 'cpp',        monacoLang: 'cpp',
-    stub: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n' },
-  { label: 'Java',       value: 'java',       monacoLang: 'java',
-    stub: 'public class Solution {\n    public static void main(String[] args) {\n        \n    }\n}\n' },
+const LANGUAGES = [
+  { label: 'Python', value: 'python', monaco: 'python', stub: 'def solve(input_text):\n    # Return your answer\n    return input_text\n' },
+  { label: 'JavaScript', value: 'javascript', monaco: 'javascript', stub: 'function solve(input) {\n    // Return your answer\n    return input;\n}\n' },
+  { label: 'C++', value: 'cpp', monaco: 'cpp', stub: 'string solve(const string& input) {\n    // Return your answer\n    return input;\n}\n' },
+  { label: 'Java', value: 'java', monaco: 'java', stub: '    static String solve(String input) {\n        // Return your answer\n        return input;\n    }\n' },
 ];
 
-const DIFF = {
-  easy:   { text: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/30' },
-  medium: { text: 'text-amber-400',   bg: 'bg-amber-400/10',   border: 'border-amber-400/30'   },
-  hard:   { text: 'text-rose-400',    bg: 'bg-rose-400/10',    border: 'border-rose-400/30'     },
+const QUESTIONS = [
+  ...leetcodeData.flatMap((topic) => topic.questions.map((question) => ({
+    ...question, platform: 'leetcode', topicTitle: topic.title,
+  }))),
+  ...codeforcesData.flatMap((topic) => topic.questions.map((question) => ({
+    ...question, platform: 'codeforces', topicTitle: topic.title,
+  }))),
+];
+
+const difficultyClasses = {
+  easy: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  medium: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  hard: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const findQuestion = (questionId) => {
-  for (const topic of leetcodeData) {
-    const q = topic.questions.find((q) => q.id === questionId);
-    if (q) return { ...q, platform: 'leetcode', topicTitle: topic.title };
-  }
-  for (const topic of codeforcesData) {
-    const q = topic.questions.find((q) => q.id === questionId);
-    if (q) return { ...q, platform: 'codeforces', topicTitle: topic.title };
-  }
-  return null;
+const statusConfig = {
+  accepted: { label: 'Accepted', icon: CheckCircle2, className: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+  failed: { label: 'Wrong Answer', icon: XCircle, className: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+  error: { label: 'Error', icon: XCircle, className: 'text-rose-400 bg-rose-500/10 border-rose-500/20' },
+  ran: { label: 'Executed', icon: CheckCircle2, className: 'text-sky-400 bg-sky-500/10 border-sky-500/20' },
 };
 
-/**
- * Parse the `example` string from your data into structured {input, output, explanation} objects.
- *
- * Handles formats like:
- *   "Input: [1,2,1] → Output: [1,2,1,1,2,1]"
- *   "Input: nums=[3,2,2,3], val=3 → Output: 2"
- *   "Input: s="ADOBECODEBANC", t="ABC" → Output: "BANC""
- */
-const parseExample = (exampleStr = '') => {
-  if (!exampleStr) return [];
+function ProblemPanel({ question, dark }) {
+  const [html, setHtml] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  // Split on semicolons or newlines if multiple examples are packed in
-  const chunks = exampleStr.split(/;\s*(?=Input:)/i).filter(Boolean);
+  useEffect(() => {
+    if (question.platform === 'codeforces') {
+      setLoading(false);
+      return undefined;
+    }
 
-  return chunks.map(chunk => {
-    // Try to match "Input: X → Output: Y" (with optional Explanation: Z)
-    const inputMatch  = chunk.match(/Input:\s*(.+?)(?=→|Output:|$)/i);
-    const outputMatch = chunk.match(/(?:→|Output:)\s*(.+?)(?=Explanation:|$)/i);
-    const explainMatch = chunk.match(/Explanation:\s*(.+)/i);
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    fetch(`${API_URL}problems/details?url=${encodeURIComponent(question.url)}`, { signal: controller.signal })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load statement');
+        setHtml(data.html);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [question.platform, question.url]);
 
-    return {
-      input:       inputMatch  ? inputMatch[1].trim()  : chunk.trim(),
-      output:      outputMatch ? outputMatch[1].trim()  : '',
-      explanation: explainMatch ? explainMatch[1].trim() : '',
-    };
-  });
-};
+  const themedHtml = useMemo(() => {
+    if (!html) return html;
+    const themeStyles = dark
+      ? `
+        :root { color-scheme: dark !important; }
+        html, body { background: #111318 !important; color: #cbd5e1 !important; }
+        h1, h2, h3, h4, h5, h6, strong, b { color: #f1f5f9 !important; }
+        p, li, span, div, section, article, label { color: #cbd5e1 !important; }
+        code, pre, input, textarea {
+          background: #0c0e12 !important;
+          border-color: rgba(255,255,255,.08) !important;
+          color: #e2e8f0 !important;
+        }
+        a { color: #a78bfa !important; }
+      `
+      : `
+        :root { color-scheme: light !important; }
+        html, body { background: #ffffff !important; color: #334155 !important; }
+        h1, h2, h3, h4, h5, h6, strong, b { color: #0f172a !important; }
+        p, li, span, div, section, article, label { color: #334155 !important; }
+        code, pre { background: #f8fafc !important; border-color: #e2e8f0 !important; color: #334155 !important; }
+        input, textarea { background: #ffffff !important; color: #334155 !important; }
+        a { color: #7c3aed !important; }
+      `;
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+    return html.replace('</head>', `<style>${themeStyles}</style></head>`);
+  }, [dark, html]);
 
-const DiffBadge = ({ difficulty }) => {
-  const d = difficulty?.toLowerCase();
-  const s = DIFF[d] || { text: 'text-gray-400', bg: 'bg-gray-400/10', border: 'border-gray-400/20' };
   return (
-    <span className={`text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-md border ${s.text} ${s.bg} ${s.border}`}>
-      {difficulty || 'N/A'}
-    </span>
-  );
-};
-
-// ── ProblemPanel ──────────────────────────────────────────────────────────────
-const ProblemPanel = ({ question }) => {
-  const [activeTab, setActiveTab] = useState('description');
-  if (!question) return null;
-
-  const examples = parseExample(question.example);
-
-  const tabs = [
-    { id: 'description', icon: <BookOpen size={12} />,    label: 'Description' },
-    { id: 'testcases',   icon: <FlaskConical size={12} />, label: `Test Cases${examples.length ? ` (${examples.length})` : ''}` },
-  ];
-
-  return (
-    <div className="h-full flex flex-col" style={{ backgroundColor: '#0b1a14' }}>
-
-      {/* ── Header ── */}
-      <div className="px-5 pt-5 pb-3 border-b border-white/[0.06] shrink-0">
-        <div className="flex items-start gap-3 flex-wrap mb-2">
-          <h2 className="text-base font-black tracking-tight flex-1 min-w-0 leading-snug" style={{ color: '#f8faf9' }}>
-            {question.name}
-          </h2>
-          <DiffBadge difficulty={question.difficulty} />
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] uppercase tracking-widest opacity-40 font-bold">{question.topicTitle}</span>
-          <span className="opacity-20 text-xs">·</span>
-          <span className={`text-[10px] uppercase tracking-widest font-bold ${question.platform === 'leetcode' ? 'text-amber-400/60' : 'text-blue-400/60'}`}>
-            {question.platform}
+    <section className={`flex h-full min-h-0 flex-col ${dark ? 'bg-[#111318]' : 'bg-white'}`}>
+      <div className={`shrink-0 border-b px-5 py-4 ${dark ? 'border-white/5' : 'border-slate-200'}`}>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className={`mb-1 text-[10px] font-bold uppercase tracking-[0.18em] ${dark ? 'text-slate-500' : 'text-slate-400'}`}>
+              {question.topicTitle || 'Problem solving'}
+            </p>
+            <h1 className="truncate text-base font-semibold">{question.name}</h1>
+          </div>
+          <span className={`rounded-md border px-2 py-1 text-[10px] font-bold uppercase ${difficultyClasses[question.difficulty?.toLowerCase()] || 'border-slate-500/20 text-slate-400'}`}>
+            {question.difficulty || 'Practice'}
           </span>
-          <a
-            href={question.url} target="_blank" rel="noopener noreferrer"
-            className="ml-auto flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-40 hover:opacity-80 transition-opacity"
-            style={{ color: '#10b981' }}
-          >
-            <ExternalLink size={10} /> Original
+        </div>
+        <div className="mt-4 flex items-center gap-4 text-xs">
+          <span className="flex items-center gap-1.5 text-violet-400"><FileText size={13} /> Description</span>
+          <a href={question.url} target="_blank" rel="noreferrer" className={`ml-auto flex items-center gap-1.5 ${dark ? 'text-slate-500 hover:text-slate-200' : 'text-slate-400 hover:text-slate-700'}`}>
+            Original <ExternalLink size={12} />
           </a>
         </div>
       </div>
-
-      {/* ── Tabs ── */}
-      <div className="flex border-b border-white/[0.06] shrink-0 bg-black/20">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-widest transition-all border-b-2 ${
-              activeTab === tab.id
-                ? 'border-emerald-400 text-emerald-400'
-                : 'border-transparent opacity-40 hover:opacity-70'
-            }`}
-          >
-            {tab.icon} {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── Tab Content ── */}
-      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
-
-        {/* ── DESCRIPTION TAB ── */}
-        {activeTab === 'description' && (
-          <>
-            {question.description ? (
-              <>
-                {/* Main description */}
-                <p className="text-[13.5px] leading-relaxed" style={{ color: 'rgba(248,250,249,0.82)' }}>
-                  {question.description}
-                </p>
-
-                {/* Inline example preview inside description */}
-                {examples.length > 0 && (
-                  <div className="space-y-3 pt-1">
-                    {examples.map((ex, i) => (
-                      <div
-                        key={i}
-                        className="rounded-xl border overflow-hidden"
-                        style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(0,0,0,0.25)' }}
-                      >
-                        <div className="px-3 py-1.5 border-b border-white/[0.05]" style={{ backgroundColor: 'rgba(255,255,255,0.02)' }}>
-                          <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-40">
-                            Example {examples.length > 1 ? i + 1 : ''}
-                          </span>
-                        </div>
-                        <div className="p-3 font-mono text-xs space-y-2">
-                          {ex.input && (
-                            <div className="flex gap-2 items-start">
-                              <span className="shrink-0 text-[10px] uppercase tracking-widest font-extrabold opacity-40 mt-0.5 w-14">Input</span>
-                              <span className="text-emerald-300/90 break-all">{ex.input}</span>
-                            </div>
-                          )}
-                          {ex.output && (
-                            <div className="flex gap-2 items-start">
-                              <span className="shrink-0 text-[10px] uppercase tracking-widest font-extrabold opacity-40 mt-0.5 w-14">Output</span>
-                              <span className="text-amber-300/90 break-all">{ex.output}</span>
-                            </div>
-                          )}
-                          {ex.explanation && (
-                            <div className="flex gap-2 items-start pt-1 border-t border-white/[0.04]">
-                              <span className="shrink-0 text-[10px] uppercase tracking-widest font-extrabold opacity-40 mt-0.5 w-14">Why</span>
-                              <span className="opacity-60 font-sans text-[12px] leading-relaxed">{ex.explanation}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Link to full problem */}
-                <div className="pt-2">
-                  <a
-                    href={question.url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg border transition-opacity opacity-50 hover:opacity-90"
-                    style={{ borderColor: 'rgba(16,185,129,0.25)', color: '#10b981', backgroundColor: 'rgba(16,185,129,0.05)' }}
-                  >
-                    <ExternalLink size={11} /> Full problem on {question.platform === 'leetcode' ? 'LeetCode' : 'Codeforces'}
-                  </a>
-                </div>
-              </>
-            ) : (
-              <div className="text-[13px] opacity-50 space-y-3">
-                <p>No local description available.</p>
-                <a href={question.url} target="_blank" rel="noopener noreferrer"
-                   className="inline-flex items-center gap-1.5 text-xs font-bold underline" style={{ color: '#10b981' }}>
-                  <ExternalLink size={12} /> Open on {question.platform === 'leetcode' ? 'LeetCode' : 'Codeforces'}
-                </a>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* ── TEST CASES TAB ── */}
-        {activeTab === 'testcases' && (
-          <div className="space-y-3">
-            {examples.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 gap-3 opacity-30">
-                <FlaskConical size={28} />
-                <p className="text-[11px] uppercase tracking-widest font-bold">No test cases available</p>
-              </div>
-            ) : (
-              examples.map((ex, i) => (
-                <div
-                  key={i}
-                  className="rounded-xl border overflow-hidden"
-                  style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(0,0,0,0.3)' }}
-                >
-                  {/* Case header */}
-                  <div
-                    className="flex items-center justify-between px-4 py-2 border-b border-white/[0.05]"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.02)' }}
-                  >
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-40">
-                      Case {i + 1}
-                    </span>
-                    <span className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: 'rgba(16,185,129,0.08)', color: 'rgba(16,185,129,0.6)' }}>
-                      sample
-                    </span>
-                  </div>
-
-                  <div className="p-4 space-y-3 font-mono text-[12px]">
-                    {/* Input block */}
-                    {ex.input && (
-                      <div>
-                        <span className="block text-[9px] font-extrabold uppercase tracking-widest opacity-40 mb-1.5">
-                          Input
-                        </span>
-                        <pre
-                          className="rounded-lg px-3 py-2.5 text-emerald-300 whitespace-pre-wrap break-all leading-relaxed"
-                          style={{ backgroundColor: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.12)' }}
-                        >
-                          {ex.input}
-                        </pre>
-                      </div>
-                    )}
-
-                    {/* Expected output block */}
-                    {ex.output && (
-                      <div>
-                        <span className="block text-[9px] font-extrabold uppercase tracking-widest opacity-40 mb-1.5">
-                          Expected Output
-                        </span>
-                        <pre
-                          className="rounded-lg px-3 py-2.5 text-amber-300 whitespace-pre-wrap break-all leading-relaxed"
-                          style={{ backgroundColor: 'rgba(251,191,36,0.06)', border: '1px solid rgba(251,191,36,0.12)' }}
-                        >
-                          {ex.output}
-                        </pre>
-                      </div>
-                    )}
-
-                    {/* Explanation */}
-                    {ex.explanation && (
-                      <div className="pt-1 border-t border-white/[0.05]">
-                        <span className="block text-[9px] font-extrabold uppercase tracking-widest opacity-40 mb-1.5">
-                          Explanation
-                        </span>
-                        <p className="font-sans text-[12px] leading-relaxed opacity-60">{ex.explanation}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
+      <div className="min-h-0 flex-1">
+        {loading && <div className="flex h-full items-center justify-center gap-2 text-xs text-slate-500"><Loader2 size={15} className="animate-spin" /> Loading problem...</div>}
+        {!loading && error && (
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-slate-500">
+            <FileText size={28} />
+            <p>{error}</p>
+            <p>{question.description}</p>
           </div>
         )}
+        {!loading && html && (
+          <iframe
+            key={`${question.id}-${dark ? 'dark' : 'light'}`}
+            title={`${question.name} statement`}
+            srcDoc={themedHtml}
+            sandbox=""
+            className={`h-full w-full border-0 ${dark ? 'bg-[#111318]' : 'bg-white'}`}
+          />
+        )}
       </div>
-    </div>
+    </section>
   );
-};
+}
 
-// ── ConsolePanel ──────────────────────────────────────────────────────────────
-const ConsolePanel = ({ output, isRunning, executionStatus }) => {
-  const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [output]);
+function ResultsPanel({
+  activeTab, setActiveTab, input, setInput, expected, setExpected,
+  output, status, running, runtime, memory, dark,
+}) {
+  const tabs = [
+    { id: 'tests', label: 'Test Results', icon: FlaskConical },
+    { id: 'console', label: 'Console', icon: Terminal },
+    { id: 'stats', label: 'Runtime Statistics', icon: Gauge },
+  ];
+  const statusInfo = statusConfig[status];
+  const StatusIcon = statusInfo?.icon;
 
   return (
-    <div className="h-full flex flex-col" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="flex items-center gap-2.5 px-4 py-2 border-b border-white/[0.05] shrink-0">
-        {isRunning
-          ? <Loader2 size={13} className="animate-spin text-amber-400" />
-          : executionStatus === 'success'
-            ? <CheckCircle size={13} className="text-emerald-400" />
-            : executionStatus === 'error'
-              ? <XCircle size={13} className="text-rose-400" />
-              : <Terminal size={13} className="opacity-30" />
-        }
-        <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-40">Console</span>
-        {executionStatus && !isRunning && (
-          <span className={`ml-auto text-[10px] font-bold uppercase tracking-wider ${executionStatus === 'success' ? 'text-emerald-400' : 'text-rose-400'}`}>
-            {executionStatus === 'success' ? '✓ Passed' : '✗ Error'}
+    <section className={`flex h-full min-h-0 flex-col ${dark ? 'bg-[#111318]' : 'bg-white'}`}>
+      <div className={`flex h-10 shrink-0 items-center border-b px-2 ${dark ? 'border-white/5' : 'border-slate-200'}`}>
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button key={id} onClick={() => setActiveTab(id)}
+            className={`relative flex h-full items-center gap-1.5 px-3 text-[11px] font-medium transition-colors ${activeTab === id ? 'text-violet-400' : 'text-slate-500 hover:text-slate-300'}`}>
+            <Icon size={12} /> {label}
+            {activeTab === id && <motion.span layoutId="result-tab" className="absolute inset-x-2 bottom-0 h-0.5 bg-violet-500" />}
+          </button>
+        ))}
+        {statusInfo && !running && (
+          <span className={`ml-auto mr-2 flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-bold uppercase ${statusInfo.className}`}>
+            <StatusIcon size={11} /> {statusInfo.label}
           </span>
         )}
+        {running && <span className="ml-auto mr-3 flex items-center gap-1.5 text-[10px] font-bold uppercase text-amber-400"><Loader2 size={11} className="animate-spin" /> Running</span>}
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed">
-        {!output && !isRunning && <p className="opacity-20 italic select-none">Run your code to see output here…</p>}
-        {isRunning && <p className="opacity-50 animate-pulse">Executing…</p>}
-        {output && (
-          <pre className={`whitespace-pre-wrap break-words ${executionStatus === 'error' ? 'text-rose-300' : 'text-emerald-300'}`}>
-            {output}
-          </pre>
-        )}
-        <div ref={endRef} />
+      <div className="min-h-0 flex-1 overflow-auto p-3">
+        <AnimatePresence mode="wait">
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="h-full">
+            {activeTab === 'tests' && (
+              <div className="grid h-full grid-cols-2 gap-3 max-sm:grid-cols-1">
+                <label className="flex min-h-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Test input
+                  <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="Input passed to solve(input)"
+                    className={`min-h-[70px] flex-1 resize-none rounded-md border p-2.5 font-mono text-xs outline-none focus:border-violet-500 ${dark ? 'border-white/10 bg-[#0c0e12] text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-700'}`} />
+                </label>
+                <label className="flex min-h-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Expected output
+                  <textarea value={expected} onChange={(event) => setExpected(event.target.value)} placeholder="Required to validate Accepted"
+                    className={`min-h-[70px] flex-1 resize-none rounded-md border p-2.5 font-mono text-xs outline-none focus:border-violet-500 ${dark ? 'border-white/10 bg-[#0c0e12] text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-700'}`} />
+                </label>
+              </div>
+            )}
+            {activeTab === 'console' && (
+              <pre className={`h-full whitespace-pre-wrap rounded-md border p-3 font-mono text-xs leading-relaxed ${dark ? 'border-white/5 bg-[#0c0e12] text-slate-300' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+                {running ? 'Executing solution...' : output || 'Run code to view compiler output.'}
+              </pre>
+            )}
+            {activeTab === 'stats' && (
+              <div className="grid grid-cols-2 gap-3">
+                {[['Runtime', runtime ? `${runtime}s` : '--'], ['Memory', memory ? `${memory} KB` : '--']].map(([label, value]) => (
+                  <div key={label} className={`rounded-lg border p-4 ${dark ? 'border-white/5 bg-white/[0.02]' : 'border-slate-200 bg-slate-50'}`}>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                    <p className="mt-2 text-xl font-semibold">{value}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
-};
+}
 
-// ─── Main SolvePage ───────────────────────────────────────────────────────────
+export default function SolvePage() {
+  const questionId = decodeURIComponent(window.location.pathname.match(/\/solve\/(.+)/)?.[1] || '');
+  const questionIndex = QUESTIONS.findIndex((item) => item.id === questionId);
+  const question = QUESTIONS[questionIndex];
+  const [language, setLanguage] = useState(LANGUAGES[0]);
+  const [code, setCode] = useState(LANGUAGES[0].stub);
+  const [dark, setDark] = useState(true);
+  const [problemWidth, setProblemWidth] = useState(38);
+  const [resultsHeight, setResultsHeight] = useState(31);
+  const [problemOpen, setProblemOpen] = useState(true);
+  const [proMode, setProMode] = useState(false);
+  const [activeTab, setActiveTab] = useState('tests');
+  const [input, setInput] = useState('');
+  const [expected, setExpected] = useState('');
+  const [output, setOutput] = useState('');
+  const [status, setStatus] = useState(null);
+  const [runtime, setRuntime] = useState(null);
+  const [memory, setMemory] = useState(null);
+  const [running, setRunning] = useState(false);
+  const dragRef = useRef(false);
 
-function SolvePage() {
-  const questionId = (() => {
-    const m = window.location.pathname.match(/\/solve\/(.+)/);
-    return m ? decodeURIComponent(m[1]) : null;
-  })();
-
-  const question = questionId ? findQuestion(questionId) : null;
-
-  const [selectedLang, setSelectedLang]       = useState(LANGUAGE_OPTIONS[0]);
-  const [code, setCode]                       = useState(LANGUAGE_OPTIONS[0].stub);
-  const [consoleOutput, setConsoleOutput]     = useState('');
-  const [isRunning, setIsRunning]             = useState(false);
-  const [isSubmitting, setIsSubmitting]       = useState(false);
-  const [executionStatus, setExecutionStatus] = useState(null);
-  const [isCompleted, setIsCompleted]         = useState(false);
-  const [langMenuOpen, setLangMenuOpen]       = useState(false);
-  const [consoleHeight, setConsoleHeight]     = useState(200);
-  const [panelWidth, setPanelWidth]           = useState(42);
-  const [isDragging, setIsDragging]           = useState(false);
-
-  const editorRef = useRef(null);
-
-  // ── Fetch completion status ──────────────────────────────────────────────────
-  useEffect(() => {
-    if (!questionId) return;
-    (async () => {
-      try {
-        const res  = await fetch(`${API_URL}progress`, { credentials: 'include' });
-        const data = await res.json();
-        if (data.success && data.data)
-          setIsCompleted(data.data.some(r => r.questionId === questionId));
-      } catch {}
-    })();
-  }, [questionId]);
-
-  // ── Language change: swap stub ───────────────────────────────────────────────
-  const handleLangChange = (lang) => {
-    setSelectedLang(lang);
-    setLangMenuOpen(false);
-    setCode(lang.stub);
+  const goToQuestion = (index) => {
+    if (QUESTIONS[index]) window.location.href = `/solve/${QUESTIONS[index].id}`;
   };
 
-  // ── Run ──────────────────────────────────────────────────────────────────────
-  const handleRunCode = useCallback(async () => {
-    if (isRunning) return;
-    setIsRunning(true);
-    setConsoleOutput('');
-    setExecutionStatus(null);
+  const runCode = useCallback(async () => {
+    if (running) return;
+    setRunning(true);
+    setStatus(null);
+    setActiveTab('console');
     try {
-      const res  = await fetch(`${API_URL}execute`, {
+      const response = await fetch(`${API_URL}execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ code, language: selectedLang.value, questionId }),
+        body: JSON.stringify({ code, language: language.value, stdin: input, expectedOutput: expected, functionOnly: true }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setConsoleOutput(data.stdout || data.output || 'No output returned.');
-        setExecutionStatus('success');
+      const data = await response.json();
+      setRuntime(data.time || null);
+      setMemory(data.memory || null);
+      if (!data.success) {
+        setStatus('error');
+        setOutput(data.stderr || data.error || 'Execution failed.');
+      } else if (data.accepted) {
+        setStatus('accepted');
+        setOutput(`Accepted\n\n${data.stdout || ''}`);
+      } else if (data.checked) {
+        setStatus('failed');
+        setOutput(`Wrong Answer\n\nYour output:\n${data.stdout || '(empty)'}\n\nExpected:\n${data.expectedOutput}`);
       } else {
-        setConsoleOutput(data.stderr || data.error || 'Execution failed.');
-        setExecutionStatus('error');
+        setStatus('ran');
+        setOutput(data.stdout || 'Program finished with no output.');
       }
-    } catch (err) {
-      setConsoleOutput(`Network error: ${err.message}`);
-      setExecutionStatus('error');
+    } catch (error) {
+      setStatus('error');
+      setOutput(`Network error: ${error.message}`);
     } finally {
-      setIsRunning(false);
+      setRunning(false);
     }
-  }, [code, selectedLang, questionId, isRunning]);
+  }, [code, expected, input, language.value, running]);
 
-  // ── Submit ───────────────────────────────────────────────────────────────────
-  const handleSubmit = useCallback(async () => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    setConsoleOutput('');
-    setExecutionStatus(null);
-    try {
-      const res  = await fetch(`${API_URL}execute`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ code, language: selectedLang.value, questionId, submit: true }),
-      });
-      const data = await res.json();
-      const ok   = data.success && data.allTestsPassed;
-      setConsoleOutput(ok
-        ? `✓ All test cases passed!\n\n${data.stdout || ''}`
-        : `✗ ${data.stderr || data.error || 'Some test cases failed.'}`
-      );
-      setExecutionStatus(ok ? 'success' : 'error');
-      if (ok) {
-        setIsCompleted(true);
-        await fetch(`${API_URL}progress/toggle`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ questionId, platform: question?.platform }),
-        });
-      }
-    } catch (err) {
-      setConsoleOutput(`Network error: ${err.message}`);
-      setExecutionStatus('error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [code, selectedLang, questionId, isSubmitting, question]);
-
-  // ── Ctrl+Enter ───────────────────────────────────────────────────────────────
   useEffect(() => {
-    const h = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); handleRunCode(); } };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [handleRunCode]);
+    const handler = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        runCode();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [runCode]);
 
-  // ── Horizontal resize ────────────────────────────────────────────────────────
-  const startHResize = (e) => {
-    e.preventDefault();
-    const startX = e.clientX, startW = panelWidth;
-    const onMove = (ev) => setPanelWidth(Math.min(65, Math.max(25, startW + ((ev.clientX - startX) / window.innerWidth) * 100)));
-    const onUp   = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); setIsDragging(false); };
-    setIsDragging(true);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+  const startHorizontalResize = (event) => {
+    event.preventDefault();
+    dragRef.current = true;
+    const move = (moveEvent) => setProblemWidth(Math.min(65, Math.max(20, (moveEvent.clientX / window.innerWidth) * 100)));
+    const stop = () => {
+      dragRef.current = false;
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', stop);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
   };
 
-  // ── Vertical console resize ──────────────────────────────────────────────────
-  const startVResize = (e) => {
-    e.preventDefault();
-    const startY = e.clientY, startH = consoleHeight;
-    const onMove = (ev) => setConsoleHeight(Math.min(500, Math.max(60, startH + (startY - ev.clientY))));
-    const onUp   = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
+  const startVerticalResize = (event) => {
+    event.preventDefault();
+    dragRef.current = true;
+    const move = (moveEvent) => setResultsHeight(Math.min(65, Math.max(18, ((window.innerHeight - moveEvent.clientY) / window.innerHeight) * 100)));
+    const stop = () => {
+      dragRef.current = false;
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', stop);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', stop);
   };
 
-  const handleBack = () => { const a = new Audio('/sword.mp3'); a.volume = 0.3; a.play().catch(() => {}); window.history.back(); };
+  const shell = dark ? 'bg-[#090b0f] text-slate-200' : 'bg-slate-100 text-slate-900';
+  const border = dark ? 'border-white/5' : 'border-slate-200';
+  const button = dark ? 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]' : 'border-slate-200 bg-white hover:bg-slate-50';
 
-  // ── Not found ────────────────────────────────────────────────────────────────
-  if (!question) {
+  if (!question) return <div className={`flex h-screen items-center justify-center ${shell}`}>Problem not found.</div>;
+
+  if (question.platform === 'codeforces') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-5" style={{ backgroundColor: '#0b1a14', color: '#f8faf9' }}>
-        <Shield size={40} className="opacity-20" />
-        <p className="text-base font-black uppercase tracking-widest opacity-40">Question not found</p>
-        <button onClick={handleBack} className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/10 text-xs font-bold uppercase tracking-wider hover:bg-white/5 transition-all" style={{ color: '#10b981' }}>
-          <ArrowLeft size={13} /> Back to Arena
-        </button>
+      <div className={`relative flex h-screen flex-col overflow-hidden ${shell}`}>
+        <header className={`flex h-12 shrink-0 items-center gap-2 border-b px-2 ${border} ${dark ? 'bg-[#111318]' : 'bg-white'}`}>
+          <button onClick={() => window.history.back()} className={`rounded-md border p-2 ${button}`} title="Back"><ArrowLeft size={14} /></button>
+          <span className="min-w-0 flex-1 truncate px-2 text-xs font-semibold">{question.name}</span>
+          <button onClick={() => setDark((value) => !value)} className={`rounded-md border p-2 ${button}`} title="Toggle theme">
+            {dark ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
+        </header>
+
+        <div className={`flex min-h-0 flex-1 items-center justify-center p-6 ${dark ? 'bg-[#090b0f]' : 'bg-slate-100'}`}>
+          <div className={`rounded-xl border px-6 py-5 text-center ${dark ? 'border-white/5 bg-white/[0.02] text-slate-500' : 'border-slate-200 bg-white text-slate-400'}`}>
+            <LockKeyhole size={24} className="mx-auto mb-3" />
+            <p className="text-sm font-medium">Codeforces workspace requires premium access</p>
+          </div>
+        </div>
+
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className={`w-full max-w-md rounded-2xl border p-6 text-center shadow-2xl ${dark ? 'border-white/10 bg-[#15181e]' : 'border-slate-200 bg-white'}`}
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400">
+              <LockKeyhole size={22} />
+            </div>
+            <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-400">Codeforces Premium Access</p>
+            <h1 className="mt-2 text-xl font-semibold">{question.name}</h1>
+            <p className={`mt-3 text-sm leading-6 ${dark ? 'text-slate-400' : 'text-slate-600'}`}>
+              Running Codeforces problems and code evaluation on external servers creates significant infrastructure costs for CodeRizz Engineers.
+            </p>
+
+            <div className={`my-5 rounded-xl border px-4 py-4 ${dark ? 'border-white/5 bg-black/20' : 'border-slate-200 bg-slate-50'}`}>
+              <div className="flex items-center justify-center gap-1 text-3xl font-bold">
+                <IndianRupee size={24} />7,500
+              </div>
+              <p className="mt-1 text-[11px] text-slate-500">Pay once and enjoy the Codeforces rounds</p>
+            </div>
+
+            <button type="button" onClick={() => window.alert('Razorpay payment link will be added soon.')}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-400">
+              <IndianRupee size={15} /> Pay ₹7,500
+            </button>
+            <a href={question.url} target="_blank" rel="noreferrer"
+              className={`mt-3 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors ${dark ? 'border-white/10 hover:bg-white/5' : 'border-slate-200 bg-white hover:bg-slate-100'}`}>
+              Solve directly on Codeforces <ExternalLink size={14} />
+            </a>
+            <button type="button" onClick={() => window.history.back()} className="mt-4 text-xs text-slate-500 hover:text-slate-300">
+              Return to problem list
+            </button>
+          </motion.div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div
-      className="flex flex-col h-screen overflow-hidden"
-      style={{ backgroundColor: '#0b1a14', color: '#f8faf9', userSelect: isDragging ? 'none' : 'auto' }}
-    >
-      {/* ── Top Nav ──────────────────────────────────────────────────────────── */}
-      <header
-        className="flex items-center gap-3 px-4 py-2 shrink-0 border-b"
-        style={{ borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(5,13,10,0.95)', zIndex: 50 }}
-      >
-        <button onClick={handleBack}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-widest border border-white/10 hover:bg-white/5 transition-all active:scale-95 shrink-0"
-          style={{ color: '#10b981' }}>
-          <ArrowLeft size={12} />
-          <span className="hidden sm:inline">Arena</span>
-        </button>
-
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="text-sm font-black tracking-wide truncate" title={question.name}>{question.name}</span>
-          <DiffBadge difficulty={question.difficulty} />
-          {isCompleted && <CheckCircle size={14} className="text-emerald-400 shrink-0" fill="rgba(16,185,129,0.2)" />}
+    <div className={`flex h-screen flex-col overflow-hidden ${shell}`} style={{ userSelect: dragRef.current ? 'none' : 'auto' }}>
+      <style>{`
+        @media (max-width: 820px) {
+          .solve-workspace { flex-direction: column; }
+          .solve-problem-pane {
+            width: 100% !important;
+            height: 42% !important;
+            border-right: 0 !important;
+            border-bottom: 1px solid rgba(148, 163, 184, .18);
+          }
+          .solve-horizontal-splitter { display: none; }
+        }
+      `}</style>
+      <header className={`flex h-12 shrink-0 items-center gap-2 border-b px-2 ${border} ${dark ? 'bg-[#111318]' : 'bg-white'}`}>
+        <button onClick={() => window.history.back()} className={`rounded-md border p-2 ${button}`} title="Back"><ArrowLeft size={14} /></button>
+        <div className="flex items-center">
+          <button disabled={questionIndex <= 0} onClick={() => goToQuestion(questionIndex - 1)} className={`rounded-l-md border p-2 disabled:opacity-25 ${button}`} title="Previous problem"><ChevronLeft size={14} /></button>
+          <button disabled={questionIndex >= QUESTIONS.length - 1} onClick={() => goToQuestion(questionIndex + 1)} className={`rounded-r-md border border-l-0 p-2 disabled:opacity-25 ${button}`} title="Next problem"><ChevronRight size={14} /></button>
         </div>
-
-        {/* Language selector — high z-index so it floats above Monaco */}
-        <div className="relative shrink-0" style={{ zIndex: 9999 }}>
-          <button
-            onClick={() => setLangMenuOpen(v => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-extrabold uppercase tracking-widest hover:bg-white/5 transition-all"
-            style={{ borderColor: 'rgba(255,255,255,0.15)', color: '#10b981', backgroundColor: 'rgba(16,185,129,0.06)' }}
-          >
-            {selectedLang.label}
-            <ChevronDown size={11} className={`transition-transform duration-200 ${langMenuOpen ? 'rotate-180' : ''}`} />
-          </button>
-
-          {langMenuOpen && (
-            <>
-              <div className="fixed inset-0" style={{ zIndex: 9998 }} onClick={() => setLangMenuOpen(false)} />
-              <div
-                className="absolute right-0 top-full mt-1.5 rounded-xl border overflow-hidden shadow-2xl"
-                style={{ backgroundColor: '#0a1f16', borderColor: 'rgba(255,255,255,0.12)', zIndex: 9999, minWidth: '145px' }}
-              >
-                {LANGUAGE_OPTIONS.map(lang => (
-                  <button
-                    key={lang.value}
-                    onClick={() => handleLangChange(lang)}
-                    className={`w-full px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-left transition-all hover:bg-white/5 flex items-center justify-between ${
-                      selectedLang.value === lang.value ? 'text-emerald-400 bg-emerald-400/5' : 'opacity-50 hover:opacity-90'
-                    }`}
-                  >
-                    {lang.label}
-                    {selectedLang.value === lang.value && <CheckCircle size={11} className="text-emerald-400" />}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-
-        <button
-          onClick={() => setCode(selectedLang.stub)}
-          title="Reset to starter code"
-          className="p-1.5 rounded-lg border border-white/10 opacity-40 hover:opacity-80 hover:bg-white/5 transition-all active:scale-95 shrink-0"
-        >
-          <RotateCcw size={12} />
+        <span className="min-w-0 flex-1 truncate px-2 text-xs font-semibold">{question.name}</span>
+        <button onClick={() => setProblemOpen((value) => !value)} className={`rounded-md border p-2 ${button}`} title="Toggle problem panel">
+          {problemOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
         </button>
-
-        <button
-          onClick={handleRunCode}
-          disabled={isRunning || isSubmitting}
-          title="Run (Ctrl+Enter)"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-widest transition-all active:scale-95 disabled:opacity-40 border border-emerald-500/30 shrink-0"
-          style={{ backgroundColor: 'rgba(16,185,129,0.1)', color: '#10b981' }}
-        >
-          {isRunning ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} fill="currentColor" />}
-          Run
+        <button onClick={() => setProMode((value) => !value)} className={`rounded-md border p-2 ${button}`} title="Toggle pro mode">
+          {proMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
-
-        <button
-          onClick={handleSubmit}
-          disabled={isRunning || isSubmitting}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-widest transition-all active:scale-95 disabled:opacity-40 shrink-0"
-          style={{ backgroundColor: '#10b981', color: '#051a10' }}
-        >
-          {isSubmitting ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />}
-          Submit
+        <button onClick={() => setDark((value) => !value)} className={`rounded-md border p-2 ${button}`} title="Toggle theme">
+          {dark ? <Sun size={14} /> : <Moon size={14} />}
+        </button>
+        <button onClick={runCode} disabled={running} className="flex items-center gap-1.5 rounded-md border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-[11px] font-semibold text-violet-400 hover:bg-violet-500/20 disabled:opacity-50">
+          {running ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} fill="currentColor" />} Run Code
+        </button>
+        <button onClick={runCode} disabled={running || !expected.trim()} title={expected.trim() ? 'Submit against expected output (Ctrl+Enter)' : 'Add expected output before submitting'}
+          className="flex items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-2 text-[11px] font-semibold text-[#07120d] hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-35">
+          <CheckCircle2 size={12} /> Submit
+          <kbd className="ml-1 hidden text-[9px] opacity-60 sm:inline">Ctrl Enter</kbd>
         </button>
       </header>
 
-      {/* ── Split body ───────────────────────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
+      <main className="solve-workspace flex min-h-0 flex-1">
+        <AnimatePresence initial={false}>
+          {problemOpen && !proMode && (
+            <motion.div initial={{ width: 0, opacity: 0 }} animate={{ width: `${problemWidth}%`, opacity: 1 }} exit={{ width: 0, opacity: 0 }}
+              transition={{ duration: 0.18 }} className={`solve-problem-pane min-w-0 overflow-hidden border-r ${border}`}>
+              <ProblemPanel question={question} dark={dark} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {problemOpen && !proMode && <div onMouseDown={startHorizontalResize} className="solve-horizontal-splitter w-1 cursor-col-resize bg-transparent transition-colors hover:bg-violet-500" />}
 
-        {/* Left: problem panel */}
-        <div
-          className="flex-none overflow-hidden border-r"
-          style={{ width: `${panelWidth}%`, borderColor: 'rgba(255,255,255,0.06)' }}
-        >
-          <ProblemPanel question={question} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <section className={`flex min-h-0 flex-1 flex-col ${dark ? 'bg-[#111318]' : 'bg-white'}`}>
+            <div className={`flex h-10 shrink-0 items-center gap-2 border-b px-3 ${border}`}>
+              <Code2 size={13} className="text-violet-400" />
+              <span className="text-[11px] font-semibold">Code</span>
+              <select value={language.value} onChange={(event) => {
+                const next = LANGUAGES.find((item) => item.value === event.target.value);
+                setLanguage(next);
+                setCode(next.stub);
+              }} className={`ml-auto rounded border px-2 py-1 text-[11px] outline-none ${dark ? 'border-white/10 bg-[#181b21]' : 'border-slate-200 bg-white'}`}>
+                {LANGUAGES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              </select>
+              <button onClick={() => setCode(language.stub)} className="p-1.5 text-slate-500 hover:text-violet-400" title="Reset code"><RotateCcw size={13} /></button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <Editor height="100%" language={language.monaco} value={code} onChange={(value) => setCode(value || '')} theme={dark ? 'vs-dark' : 'vs'}
+                options={{ fontSize: 13, fontFamily: '"JetBrains Mono", Consolas, monospace', minimap: { enabled: false }, scrollBeyondLastLine: false, padding: { top: 14 }, smoothScrolling: true, automaticLayout: true, wordWrap: 'on' }} />
+            </div>
+          </section>
+          {!proMode && <div onMouseDown={startVerticalResize} className="h-1 cursor-row-resize bg-transparent transition-colors hover:bg-violet-500" />}
+          {!proMode && (
+            <div className={`shrink-0 border-t ${border}`} style={{ height: `${resultsHeight}%` }}>
+              <ResultsPanel activeTab={activeTab} setActiveTab={setActiveTab} input={input} setInput={setInput} expected={expected} setExpected={setExpected}
+                output={output} status={status} running={running} runtime={runtime} memory={memory} dark={dark} />
+            </div>
+          )}
         </div>
-
-        {/* H-resize handle */}
-        <div
-          onMouseDown={startHResize}
-          className="w-1 shrink-0 cursor-col-resize transition-colors hover:bg-emerald-500/50"
-          style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
-        />
-
-        {/* Right: editor + console */}
-        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-          <div className="flex-1 overflow-hidden">
-            <Editor
-              height="100%"
-              language={selectedLang.monacoLang}
-              value={code}
-              onChange={val => setCode(val || '')}
-              onMount={editor => { editorRef.current = editor; }}
-              theme="vs-dark"
-              options={{
-                fontSize: 13,
-                fontFamily: '"JetBrains Mono", "Fira Code", monospace',
-                fontLigatures: true,
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-                padding: { top: 14, bottom: 14 },
-                lineNumbers: 'on',
-                renderLineHighlight: 'gutter',
-                bracketPairColorization: { enabled: true },
-                smoothScrolling: true,
-                cursorSmoothCaretAnimation: 'on',
-                tabSize: 4,
-                wordWrap: 'on',
-                scrollbar: { verticalScrollbarSize: 5, horizontalScrollbarSize: 5 },
-              }}
-            />
-          </div>
-
-          <div
-            onMouseDown={startVResize}
-            className="h-1 shrink-0 cursor-row-resize transition-colors hover:bg-emerald-500/50"
-            style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
-          />
-
-          <div style={{ height: consoleHeight }} className="shrink-0 overflow-hidden">
-            <ConsolePanel output={consoleOutput} isRunning={isRunning || isSubmitting} executionStatus={executionStatus} />
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
-
-export default SolvePage;

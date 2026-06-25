@@ -24,6 +24,11 @@ import oauthRoutes from './routes/authOAuth.js';
 import progressRoutes from './routes/progressRoutes.js';
 import githubRoutes from './routes/github.js';
 import contestRoutes from './routes/contestRoutes.js';
+import courseProgressRoutes from './routes/courseProgressRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
+import executeRoutes from './routes/executeRoutes.js';
+import problemRoutes from './routes/problemRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
 
 // ⚠️ Crucial Fix: Ensure your errorHandler middleware is imported so it doesn't throw an undefined error
 // Update this path if your errorHandler is located elsewhere!
@@ -138,9 +143,19 @@ app.use('/api/auth', authRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/auth', oauthRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/course-progress', courseProgressRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/execute', executeRoutes);
+app.use('/api/problems', problemRoutes);
+app.use('/api/activity-heatmap', activityRoutes);
 
 app.post('/api/theme', (req, res) => {
   res.json({ success: true, message: 'Theme updated' });
+});
+
+// Keep missing API routes from falling through to the frontend SPA and returning HTML.
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint not found' });
 });
 
 // Environment-Specific Routing Setup

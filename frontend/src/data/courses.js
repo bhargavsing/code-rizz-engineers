@@ -81,7 +81,7 @@ const coursesData = [
     tagline: 'Absolute Beginner to Production-Ready Enterprise Backend Engineer',
     duration: 'Lifetime Validity',
     totalModules: '18 Comprehensive Modules',
-    features: ['Starting from 21 May', 'Complete Spring Boot journey from basics to advanced', '🔥 Key Highlights',
+    features: ['Starting from 15 July', 'Complete Spring Boot journey from basics to advanced', '🔥 Key Highlights',
       '• Ultimate Backend Roadmap: Absolute beginner to production-ready enterprise developer.',
       '• Modern Tech Stack: Deep dive into Spring Boot 3.x, Spring Security 6, OAuth2, and JPA/Hibernate.',
       '• Real-World Architecture: Microservices development using Spring Cloud, Docker, and Kubernetes.',
@@ -102,7 +102,7 @@ const coursesData = [
       '• Flexible Learning: 24/7 lifetime/validity access on both mobile and desktop screens.'
     ],
     buttonText: 'Pay Now',
-    link: 'https://rzp.io/rzp/SpringBootCourse_0to100',
+    link: 'https://rzp.io/rzp/SpringBootCourse0to100',
     syllabus: [
       {
         title: "Module 1: Spring Framework Foundation",
@@ -149,7 +149,7 @@ const coursesData = [
   {
     id: 'lovable-clone-project',
     name: 'Buy Lovable Project',
-    price: '₹499',
+    price: '₹299',
     isPopular: false,
     tagline: 'Get Complete Production Ready Source Code Architecture',
     duration: 'Instant ZIP File Delivery',
@@ -175,7 +175,7 @@ const coursesData = [
       '• Upgrade Path: Community forum access for tracking visual iterations and engine patches.',
       '• Lifetime File Access: Unlimited lifetime access to the zip codebase package with future build fixes.'],
     buttonText: 'Pay Now',
-    link: 'https://rzp.io/rzp/SpringBootCourse_0to100',
+    link: 'https://rzp.io/rzp/lovableCode',
     syllabus: [
       {
         title: "Section 1: Frontend Engine Structure",

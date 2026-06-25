@@ -21,14 +21,19 @@ function CourseDetail() {
   const [paymentId, setPaymentId] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const [completedLessons, setCompletedLessons] = useState([]);
 
   const API_AUTH_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5000/api/auth'
-    : '/api/auth';
+    : 'https://coderizzengineers12.onrender.com/api/auth';
 
   const API_PAYMENT_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5000/api/payment'
-    : '/api/payment';
+    : 'https://coderizzengineers12.onrender.com/api/payment';
+
+  const API_COURSE_PROGRESS_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5000/api/course-progress'
+    : 'https://coderizzengineers12.onrender.com/api/course-progress';
 
   useEffect(() => {
     axios.defaults.withCredentials = true;
@@ -57,6 +62,21 @@ function CourseDetail() {
 
     checkAccess();
   }, [courseId, API_AUTH_URL]);
+
+  useEffect(() => {
+    if (!hasAccess || !courseId) return;
+
+    const fetchCourseProgress = async () => {
+      try {
+        const response = await axios.get(`${API_COURSE_PROGRESS_URL}/${courseId}`);
+        setCompletedLessons(response.data.completedLessons || []);
+      } catch (error) {
+        console.error('Unable to load course progress:', error);
+      }
+    };
+
+    fetchCourseProgress();
+  }, [hasAccess, courseId, API_COURSE_PROGRESS_URL]);
 
   // Read the immediate dynamic theme state dictated by the Navbar configuration
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -197,6 +217,36 @@ function CourseDetail() {
     }
   };
 
+  const toggleLessonCompletion = async (event, lessonId) => {
+    event.stopPropagation();
+    const wasCompleted = completedLessons.includes(lessonId);
+
+    setCompletedLessons((current) => (
+      wasCompleted ? current.filter((id) => id !== lessonId) : [...current, lessonId]
+    ));
+
+    try {
+      const response = await axios.post(`${API_COURSE_PROGRESS_URL}/toggle`, {
+        courseId,
+        lessonId,
+      });
+      setCompletedLessons(response.data.completedLessons || []);
+    } catch (error) {
+      setCompletedLessons((current) => (
+        wasCompleted ? [...current, lessonId] : current.filter((id) => id !== lessonId)
+      ));
+      console.error('Unable to update course progress:', error);
+    }
+  };
+
+  const totalLessons = course.syllabus?.reduce(
+    (total, module) => total + (module.lectures?.length || 0),
+    0
+  ) || 0;
+  const courseProgressPercentage = totalLessons
+    ? Math.round((completedLessons.length / totalLessons) * 100)
+    : 0;
+
   // Re-mappable system configurations bound automatically onto reactive local CSS attributes
   const themeStyles = isDarkMode ? {
     '--page-bg': '#050a07',         // Pure deep blackish jade void
@@ -270,7 +320,7 @@ function CourseDetail() {
           </header>
 
           {/* Core Analytics Cards */}
-          <section aria-label="Course Metadata Overview" className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <section aria-label="Course Metadata Overview" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border flex items-center gap-5 shadow-sm">
               <div style={{ backgroundColor: 'var(--page-bg)', borderColor: 'var(--border-color)', color: 'var(--accent-color)' }} className="p-4 rounded-xl border">
                 <Clock size={24} />
@@ -299,6 +349,19 @@ function CourseDetail() {
                 <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-color)' }}>Platform Guard</p>
                 <p className="text-lg font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>Full Lifetime Access</p>
               </div>
+            </div>
+
+            <div style={{ backgroundColor: 'var(--card-bg)', borderColor: 'var(--border-color)' }} className="p-6 rounded-2xl border shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-bold uppercase tracking-wider opacity-60">Your Progress</p>
+                <p className="font-bold" style={{ color: 'var(--accent-color)' }}>{courseProgressPercentage}%</p>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--page-bg)' }}>
+                <div className="h-full rounded-full" style={{ width: `${courseProgressPercentage}%`, backgroundColor: 'var(--accent-color)' }} />
+              </div>
+              <p className="mt-3 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {completedLessons.length} of {totalLessons} lessons complete
+              </p>
             </div>
           </section>
 
@@ -360,17 +423,32 @@ function CourseDetail() {
                           style={{ borderColor: 'var(--border-color)' }}
                         >
                           <div className="divide-y" style={{ borderColor: 'var(--border-color)' }} role="list">
-                            {module.lectures?.map((lecture, i) => (
+                            {module.lectures?.map((lecture, i) => {
+                              const lessonId = `${index}-${i}`;
+                              const isLessonCompleted = completedLessons.includes(lessonId);
+                              return (
                               
                               /* Height-Optimized Clickable Lesson Row */
-                              <button
+                              <div
                                 key={i}
                                 role="listitem"
                                 onClick={() => handleLectureClick(lecture)}
-                                className="w-full flex items-center justify-between px-8 py-5 text-left group/item active:scale-[0.998] focus:outline-none transition-all hover:bg-[var(--row-hover)] focus:bg-[var(--row-hover)]"
+                                className="w-full flex cursor-pointer items-center justify-between px-8 py-5 text-left group/item active:scale-[0.998] focus:outline-none transition-all hover:bg-[var(--row-hover)] focus:bg-[var(--row-hover)]"
                               >
                                 <div className="flex items-center gap-4 min-w-0 pr-4">
-                                  <CheckCircle2 size={18} className="transition-colors flex-shrink-0 text-slate-700 dark:text-emerald-950 group-hover/item:!text-[var(--accent-color)]" />
+                                  <button
+                                    type="button"
+                                    onClick={(event) => toggleLessonCompletion(event, lessonId)}
+                                    aria-label={isLessonCompleted ? 'Mark lesson incomplete' : 'Mark lesson complete'}
+                                    title={isLessonCompleted ? 'Mark incomplete' : 'Mark complete'}
+                                    className="flex-shrink-0 transition-transform hover:scale-110"
+                                  >
+                                    <CheckCircle2
+                                      size={19}
+                                      style={{ color: isLessonCompleted ? 'var(--accent-color)' : 'var(--text-secondary)' }}
+                                      className={isLessonCompleted ? 'fill-current' : 'opacity-40'}
+                                    />
+                                  </button>
                                   <span className="font-semibold text-base transition-colors block truncate group-hover/item:opacity-90" style={{ color: 'var(--text-primary)' }}>
                                     {lecture.title}
                                   </span>
@@ -392,9 +470,9 @@ function CourseDetail() {
                                     <span>{lecture.duration || 'Video'}</span>
                                   </div>
                                 </div>
-                              </button>
+                              </div>
 
-                            ))}
+                            )})}
                           </div>
                         </motion.div>
                       )}

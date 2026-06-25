@@ -1,5 +1,96 @@
 
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, MessageCircle, Send, UsersRound, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
+function YouTubeIcon({ size = 21 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M21.58 7.19a2.83 2.83 0 0 0-1.99-2C17.84 4.72 12 4.72 12 4.72s-5.84 0-7.59.47a2.83 2.83 0 0 0-1.99 2A29.55 29.55 0 0 0 1.95 12c0 1.61.16 3.22.47 4.81a2.83 2.83 0 0 0 1.99 2c1.75.47 7.59.47 7.59.47s5.84 0 7.59-.47a2.83 2.83 0 0 0 1.99-2c.31-1.59.47-3.2.47-4.81 0-1.61-.16-3.22-.47-4.81Z"
+        fill="currentColor"
+      />
+      <path d="m9.95 15.1 5.35-3.1-5.35-3.1v6.2Z" fill="var(--accent-color)" />
+    </svg>
+  );
+}
+
 export default function About() {
+  const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isCommunityOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsCommunityOpen(false);
+      }
+    };
+
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isCommunityOpen]);
+
+  const communityLinks = [
+    {
+      name: 'Telegram',
+      handle: 't.me/Code_Riz',
+      href: 'https://t.me/Code_Riz',
+      icon: Send,
+      description: 'Join discussions, updates, and learning sessions.',
+      action: 'Join channel',
+      color: '#229ED9',
+    },
+    {
+      name: 'LinkedIn',
+      handle: 'linkedin.com/in/bhargav-singh-danu-549866222',
+      href: 'https://www.linkedin.com/in/bhargav-singh-danu-549866222',
+      iconText: 'in',
+      description: 'Connect professionally and follow engineering updates.',
+      action: 'Connect',
+      color: '#0A66C2',
+    },
+    {
+      name: 'X',
+      handle: 'x.com/BhargavSin97873',
+      href: 'https://x.com/BhargavSin97873',
+      icon: X,
+      description: 'Follow quick thoughts, progress, and tech conversations.',
+      action: 'Follow',
+      color: '#111827',
+    },
+    {
+      name: 'WhatsApp',
+      handle: 'whatsapp.com/channel/0029Vb7dwux5EjxzXYsrSY2s',
+      href: 'https://whatsapp.com/channel/0029Vb7dwux5EjxzXYsrSY2s',
+      icon: MessageCircle,
+      description: 'Receive community announcements directly on WhatsApp.',
+      action: 'Join channel',
+      color: '#16a34a',
+    },
+    {
+      name: 'YouTube',
+      handle: 'https://youtube.com/@coderizz?si=z6z0jbwQ3zeB6RGu',
+      href: 'https://youtube.com/@coderizz?si=z6z0jbwQ3zeB6RGu',
+      icon: YouTubeIcon,
+      description: 'Watch free coding lessons, tutorials, and project builds.',
+      action: 'Watch videos',
+      color: '#dc2626',
+    },
+  ];
+
   const stats = [
     {
       number: '5+',
@@ -86,7 +177,7 @@ export default function About() {
                 color: 'var(--text-secondary)',
               }}
             >
-              The founder of CoderizzEngineers— building a
+               The founder of CoderizzEngineers— building a
               learning ecosystem where developers master frontend, backend,
               AI tools, and real-world engineering through practical projects.
             </p>
@@ -105,24 +196,30 @@ export default function About() {
             <div className="flex flex-wrap gap-5 mb-16">
 
               <button
+                type="button"
+                onClick={() => navigate('/courses')}
                 className="px-8 py-4 rounded-2xl font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
                 style={{
-                  background: 'var(--card-bg)',
-                  color: 'var(--accent-color)',
+                  background: 'var(--accent-gradient)',
+                  color: '#fff',
                 }}
               >
                 Explore Courses
               </button>
 
-              <button
-                className="px-8 py-4 rounded-2xl border backdrop-blur-xl transition-all duration-300 hover:scale-105"
+              <a
+                href="https://razorpay.me/@coderizzengineers"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center rounded-2xl border px-5 py-3 text-sm font-bold transition-all duration-300 hover:scale-105"
                 style={{
                   backgroundColor: 'var(--card-bg)',
                   borderColor: 'var(--border-color)',
+                  color: 'var(--text-secondary)',
                 }}
               >
-                View Projects
-              </button>
+                Want to contribute to us?
+              </a>
 
             </div>
 
@@ -156,17 +253,38 @@ export default function About() {
             </div>
           </div>
 
+          {/* RIGHT IMAGE */}
+          <div className="flex justify-center lg:justify-end">
 
-          {/* RIGHT - Profile Image with Badges */}
-          <div className="relative flex justify-center lg:justify-end">
-            <div className="relative w-[360px]">
+            <div className="relative">
 
-              {/* Frontend Badge */}
+              {/* Glow */}
               <div
-                className="absolute -left-20 top-0 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl z-20"
+                className="absolute inset-0 rounded-full blur-3xl scale-110 opacity-40"
                 style={{
-                  backgroundColor: "var(--card-bg)",
-                  borderColor: "var(--border-color)",
+                  background: 'var(--accent-gradient)',
+                }}
+              />
+
+              {/* IMAGE */}
+              <div className="relative w-[180px] h-[180px] md:w-[260px] md:h-[260px] mr-32 rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
+
+                <img
+                  src="abc.png"
+                  alt="Bhargav Singh"
+                  className="w-full h-full object-cover hover:scale-110 transition-all duration-700"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+
+              </div>
+
+              Floating Badge
+              <div
+                className="absolute -left-10 top-4 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl"
+                style={{
+                  backgroundColor: 'var(--card-bg)',
+                  borderColor: 'var(--border-color)',
                 }}
               >
                 <p className="text-sm font-semibold">
@@ -174,26 +292,12 @@ export default function About() {
                 </p>
               </div>
 
-              {/* Profile Image */}
-              <div className="relative w-[260px] h-[260px] md:w-[260px] md:h-[260px] rounded-full overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.3)]">
-
-                <img
-                  src="/abc.png" // Put abc.png inside public folder
-                  alt="Bhargav Singh"
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                />
-
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-
-              </div>
-
-              {/* AI Badge */}
+              {/* Floating Badge */}
               <div
-                className="absolute -right-6 bottom-6 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl z-20"
+                className="absolute -right-10 bottom-4 px-5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl"
                 style={{
-                  backgroundColor: "var(--card-bg)",
-                  borderColor: "var(--border-color)",
+                  backgroundColor: 'var(--card-bg)',
+                  borderColor: 'var(--border-color)',
                 }}
               >
                 <p className="text-sm font-semibold">
@@ -311,16 +415,20 @@ export default function About() {
             <div className="flex flex-wrap justify-center gap-5">
 
               <button
+                type="button"
+                onClick={() => navigate('/courses')}
                 className="px-10 py-5 rounded-2xl font-bold transition-all duration-300 hover:scale-105 shadow-2xl"
                 style={{
-                  background: 'var(--page-bg)',
-                  color: 'var(--accent-color)',
+                  background: 'var(--accent-gradient)',
+                  color: '#fff',
                 }}
               >
                 Start Learning
               </button>
 
               <button
+                type="button"
+                onClick={() => setIsCommunityOpen(true)}
                 className="px-10 py-5 rounded-2xl border transition-all duration-300 hover:scale-105 backdrop-blur-xl"
                 style={{
                   backgroundColor: 'var(--card-bg)',
@@ -335,6 +443,84 @@ export default function About() {
           </div>
         </div>
       </section>
+
+      {isCommunityOpen && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/95 p-4"
+          onClick={() => setIsCommunityOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-[#fcfcfa] text-slate-950 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="community-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="relative overflow-hidden bg-slate-950 px-5 py-5 text-white sm:px-6">
+              <div className="relative flex items-start justify-between gap-5">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">
+                    <UsersRound size={14} />
+                    CodeRizz Community
+                  </div>
+                  <h2
+                    id="community-title"
+                    className="text-2xl font-black tracking-tight sm:text-3xl"
+                  >
+                    Join the community
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Choose a platform to connect and learn.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsCommunityOpen(false)}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-slate-300 transition hover:bg-white/15 hover:text-white"
+                  aria-label="Close community links"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-3">
+              <div className="grid gap-1">
+                {communityLinks.map(({ name, href, icon: Icon, iconText, description, action, color }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-slate-100"
+                >
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${color}12`, color }}
+                  >
+                    {Icon ? <Icon size={19} /> : <span className="font-black">{iconText}</span>}
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-slate-950">{name}</span>
+                    <span className="block truncate text-xs text-slate-500">
+                      {description}
+                    </span>
+                  </span>
+
+                  <span className="hidden text-[10px] font-bold uppercase tracking-wider sm:block" style={{ color }}>
+                    {action}
+                  </span>
+                  <ArrowUpRight size={16} className="shrink-0 text-slate-300 group-hover:text-slate-700" />
+                </a>
+              ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
