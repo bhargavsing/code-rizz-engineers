@@ -198,6 +198,11 @@ html.contest-experience-active[data-theme='dark']::before {
   background: radial-gradient(circle at top left, rgba(244, 63, 94, 0.12), transparent 50%);
 }
 
+.contest-theme-page > * {
+  position: relative;
+  z-index: 1;
+}
+
 [data-theme='dark'] .contest-theme-page::before {
   background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.08), transparent 50%);
 }
