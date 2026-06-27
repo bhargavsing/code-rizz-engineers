@@ -158,7 +158,8 @@ a {
    CONTEST EXPERIENCE THEME
 ========================================= */
 
-.contest-theme-page {
+.contest-theme-page,
+.app-theme-page {
   --contest-page: #fff1f2;
   --contest-card: #ffffff;
   --contest-card-strong: #fff7f8;
@@ -173,7 +174,8 @@ a {
   color: var(--contest-text);
 }
 
-[data-theme='dark'] .contest-theme-page {
+[data-theme='dark'] .contest-theme-page,
+[data-theme='dark'] .app-theme-page {
   --contest-page: #050c08;
   --contest-card: rgba(10, 18, 14, 0.72);
   --contest-card-strong: #0a120e;
@@ -189,7 +191,12 @@ html.contest-experience-active[data-theme='dark']::before {
   display: none;
 }
 
-.contest-theme-page::before {
+html.themed-page-active[data-theme='dark']::before {
+  display: none;
+}
+
+.contest-theme-page::before,
+.app-theme-page::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -198,12 +205,14 @@ html.contest-experience-active[data-theme='dark']::before {
   background: radial-gradient(circle at top left, rgba(244, 63, 94, 0.12), transparent 50%);
 }
 
-.contest-theme-page > * {
+.contest-theme-page > *,
+.app-theme-page > * {
   position: relative;
   z-index: 1;
 }
 
-[data-theme='dark'] .contest-theme-page::before {
+[data-theme='dark'] .contest-theme-page::before,
+[data-theme='dark'] .app-theme-page::before {
   background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.08), transparent 50%);
 }
 
