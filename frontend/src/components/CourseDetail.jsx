@@ -98,6 +98,24 @@ function CourseDetail() {
     return () => observer.disconnect();
   }, []);
 
+  // The purchase gate is intentionally light, so keep the floating navbar
+  // visually aligned without replacing the visitor's saved site theme.
+  useEffect(() => {
+    if (!course || accessLoading || hasAccess) return;
+
+    const root = document.documentElement;
+    const previousOverride = root.getAttribute('data-navbar-theme');
+    root.setAttribute('data-navbar-theme', 'light');
+
+    return () => {
+      if (previousOverride === null) {
+        root.removeAttribute('data-navbar-theme');
+      } else {
+        root.setAttribute('data-navbar-theme', previousOverride);
+      }
+    };
+  }, [course, accessLoading, hasAccess]);
+
   if (!course) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-slate-50 text-slate-900 px-4 font-sans">
