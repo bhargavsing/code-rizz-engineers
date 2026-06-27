@@ -11,7 +11,15 @@ const LeaderboardPage = () => {
   const [contest, setContest] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);useEffect(() => {
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('contest-experience-active');
+    return () => root.classList.remove('contest-experience-active');
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const [contestRes, leaderboardRes] = await Promise.all([
@@ -56,32 +64,33 @@ const LeaderboardPage = () => {
   const isCurrentUser = (entry) => {
     return user && entry.user._id === user._id;
   };if (loading) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-white text-xl">Loading leaderboard...</p>
+    <div className="contest-theme-page relative flex min-h-screen items-center justify-center overflow-hidden">
+      <p className="relative z-10 animate-pulse text-xl">Loading leaderboard...</p>
     </div>
   );
 
   if (error) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-red-400 text-xl">{error}</p>
+    <div className="contest-theme-page relative flex min-h-screen items-center justify-center overflow-hidden">
+      <p className="relative z-10 text-xl text-red-500">{error}</p>
     </div>
   );const top3 = leaderboard.slice(0, 3);
   const rest = leaderboard.slice(3);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-10 pt-24 max-w-4xl mx-auto">
+    <div className="contest-theme-page relative min-h-screen overflow-hidden px-6 pb-24 pt-32">
+      <main className="relative z-10 mx-auto max-w-4xl">
 
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold">🏆 Leaderboard</h1>
           {contest && (
-            <p className="text-gray-400 mt-1">{contest.title}</p>
+            <p className="contest-muted mt-1">{contest.title}</p>
           )}
         </div>
         <button
           onClick={() => navigate(`/contests`)}
-          className="text-gray-400 hover:text-white text-sm transition"
+          className="contest-muted text-sm transition hover:opacity-70"
         >
           ← Back to Contests
         </button>
@@ -90,20 +99,20 @@ const LeaderboardPage = () => {
       {/* Prizes Banner */}
       {contest?.prizes && (
         <div className="grid grid-cols-3 gap-4 mb-10">
-          <div className="bg-gray-800 rounded-xl p-4 text-center border border-yellow-500/30">
+          <div className="contest-surface rounded-xl border border-yellow-500/30 p-4 text-center shadow-sm">
             <p className="text-yellow-400 text-2xl mb-1">🥇</p>
-            <p className="text-xs text-gray-400 mb-1">1st Place</p>
-            <p className="text-white font-semibold">{contest.prizes.first || 'TBD'}</p>
+            <p className="contest-muted mb-1 text-xs">1st Place</p>
+            <p className="font-semibold">{contest.prizes.first || 'TBD'}</p>
           </div>
-          <div className="bg-gray-800 rounded-xl p-4 text-center border border-gray-400/30">
+          <div className="contest-surface rounded-xl border border-gray-400/30 p-4 text-center shadow-sm">
             <p className="text-gray-300 text-2xl mb-1">🥈</p>
-            <p className="text-xs text-gray-400 mb-1">2nd Place</p>
-            <p className="text-white font-semibold">{contest.prizes.second || 'TBD'}</p>
+            <p className="contest-muted mb-1 text-xs">2nd Place</p>
+            <p className="font-semibold">{contest.prizes.second || 'TBD'}</p>
           </div>
-          <div className="bg-gray-800 rounded-xl p-4 text-center border border-amber-600/30">
+          <div className="contest-surface rounded-xl border border-amber-600/30 p-4 text-center shadow-sm">
             <p className="text-amber-600 text-2xl mb-1">🥉</p>
-            <p className="text-xs text-gray-400 mb-1">3rd Place</p>
-            <p className="text-white font-semibold">{contest.prizes.third || 'TBD'}</p>
+            <p className="contest-muted mb-1 text-xs">3rd Place</p>
+            <p className="font-semibold">{contest.prizes.third || 'TBD'}</p>
           </div>
         </div>
       )}
@@ -111,15 +120,15 @@ const LeaderboardPage = () => {
       {/* Empty State */}
       {leaderboard.length === 0 && (
         <div className="text-center py-20">
-          <p className="text-gray-400 text-xl">No submissions yet</p>
-          <p className="text-gray-600 text-sm mt-2">Be the first to solve a question!</p>
+          <p className="contest-muted text-xl">No submissions yet</p>
+          <p className="contest-subtle mt-2 text-sm">Be the first to solve a question!</p>
         </div>
       )}{/* Leaderboard Table */}
       {leaderboard.length > 0 && (
-        <div className="bg-gray-900 rounded-2xl overflow-hidden border border-gray-700">
+        <div className="contest-surface overflow-hidden rounded-2xl border shadow-md">
 
           {/* Table Header */}
-          <div className="grid grid-cols-12 gap-4 px-6 py-3 bg-gray-800 text-gray-400 text-sm font-semibold">
+          <div className="contest-surface-strong contest-muted grid grid-cols-12 gap-4 px-6 py-3 text-sm font-semibold">
             <div className="col-span-1">Rank</div>
             <div className="col-span-5">User</div>
             <div className="col-span-2 text-center">Solved</div>
@@ -131,11 +140,15 @@ const LeaderboardPage = () => {
           {leaderboard.map((entry, index) => (
             <div
               key={entry.user._id}
-              className={`grid grid-cols-12 gap-4 px-6 py-4 border-t border-gray-800 items-center transition ${
+              className={`grid grid-cols-12 items-center gap-4 border-t px-6 py-4 transition ${
                 isCurrentUser(entry)
-                  ? 'bg-blue-900/20 border-l-2 border-l-blue-500'
-                  : 'hover:bg-gray-800/50'
+                  ? 'contest-accent-soft border-l-2'
+                  : 'hover:opacity-75'
               }`}
+              style={{
+                borderTopColor: 'var(--contest-border)',
+                borderLeftColor: isCurrentUser(entry) ? 'var(--contest-accent)' : undefined,
+              }}
             >
               {/* Rank */}
               <div className={`col-span-1 font-bold text-lg ${getMedalColor(index)}`}>
@@ -151,32 +164,32 @@ const LeaderboardPage = () => {
                     className="w-8 h-8 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-sm font-bold">
+                  <div className="contest-accent-bg flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
                     {entry.user.name?.charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div>
-                  <p className="font-semibold text-white">
+                  <p className="font-semibold">
                     {entry.user.name}
                     {isCurrentUser(entry) && (
-                      <span className="ml-2 text-xs text-blue-400">(You)</span>
+                      <span className="contest-accent ml-2 text-xs">(You)</span>
                     )}
                   </p>
                 </div>
               </div>
 
               {/* Solved */}
-              <div className="col-span-2 text-center text-gray-300">
+              <div className="contest-muted col-span-2 text-center">
                 {entry.solved}/4
               </div>
 
               {/* Score */}
-              <div className="col-span-2 text-center font-bold text-green-400">
+              <div className="contest-accent col-span-2 text-center font-bold">
                 {entry.totalScore}
               </div>
 
               {/* Time */}
-              <div className="col-span-2 text-center text-gray-400 text-sm">
+              <div className="contest-muted col-span-2 text-center text-sm">
                 {formatTime(entry.totalTime)}
               </div>
             </div>
@@ -186,18 +199,19 @@ const LeaderboardPage = () => {
 
       {/* Virtual Contest CTA */}
       {contest?.isVirtualAvailable && (
-        <div className="mt-8 bg-purple-900/20 border border-purple-500/30 rounded-xl p-6 text-center">
-          <p className="text-purple-300 font-semibold mb-2">Missed the contest?</p>
-          <p className="text-gray-400 text-sm mb-4">Try it in virtual mode with the same 90 min timer!</p>
+        <div className="contest-surface mt-8 rounded-xl border p-6 text-center shadow-sm">
+          <p className="contest-accent mb-2 font-semibold">Missed the contest?</p>
+          <p className="contest-muted mb-4 text-sm">Try it in virtual mode with the same 90 min timer!</p>
           <button
             onClick={() => navigate(`/contests/${id}`)}
-            className="bg-purple-600 hover:bg-purple-700 px-8 py-3 rounded-xl font-bold transition"
+            className="contest-accent-bg rounded-xl px-8 py-3 font-bold text-white transition hover:opacity-90"
           >
             Start Virtual Contest →
           </button>
         </div>
       )}
 
+      </main>
     </div>
   );
 };

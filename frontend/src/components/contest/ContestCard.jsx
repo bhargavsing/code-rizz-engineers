@@ -6,35 +6,40 @@ const ContestCard = ({ contest }) => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'active': return 'text-green-400 bg-green-400/10';
-      case 'upcoming': return 'text-yellow-400 bg-yellow-400/10';
-      case 'ended': return 'text-gray-400 bg-gray-400/10';
+      case 'upcoming': return 'text-amber-500 bg-amber-500/10';
+      case 'ended': return 'text-gray-500 bg-gray-500/10';
       default: return '';
     }
-  };return (
-    <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 hover:border-blue-500 transition-all duration-300">
+  };
+
+  return (
+    <div
+      className="rounded-2xl border p-6 shadow-md backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5"
+      style={{ backgroundColor: 'var(--contest-card)', borderColor: 'var(--contest-border)' }}
+    >
       
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
-        <h3 className="text-white font-bold text-xl">{contest.title}</h3>
+        <h3 className="text-xl font-bold" style={{ color: 'var(--contest-text)' }}>{contest.title}</h3>
         <span className={`text-xs font-semibold px-3 py-1 rounded-full ${getStatusColor(contest.status)}`}>
           {contest.status.toUpperCase()}
         </span>
       </div>
 
       {/* Description */}
-      <p className="text-gray-400 text-sm mb-4 line-clamp-2">
+      <p className="mb-4 line-clamp-2 text-sm" style={{ color: 'var(--contest-muted)' }}>
         {contest.description}
       </p>
 
       {/* Info Row */}
-      <div className="flex gap-4 text-sm text-gray-400 mb-4">
+      <div className="mb-4 flex flex-wrap gap-4 text-sm" style={{ color: 'var(--contest-muted)' }}>
         <span>⏱️ 90 mins</span>
         <span>📝 4 Questions</span>
         <span>🏆 {contest.prizes?.first || 'TBD'}</span>
       </div>
 
       {/* Time */}
-      <div className="text-sm text-gray-500 mb-5">
+      <div className="mb-5 text-sm" style={{ color: 'var(--contest-muted)' }}>
         🕙 {new Date(contest.startTime).toLocaleString('en-IN', {
           weekday: 'long',
           month: 'long',
@@ -50,7 +55,8 @@ const ContestCard = ({ contest }) => {
         {contest.status === 'upcoming' && (
           <button
             onClick={() => navigate(`/contests/${contest._id}`)}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold transition"
+            className="flex-1 rounded-lg py-2 font-semibold text-white transition hover:opacity-90"
+            style={{ backgroundColor: 'var(--contest-accent)' }}
           >
             Register
           </button>
@@ -58,7 +64,8 @@ const ContestCard = ({ contest }) => {
         {contest.status === 'active' && (
           <button
             onClick={() => navigate(`/contests/${contest._id}`)}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold transition"
+            className="flex-1 rounded-lg py-2 font-semibold text-white transition hover:opacity-90"
+            style={{ backgroundColor: 'var(--contest-accent)' }}
           >
             Join Now →
           </button>
@@ -67,14 +74,20 @@ const ContestCard = ({ contest }) => {
           <>
             <button
               onClick={() => navigate(`/contests/${contest._id}/leaderboard`)}
-              className="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg font-semibold transition"
+              className="flex-1 rounded-lg border py-2 font-semibold transition hover:opacity-80"
+              style={{
+                backgroundColor: 'transparent',
+                borderColor: 'var(--contest-border)',
+                color: 'var(--contest-text)',
+              }}
             >
               Leaderboard
             </button>
             {contest.isVirtualAvailable && (
               <button
                 onClick={() => navigate(`/contests/${contest._id}`)}
-                className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg font-semibold transition"
+                className="flex-1 rounded-lg py-2 font-semibold text-white transition hover:opacity-90"
+                style={{ backgroundColor: 'var(--contest-accent)' }}
               >
                 Virtual
               </button>

@@ -8,8 +8,26 @@ const ContestsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [timeLeft, setTimeLeft] = useState('');
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+  });
 
-  // 1. Fetch data on mount
+  // Keep this page in sync with the theme button in the global navbar.
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setIsDark(root.getAttribute('data-theme') === 'dark');
+    const observer = new MutationObserver(syncTheme);
+
+    root.classList.add('contests-active');
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove('contests-active');
+    };
+  }, []);
+
   useEffect(() => {
     const fetchContests = async () => {
       try {
@@ -19,7 +37,7 @@ const ContestsPage = () => {
         ]);
         setContests(allRes.data.data);
         setUpcoming(upcomingRes.data.data);
-      } catch (err) {
+      } catch {
         setError('Failed to load contests');
       } finally {
         setLoading(false);
@@ -29,16 +47,15 @@ const ContestsPage = () => {
     fetchContests();
   }, []);
 
-  // 2. Optimized Countdown Effect
   useEffect(() => {
-    if (!upcoming || !upcoming.startTime) return;
+    if (!upcoming?.startTime) return;
 
     const calculateTimeLeft = () => {
       const diff = new Date(upcoming.startTime) - new Date();
 
       if (diff <= 0) {
         setTimeLeft('Contest is Live!');
-        return false; // Tells the caller to clear the interval
+        return false;
       }
 
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -50,67 +67,102 @@ const ContestsPage = () => {
       return true;
     };
 
-    // Run immediately on mount so there is no 1-second blank flash
-    const shouldContinue = calculateTimeLeft();
-    if (!shouldContinue) return;
+    if (!calculateTimeLeft()) return;
 
     const interval = setInterval(() => {
-      const keepGoing = calculateTimeLeft();
-      if (!keepGoing) {
-        clearInterval(interval);
-      }
+      if (!calculateTimeLeft()) clearInterval(interval);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [upcoming]); // Safely re-runs if the upcoming contest object changes
+  }, [upcoming]);
 
-  if (loading) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-white text-xl animate-pulse">Loading contests...</p>
-    </div>
-  );
-
-  if (error) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-red-400 text-xl">{error}</p>
-    </div>
-  );
+  // This is the same palette used by the Courses page.
+  const contestTheme = {
+    '--contest-page': isDark ? '#050c08' : '#fff1f2',
+    '--contest-card': isDark ? 'rgba(10, 18, 14, 0.72)' : '#ffffff',
+    '--contest-border': isDark ? 'rgba(255, 255, 255, 0.08)' : '#ffe4e6',
+    '--contest-text': isDark ? '#ffffff' : '#0f172a',
+    '--contest-muted': isDark ? 'rgba(255, 255, 255, 0.65)' : '#475569',
+    '--contest-accent': isDark ? '#10b981' : '#db2777',
+  };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white px-6 py-24 max-w-6xl mx-auto">
+    <div
+      className="relative min-h-screen overflow-hidden px-6 pb-32 pt-32 font-sans transition-colors duration-300 sm:px-8 lg:px-12"
+      style={{ ...contestTheme, backgroundColor: 'var(--contest-page)', color: 'var(--contest-text)' }}
+    >
+      <style>{`
+        html.contests-active[data-theme='dark']::before { display: none; }
+      `}</style>
 
-      {/* Upcoming Contest Banner */}
-      {upcoming && (
-        <div className="bg-gradient-to-r from-blue-900 to-purple-900 rounded-2xl p-8 mb-10 text-center border border-blue-500/30 dynamic-banner">
-          <p className="text-blue-300 text-sm font-semibold uppercase tracking-widest mb-2">
-            Next Weekly Contest
-          </p>
-          <h2 className="text-3xl font-bold text-white mb-2">{upcoming.title}</h2>
-          <p className="text-gray-300 mb-6 max-w-2xl mx-auto">{upcoming.description}</p>
+      <div
+        className="pointer-events-none absolute inset-0 z-0 transition-all duration-300"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle at top left, rgba(16, 185, 129, 0.08), transparent 50%)'
+            : 'radial-gradient(circle at top left, rgba(244, 63, 94, 0.12), transparent 50%)',
+        }}
+      />
 
-          {/* Added a min-height or fallback to prevent layout shifting while parsing */}
-          <div className="text-4xl font-mono font-bold text-yellow-400 mb-2 min-h-[40px]">
-            {timeLeft || 'Calculating...'}
+      <main className="relative z-10 mx-auto max-w-6xl">
+        {loading ? (
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <p className="animate-pulse text-xl">Loading contests...</p>
           </div>
-          <p className="text-gray-400 text-sm">Until contest starts</p>
-        </div>
-      )}
+        ) : error ? (
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <p className="text-xl text-red-500">{error}</p>
+          </div>
+        ) : (
+          <>
+            {upcoming && (
+              <div
+                className="mb-10 rounded-[32px] border p-8 text-center shadow-md backdrop-blur-sm"
+                style={{ backgroundColor: 'var(--contest-card)', borderColor: 'var(--contest-border)' }}
+              >
+                <p
+                  className="mb-2 text-sm font-semibold uppercase tracking-widest"
+                  style={{ color: 'var(--contest-accent)' }}
+                >
+                  Next Weekly Contest
+                </p>
+                <h2 className="mb-2 text-3xl font-bold">{upcoming.title}</h2>
+                <p className="mx-auto mb-6 max-w-2xl" style={{ color: 'var(--contest-muted)' }}>
+                  {upcoming.description}
+                </p>
+                <div
+                  className="mb-2 min-h-[40px] font-mono text-4xl font-bold"
+                  style={{ color: 'var(--contest-accent)' }}
+                >
+                  {timeLeft || 'Calculating...'}
+                </div>
+                <p className="text-sm" style={{ color: 'var(--contest-muted)' }}>Until contest starts</p>
+              </div>
+            )}
 
-      {/* All Contests Grid */}
-      <h2 className="text-2xl font-bold text-white mb-6">All Contests</h2>
+            <h2 className="mb-6 text-2xl font-bold">All Contests</h2>
 
-      {contests.length === 0 ? (
-        <p className="text-gray-400 text-center py-20 bg-gray-900/50 rounded-xl border border-gray-800">
-          No contests yet. Check back soon!
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {contests.map((contest) => (
-            <ContestCard key={contest._id} contest={contest} />
-          ))}
-        </div>
-      )}
-
+            {contests.length === 0 ? (
+              <p
+                className="rounded-2xl border py-20 text-center backdrop-blur-sm"
+                style={{
+                  color: 'var(--contest-muted)',
+                  backgroundColor: 'var(--contest-card)',
+                  borderColor: 'var(--contest-border)',
+                }}
+              >
+                No contests yet. Check back soon!
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {contests.map((contest) => (
+                  <ContestCard key={contest._id} contest={contest} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </main>
     </div>
   );
 };

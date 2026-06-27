@@ -18,6 +18,12 @@ const ContestRoomPage = () => {
   const [virtualSession, setVirtualSession] = useState(null);
   const [registered, setRegistered] = useState(false);
   const [checkMessage, setCheckMessage] = useState('');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('contest-experience-active');
+    return () => root.classList.remove('contest-experience-active');
+  }, []);
   
   useEffect(() => {
     const fetchContest = async () => {
@@ -112,28 +118,28 @@ const ContestRoomPage = () => {
       setChecking(false);
     }
   }; if (loading) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-white text-xl">Loading contest...</p>
+    <div className="contest-theme-page relative flex min-h-screen items-center justify-center overflow-hidden">
+      <p className="relative z-10 animate-pulse text-xl">Loading contest...</p>
     </div>
   );
 
   if (!contest) return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-red-400 text-xl">Contest not found</p>
+    <div className="contest-theme-page relative flex min-h-screen items-center justify-center overflow-hidden">
+      <p className="relative z-10 text-xl text-red-500">Contest not found</p>
     </div>
   );
 
   // Upcoming
   if (contest.status === 'upcoming') {
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center text-white gap-6">
+      <div className="contest-theme-page relative flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden px-6 text-center">
         <h1 className="text-3xl font-bold">{contest.title}</h1>
-        <p className="text-gray-400">{contest.description}</p>
-        <p className="text-yellow-400 text-lg">Contest hasn't started yet</p>
+        <p className="contest-muted relative z-10">{contest.description}</p>
+        <p className="relative z-10 text-lg text-amber-500">Contest hasn't started yet</p>
         {!registered ? (
           <button
             onClick={handleRegister}
-            className="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-xl font-bold transition"
+            className="contest-accent-bg relative z-10 rounded-xl px-8 py-3 font-bold text-white transition hover:opacity-90"
           >
             Register for Contest
           </button>
@@ -147,20 +153,20 @@ const ContestRoomPage = () => {
   // Ended — virtual start screen
   if (contest.status === 'ended' && !virtualSession) {
     return (
-      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center text-white gap-6">
+      <div className="contest-theme-page relative flex min-h-screen flex-col items-center justify-center gap-6 overflow-hidden px-6 text-center">
         <h1 className="text-3xl font-bold">{contest.title}</h1>
-        <p className="text-gray-400">This contest has ended</p>
+        <p className="contest-muted relative z-10">This contest has ended</p>
         {contest.isVirtualAvailable && (
           <button
             onClick={handleStartVirtual}
-            className="bg-purple-600 hover:bg-purple-700 px-8 py-3 rounded-xl font-bold transition"
+            className="contest-accent-bg relative z-10 rounded-xl px-8 py-3 font-bold text-white transition hover:opacity-90"
           >
             Start Virtual Contest
           </button>
         )}
         <button
           onClick={() => navigate(`/contests/${id}/leaderboard`)}
-          className="bg-gray-700 hover:bg-gray-600 px-8 py-3 rounded-xl font-bold transition"
+          className="contest-surface relative z-10 rounded-xl border px-8 py-3 font-bold transition hover:opacity-80"
         >
           View Leaderboard
         </button>
@@ -170,27 +176,27 @@ const ContestRoomPage = () => {
   const currentQuestion = contest.questions[activeQuestion];
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col pt-16">
+    <div className="contest-theme-page relative flex min-h-screen flex-col overflow-hidden pt-20">
 
       {/* Top Bar */}
-      <div className="bg-gray-900 border-b border-gray-700 px-6 py-3 flex justify-between items-center">
+      <div className="contest-surface relative z-10 flex items-center justify-between border-b px-6 py-3">
         <h1 className="font-bold text-lg">{contest.title}</h1>
         <CountdownTimer
           endTime={endTime}
           onTimeUp={() => alert('⏰ Time is up!')}
         />
         {isVirtual && (
-          <span className="text-purple-400 text-sm font-semibold">
+          <span className="contest-accent text-sm font-semibold">
             🎮 Virtual Mode
           </span>
         )}
       </div>
 
-      <div className="flex flex-1">
+      <div className="relative z-10 flex flex-1">
 
         {/* Left — Question Tabs */}
-        <div className="w-64 border-r border-gray-700 bg-gray-900 flex flex-col">
-          <p className="text-gray-400 text-xs font-semibold px-4 py-3 border-b border-gray-700 uppercase tracking-widest">
+        <div className="contest-surface flex w-64 flex-col border-r">
+          <p className="contest-muted border-b px-4 py-3 text-xs font-semibold uppercase tracking-widest" style={{ borderColor: 'var(--contest-border)' }}>
             Questions
           </p>
           {contest.questions.map((q, index) => (
@@ -201,18 +207,22 @@ const ContestRoomPage = () => {
                 setCheckMessage('');
               }}
               className={`flex items-center gap-3 px-4 py-4 text-left border-b border-gray-800 transition ${activeQuestion === index
-                  ? 'bg-gray-800 border-l-2 border-l-blue-500'
-                  : 'hover:bg-gray-800'
+                  ? 'contest-accent-soft border-l-2'
+                  : 'hover:opacity-75'
                 }`}
+              style={{
+                borderBottomColor: 'var(--contest-border)',
+                borderLeftColor: activeQuestion === index ? 'var(--contest-accent)' : undefined,
+              }}
             >
               <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${submissions[index] === 'accepted'
                   ? 'bg-green-500 text-white'
-                  : 'bg-gray-700 text-gray-300'
+                  : 'contest-accent-soft'
                 }`}>
                 {submissions[index] === 'accepted' ? '✓' : index + 1}
               </span>
               <div>
-                <p className="text-sm font-semibold text-white truncate w-40">
+                <p className="w-40 truncate text-sm font-semibold">
                   {q.title}
                 </p>
                 <p className={`text-xs ${q.difficulty === 'easy'
@@ -228,17 +238,17 @@ const ContestRoomPage = () => {
           ))}
 
           {/* Score Summary */}
-          <div className="mt-auto p-4 border-t border-gray-700">
-            <p className="text-gray-400 text-xs mb-1">Your Score</p>
-            <p className="text-2xl font-bold text-green-400">
+          <div className="mt-auto border-t p-4" style={{ borderColor: 'var(--contest-border)' }}>
+            <p className="contest-muted mb-1 text-xs">Your Score</p>
+            <p className="contest-accent text-2xl font-bold">
               {Object.keys(submissions).length > 0
                 ? contest.questions
                   .filter((_, i) => submissions[i] === 'accepted')
                   .reduce((sum, q) => sum + q.score, 0)
                 : 0}
-              <span className="text-gray-500 text-sm font-normal"> / 1000</span>
+              <span className="contest-subtle text-sm font-normal"> / 1000</span>
             </p>
-            <p className="text-gray-500 text-xs mt-1">
+            <p className="contest-subtle mt-1 text-xs">
               {Object.values(submissions).filter((s) => s === 'accepted').length} / 4 solved
             </p>
           </div>
@@ -250,7 +260,7 @@ const ContestRoomPage = () => {
           {/* Question Header */}
           <div className="flex justify-between items-start mb-6">
             <div>
-              <h2 className="text-2xl font-bold text-white mb-2">
+              <h2 className="mb-2 text-2xl font-bold">
                 {currentQuestion.title}
               </h2>
               <div className="flex gap-3">
@@ -262,7 +272,7 @@ const ContestRoomPage = () => {
                   }`}>
                   {currentQuestion.difficulty.toUpperCase()}
                 </span>
-                <span className="text-xs px-3 py-1 rounded-full text-blue-400 bg-blue-400/10 font-semibold">
+                <span className="contest-accent-soft rounded-full px-3 py-1 text-xs font-semibold">
                   {currentQuestion.score} pts
                 </span>
               </div>
@@ -277,7 +287,7 @@ const ContestRoomPage = () => {
           </div>
 
           {/* Question Description */}
-          <div className="bg-gray-900 rounded-xl p-6 mb-6 text-gray-300 leading-relaxed">
+          <div className="contest-surface mb-6 rounded-xl border p-6 leading-relaxed" style={{ color: 'var(--contest-muted)' }}>
             {currentQuestion.description}
           </div>
 
@@ -286,34 +296,34 @@ const ContestRoomPage = () => {
             <div className="flex flex-col gap-4">
 
               {/* Step 1 */}
-              <div className="bg-gray-900 rounded-xl p-5 border border-gray-700">
-                <p className="text-gray-400 text-sm font-semibold mb-3">
+              <div className="contest-surface rounded-xl border p-5">
+                <p className="contest-muted mb-3 text-sm font-semibold">
                   Step 1 — Solve on Codeforces
                 </p>
                 <button
                   onClick={() => handleSolveOnCodeforces(currentQuestion)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold transition flex items-center gap-2"
+                  className="contest-accent-bg flex items-center gap-2 rounded-lg px-6 py-3 font-bold text-white transition hover:opacity-90"
                 >
                   Solve on Codeforces →
                 </button>
-                <p className="text-gray-600 text-xs mt-2">
+                <p className="contest-subtle mt-2 text-xs">
                   Opens in a new tab. Solve and get accepted there first.
                 </p>
               </div>
 
               {/* Step 2 */}
-              <div className="bg-gray-900 rounded-xl p-5 border border-gray-700">
-                <p className="text-gray-400 text-sm font-semibold mb-3">
+              <div className="contest-surface rounded-xl border p-5">
+                <p className="contest-muted mb-3 text-sm font-semibold">
                   Step 2 — Verify Your Submission
                 </p>
                 <button
                   onClick={() => handleCheckSubmission(currentQuestion._id, activeQuestion)}
                   disabled={checking}
-                  className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-6 py-3 rounded-lg font-bold transition flex items-center gap-2"
+                  className="contest-accent-bg flex items-center gap-2 rounded-lg px-6 py-3 font-bold text-white transition hover:opacity-90 disabled:opacity-50"
                 >
                   {checking ? 'Checking Codeforces...' : 'Check My Submission ✓'}
                 </button>
-                <p className="text-gray-600 text-xs mt-2">
+                <p className="contest-subtle mt-2 text-xs">
                   We'll verify your accepted submission automatically.
                 </p>
               </div>
@@ -335,13 +345,13 @@ const ContestRoomPage = () => {
           {submissions[activeQuestion] === 'accepted' && (
             <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-6 text-center">
               <p className="text-green-400 text-xl font-bold mb-2">🎉 Problem Solved!</p>
-              <p className="text-gray-400 text-sm">
+              <p className="contest-muted text-sm">
                 You earned {currentQuestion.score} points for this problem.
               </p>
               {activeQuestion < contest.questions.length - 1 && (
                 <button
                   onClick={() => setActiveQuestion(activeQuestion + 1)}
-                  className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold transition"
+                  className="contest-accent-bg mt-4 rounded-lg px-6 py-2 font-bold text-white transition hover:opacity-90"
                 >
                   Next Question →
                 </button>
