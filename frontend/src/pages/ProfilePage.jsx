@@ -9,12 +9,37 @@ const ProfilePage = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+  });
 
   useEffect(() => {
     const root = document.documentElement;
+    const syncTheme = () => setIsDark(root.getAttribute('data-theme') === 'dark');
+    const observer = new MutationObserver(syncTheme);
+
     root.classList.add('themed-page-active');
-    return () => root.classList.remove('themed-page-active');
+    syncTheme();
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove('themed-page-active');
+    };
   }, []);
+
+  const profileTheme = {
+    '--contest-page': isDark ? '#050c08' : '#fff1f2',
+    '--contest-card': isDark ? 'rgba(10, 18, 14, 0.72)' : '#ffffff',
+    '--contest-card-strong': isDark ? '#0a120e' : '#fff7f8',
+    '--contest-border': isDark ? 'rgba(255, 255, 255, 0.08)' : '#ffe4e6',
+    '--contest-text': isDark ? '#ffffff' : '#0f172a',
+    '--contest-muted': isDark ? 'rgba(255, 255, 255, 0.65)' : '#475569',
+    '--contest-subtle': isDark ? 'rgba(255, 255, 255, 0.42)' : '#64748b',
+    '--contest-accent': isDark ? '#10b981' : '#db2777',
+    '--contest-accent-soft': isDark ? 'rgba(16, 185, 129, 0.1)' : '#fce7f3',
+  };
 
   const handleSaveHandle = async () => {
     if (!handle.trim()) {
@@ -42,7 +67,14 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="app-theme-page relative min-h-screen overflow-hidden px-6 pb-24 pt-32 transition-colors duration-300">
+    <div
+      className="app-theme-page relative min-h-screen overflow-hidden px-6 pb-24 pt-32 transition-colors duration-300"
+      style={{
+        ...profileTheme,
+        backgroundColor: 'var(--contest-page)',
+        color: 'var(--contest-text)',
+      }}
+    >
       <main className="relative z-10 mx-auto max-w-3xl">
         <h1 className="mb-8 text-3xl font-bold">Profile Settings</h1>
 
